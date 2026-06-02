@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoRia</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f2f4f7; }
+        header { background: #414a51; color: white; padding: 15px; text-align: center; }
+        .nav-menu { background: #f7f9fa; padding: 10px; text-align: center; border-bottom: 1px solid #e0e3e5; }
+        .kontent { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+        .sitka-avto { display: flex; flex-wrap: wrap; gap: 20px; }
+        .kartka-avto { background: white; border: 1px solid #ddd; width: 280px; border-radius: 5px; overflow: hidden; }
+        .kartka-inf { padding: 15px; }
+        .cina { color: #db5c00; font-size: 18px; font-weight: bold; }
+        .detali { color: #666; font-size: 14px; margin: 5px 0; }
+        footer { background: #222; color: #aaa; text-align: center; padding: 20px; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>AutoRia</h1>
+    </header>
+
+    <div class="nav-menu">
+        <strong> Пошук | Вживані авто | Нові авто | Автосалони | Новини</strong>
+    </div>
+
+    <div class="kontent">
+        <h2>Рекомендовані автомобілі</h2>
+
+        <div class="sitka-avto">
+
+            {% for avto in avtomobili %}
+                <div class="kartka-avto">
+                    <img src="{{ avto.foto }}" alt="Фото автомобіля" style="width:100%;">
+                    <div class="kartka-inf">
+                        <h3>{{ avto.zagolovok }}</h3>
+                        <p class="cina">{{ avto.cina_usd }} $ • <span style="font-size:14px;">{{ avto.cina_uah }} грн</span></p>
+                        <p class="detali">{{ avto.misto }} • {{ avto.probih }}</p>
+                        <p class="detali">{{ avto.palivo }} • {{ avto.korobka }}</p>
+                        <button style="width: 100%; padding: 8px; background: #414a51; color: white; border: none; cursor: pointer;">
+                            Переглянути оголошення
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 AutoRia. Всі права захищені.</p>
+    </footer>
+
+</body>
+</html>
