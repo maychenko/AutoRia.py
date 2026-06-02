@@ -3,55 +3,353 @@
 <head>
     <meta charset="UTF-8">
     <title>AutoRia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f2f4f7; }
-        header { background: #414a51; color: white; padding: 15px; text-align: center; }
-        .nav-menu { background: #f7f9fa; padding: 10px; text-align: center; border-bottom: 1px solid #e0e3e5; }
-        .kontent { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
-        .sitka-avto { display: flex; flex-wrap: wrap; gap: 20px; }
-        .kartka-avto { background: white; border: 1px solid #ddd; width: 280px; border-radius: 5px; overflow: hidden; }
-        .kartka-inf { padding: 15px; }
-        .cina { color: #db5c00; font-size: 18px; font-weight: bold; }
-        .detali { color: #666; font-size: 14px; margin: 5px 0; }
-        footer { background: #222; color: #aaa; text-align: center; padding: 20px; margin-top: 40px; }
+        /* Базові налаштування сторінки */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #e5f2ff; /* Світло-блакитний фон */
+        }
+
+        /* ----- ХЕДЕР (HEADER) ----- */
+        .site-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e0e3e5;
+            padding: 10px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        .logo-block {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .logo-auto {
+            background-color: #db5c00;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            padding: 5px 10px;
+            border-top-left-radius: 4px;
+            border-bottom-left-radius: 4px;
+        }
+        .logo-ria {
+            background-color: #254a73;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            padding: 5px 10px;
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+        .main-nav {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+        .main-nav span {
+            cursor: pointer;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        .icon-stub {
+            font-size: 20px;
+            cursor: pointer;
+            color: #414a51;
+            transition: color 0.2s;
+        }
+        .icon-stub:hover {
+            color: #db5c00;
+        }
+        .btn-add-auto {
+            border: 2px solid #254a73;
+            background: transparent;
+            color: #254a73;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* ----- БАНЕР ДОНАТУ ----- */
+        .donation-bar {
+            max-width: 1140px;
+            margin: 15px auto 0 auto;
+            padding: 0 15px;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .donation-bar a {
+            color: #1050a0;
+            text-decoration: underline;
+        }
+        .flag-ua {
+            color: #0057b7;
+            font-size: 16px;
+        }
+
+        /* ----- БЛОК ПОШУКУ ----- */
+        .search-container {
+            max-width: 1140px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+        }
+        .search-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        /* Таби */
+        .tabs-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid #e0e3e5;
+            background-color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            color: #333;
+            font-weight: bold;
+        }
+        .tab-btn.active {
+            background-color: #1c2227;
+            color: white;
+            border-color: #1c2227;
+        }
+
+        /* Сітка елементів форми */
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) 1.2fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-label-inside {
+            position: absolute;
+            top: 5px;
+            left: 12px;
+            font-size: 11px;
+            color: #888;
+            pointer-events: none;
+        }
+        .search-select {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #cce0ff;
+            border-radius: 6px;
+            padding: 18px 12px 5px 12px;
+            box-sizing: border-box;
+            font-size: 14px;
+            color: #333;
+            background-color: #ffffff;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%23888' d='M0 0l5 5 5-5z'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+        }
+        .search-select-clean {
+            padding: 5px 12px;
+        }
+
+        /* Кнопки дій */
+        .search-buttons-row {
+            display: flex;
+            gap: 15px;
+        }
+        .btn-submit {
+            background-color: #db5c00;
+            color: white;
+            border: none;
+            padding: 0 40px;
+            height: 48px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 250px;
+        }
+        .btn-advanced {
+            background: transparent;
+            color: #111;
+            border: 2px solid #111;
+            padding: 0 30px;
+            height: 48px;
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 250px;
+        }
+
+        /* ----- КАРТКИ АВТО ----- */
+        .cars-section {
+            max-width: 1140px;
+            margin: 30px auto;
+            padding: 0 15px;
+            box-sizing: border-box;
+        }
+        .sitka-avto {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .kartka-avto {
+            background: white;
+            border: 1px solid #e0e3e5;
+            width: 260px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .kartka-inf { padding: 12px; }
+        .kartka-inf h3 { margin: 0 0 8px 0; font-size: 16px; color: #1050a0; }
+        .cina { color: #db5c00; font-size: 18px; font-weight: bold; margin: 0 0 8px 0; }
+        .cina-uah { font-size: 13px; color: #666; font-weight: normal; }
+        .detali { color: #555; font-size: 13px; margin: 4px 0; }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>AutoRia</h1>
+    <header class="site-header">
+        <div class="header-left">
+            <div class="logo-block">
+                <span class="logo-auto">auto</span><span class="logo-ria">RIA</span>
+            </div>
+            <nav class="main-nav">
+                <span>Вживані авто</span>
+                <span>Нові авто</span>
+                <span>Все для авто</span>
+                <span>GARAGE AUTO.RIA</span>
+                <span>Підтримка 24/7</span>
+            </nav>
+        </div>
+        <div class="header-right">
+            <i class="fa-solid fa-magnifying-glass icon-stub"></i>
+            <i class="fa-regular fa-heart icon-stub"></i>
+            <i class="fa-regular fa-user icon-stub"></i>
+            <button class="btn-add-auto">+ Продати авто</button>
+        </div>
     </header>
 
-    <div class="nav-menu">
-        <strong> Пошук | Вживані авто | Нові авто | Автосалони | Новини</strong>
+    <div class="donation-bar">
+        <i class="fa-solid fa-flag flag-ua"></i>
+        <a href="#">Донат до донату – автівка на фронт! Подвоїмо кожну гривню!</a>
     </div>
 
-    <div class="kontent">
-        <h2>Рекомендовані автомобілі</h2>
+    <section class="search-container">
+        <h2 class="search-title">Знаємо, бо перевірили</h2>
 
+        <div class="tabs-row">
+            <button class="tab-btn active">Всі</button>
+            <button class="tab-btn">Вживані</button>
+            <button class="tab-btn">Нові</button>
+            <button class="tab-btn">Під пригон</button>
+        </div>
+
+        <div class="search-form">
+            <div class="search-grid">
+
+                <div class="input-group">
+                    <span class="input-label-inside">Тип транспорту</span>
+                    <select class="search-select">
+                        <option>Легкові</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <select class="search-select search-select-clean">
+                        <option>Марка, Модель</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <select class="search-select search-select-clean">
+                        <option>Рік випуску</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <select class="search-select search-select-clean">
+                        <option>Вартість</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <select class="search-select search-select-clean">
+                        <option>Регіон</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <select class="search-select search-select-clean">
+                        <option>Пальне</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <select class="search-select search-select-clean">
+                        <option>Коробка передач</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="search-buttons-row">
+                <button class="btn-submit">Шукати</button>
+                <button class="btn-advanced">Розширений пошук</button>
+            </div>
+        </div>
+    </section>
+
+    <main class="cars-section">
         <div class="sitka-avto">
 
             {% for avto in avtomobili %}
                 <div class="kartka-avto">
-                    <img src="{{ avto.foto }}" alt="Фото автомобіля" style="width:100%;">
+                    <img src="{{ avto.foto }}" alt="Фото автомобіля" style="width:100%; height:150px; object-fit:cover;">
                     <div class="kartka-inf">
                         <h3>{{ avto.zagolovok }}</h3>
-                        <p class="cina">{{ avto.cina_usd }} $ • <span style="font-size:14px;">{{ avto.cina_uah }} грн</span></p>
+                        <p class="cina">{{ avto.cina_usd }} $ <span class="cina-uah">• {{ avto.cina_uah }} грн</span></p>
                         <p class="detali">{{ avto.misto }} • {{ avto.probih }}</p>
                         <p class="detali">{{ avto.palivo }} • {{ avto.korobka }}</p>
-                        <button style="width: 100%; padding: 8px; background: #414a51; color: white; border: none; cursor: pointer;">
-                            Переглянути оголошення
-                        </button>
                     </div>
                 </div>
             {% endfor %}
 
         </div>
-    </div>
-
-    <footer>
-        <p>© 2026 AutoRia. Всі права захищені.</p>
-    </footer>
+    </main>
 
 </body>
 </html>
