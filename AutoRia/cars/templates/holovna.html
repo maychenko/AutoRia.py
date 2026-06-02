@@ -1,420 +1,19 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <title>AutoRia</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <style>
-        /* Базові налаштування сторінки */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #e5f2ff;
-        }
-
-        /* ----- ХЕДЕР (HEADER) ----- */
-        .site-header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #e0e3e5;
-            padding: 10px 40px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-        }
-        .logo-block {
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-        }
-        .logo-auto {
-            background-color: #db5c00;
-            color: white;
-            font-weight: bold;
-            font-size: 24px;
-            padding: 5px 10px;
-            border-top-left-radius: 4px;
-            border-bottom-left-radius: 4px;
-        }
-        .logo-ria {
-            background-color: #254a73;
-            color: white;
-            font-weight: bold;
-            font-size: 24px;
-            padding: 5px 10px;
-            border-top-right-radius: 4px;
-            border-bottom-right-radius: 4px;
-        }
-        .main-nav {
-            display: flex;
-            gap: 20px;
-            font-size: 14px;
-            font-weight: bold;
-            color: #333;
-        }
-        .main-nav span {
-            cursor: pointer;
-        }
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-        }
-        .icon-stub {
-            font-size: 20px;
-            cursor: pointer;
-            color: #414a51;
-            transition: color 0.2s;
-        }
-        .icon-stub:hover {
-            color: #db5c00;
-        }
-        .btn-add-auto {
-            border: 2px solid #254a73;
-            background: transparent;
-            color: #254a73;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        /* ----- БАНЕР ДОНАТУ ----- */
-        .donation-bar {
-            max-width: 1140px;
-            margin: 15px auto 0 auto;
-            padding: 0 15px;
-            font-size: 14px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .donation-bar a {
-            color: #1050a0;
-            text-decoration: underline;
-        }
-        .flag-ua {
-            color: #0057b7;
-            font-size: 16px;
-        }
-
-        /* ----- БЛОК ПОШУКУ ----- */
-        .search-container {
-            max-width: 1140px;
-            margin: 20px auto;
-            background-color: #ffffff;
-            border-radius: 8px;
-            padding: 30px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            box-sizing: border-box;
-        }
-        .search-title {
-            font-size: 28px;
-            font-weight: bold;
-            margin-top: 0;
-            margin-bottom: 20px;
-            color: #111;
-        }
-        .tabs-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-        .tab-btn {
-            padding: 10px 20px;
-            border-radius: 20px;
-            border: 1px solid #e0e3e5;
-            background-color: #ffffff;
-            font-size: 14px;
-            cursor: pointer;
-            color: #333;
-            font-weight: bold;
-        }
-        .tab-btn.active {
-            background-color: #1c2227;
-            color: white;
-            border-color: #1c2227;
-        }
-        .search-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr) 1.2fr;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-        .input-group {
-            position: relative;
-        }
-        .input-label-inside {
-            position: absolute;
-            top: 5px;
-            left: 12px;
-            font-size: 11px;
-            color: #888;
-            pointer-events: none;
-        }
-        .search-select {
-            width: 100%;
-            height: 48px;
-            border: 1px solid #cce0ff;
-            border-radius: 6px;
-            padding: 18px 12px 5px 12px;
-            box-sizing: border-box;
-            font-size: 14px;
-            color: #333;
-            background-color: #ffffff;
-            appearance: none;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%23888' d='M0 0l5 5 5-5z'/></svg>");
-            background-repeat: no-repeat;
-            background-position: right 15px center;
-        }
-        .search-select-clean {
-            padding: 5px 12px;
-        }
-        .search-buttons-row {
-            display: flex;
-            gap: 15px;
-        }
-        .btn-submit {
-            background-color: #db5c00;
-            color: white;
-            border: none;
-            padding: 0 40px;
-            height: 48px;
-            border-radius: 24px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 250px;
-        }
-        .btn-advanced {
-            background: transparent;
-            color: #111;
-            border: 2px solid #111;
-            padding: 0 30px;
-            height: 48px;
-            border-radius: 24px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 250px;
-        }
-
-        /* ----- ЗАГАЛЬНІ СТИЛІ ДЛЯ СЕКЦІЙ З СТРІЛОЧКАМИ ----- */
-        .section-container {
-            max-width: 1140px;
-            margin: 30px auto;
-            padding: 0 15px;
-            box-sizing: border-box;
-        }
-        .section-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        .section-title {
-            font-size: 22px;
-            font-weight: bold;
-            color: #111;
-            margin: 0;
-        }
-        .slider-arrows {
-            display: flex;
-            gap: 10px;
-        }
-        .arrow-btn {
-            width: 36px;
-            height: 36px;
-            border: 1px solid #ccc;
-            background-color: #fff;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            color: #333;
-            font-size: 14px;
-            outline: none;
-            user-select: none;
-            transition: background-color 0.2s, border-color 0.2s;
-        }
-        .arrow-btn:hover {
-            border-color: #111;
-            background-color: #f7f9fa;
-        }
-
-        /* Стилі для плавного горизонтального скролу */
-        .scroll-wrapper {
-            display: flex;
-            gap: 15px;
-            overflow-x: auto;
-            scroll-behavior: smooth;
-            padding-bottom: 10px;
-        }
-        /* Прибираємо дефолтний деструктивний скролбар знизу для чистоти копії */
-        .scroll-wrapper::-webkit-scrollbar {
-            display: none;
-        }
-        .scroll-wrapper {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Блок 1: Продовжити пошук */
-        .history-card {
-            background-color: #fff;
-            border-radius: 8px;
-            padding: 15px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            border: 1px solid #e0e3e5;
-            position: relative;
-            min-width: 350px; /* Фіксована ширина для карток скролу */
-            box-sizing: border-box;
-        }
-        .brand-icon-stub {
-            width: 40px;
-            height: 40px;
-            background-color: #f2f4f7;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #666;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        .history-info h4 {
-            margin: 0 0 4px 0;
-            font-size: 15px;
-            color: #111;
-        }
-        .history-info p {
-            margin: 0;
-            font-size: 12px;
-            color: #666;
-        }
-        .badge-count {
-            position: absolute;
-            right: 15px;
-            background-color: #e65c5c;
-            color: white;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 2px 8px;
-            border-radius: 10px;
-        }
-
-        /* Блок 2: Відеоповідомлення */
-        .video-item {
-            width: 100px;
-            text-align: center;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-        .avatar-ring {
-            width: 84px;
-            height: 84px;
-            border-radius: 50%;
-            border: 2px solid #a084dc;
-            padding: 2px;
-            margin: 0 auto 8px auto;
-        }
-        .avatar-ring img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-        .video-label {
-            font-size: 12px;
-            font-weight: bold;
-            color: #222;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* Блок 3: Сьогодні на AUTO.RIA */
-        .promo-card {
-            background-color: #fff;
-            border-radius: 8px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            border: 1px solid #e0e3e5;
-            min-width: 360px;
-            box-sizing: border-box;
-        }
-        .promo-img-stub {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            object-fit: cover;
-            flex-shrink: 0;
-        }
-        .promo-text h4 {
-            margin: 0 0 6px 0;
-            font-size: 16px;
-            color: #111;
-        }
-        .promo-text p {
-            margin: 0;
-            font-size: 13px;
-            color: #555;
-            line-height: 1.4;
-        }
-
-        /* ----- ФІНАЛЬНІ КАРТКИ АВТО ----- */
-        .cars-section {
-            max-width: 1140px;
-            margin: 30px auto;
-            padding: 0 15px;
-            box-sizing: border-box;
-        }
-        .sitka-avto {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        .kartka-avto {
-            background: white;
-            border: 1px solid #e0e3e5;
-            width: 260px;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-        }
-        .kartka-inf { padding: 12px; }
-        .kartka-inf h3 { margin: 0 0 8px 0; font-size: 16px; color: #1050a0; }
-        .cina { color: #db5c00; font-size: 18px; font-weight: bold; margin: 0 0 8px 0; }
-        .cina-uah { font-size: 13px; color: #666; font-weight: normal; }
-        .detali { color: #555; font-size: 13px; margin: 4px 0; }
-    </style>
+    <link rel="stylesheet" href="{% static 'cars/css/style.css' %}">
 </head>
 <body>
 
     <header class="site-header">
         <div class="header-left">
-            <div class="logo-block">
-                <span class="logo-auto">auto</span><span class="logo-ria">RIA</span>
-            </div>
+            <div class="logo-block"><span class="logo-auto">auto</span><span class="logo-ria">RIA</span></div>
             <nav class="main-nav">
-                <span>Вживані авто</span>
-                <span>Нові авто</span>
-                <span>Все для авто</span>
-                <span>GARAGE AUTO.RIA</span>
-                <span>Підтримка 24/7</span>
+                <span>Вживані авто</span><span>Нові авто</span><span>Все для авто</span><span>GARAGE AUTO.RIA</span><span>Підтримка 24/7</span>
             </nav>
         </div>
         <div class="header-right">
@@ -433,53 +32,20 @@
     <section class="search-container">
         <h2 class="search-title">Знаємо, бо перевірили</h2>
         <div class="tabs-row">
-            <button class="tab-btn active">Всі</button>
-            <button class="tab-btn">Вживані</button>
-            <button class="tab-btn">Нові</button>
-            <button class="tab-btn">Під пригон</button>
+            <button class="tab-btn active">Всі</button><button class="tab-btn">Вживані</button><button class="tab-btn">Нові</button><button class="tab-btn">Під пригон</button>
         </div>
         <div class="search-form">
             <div class="search-grid">
-                <div class="input-group">
-                    <span class="input-label-inside">Тип транспорту</span>
-                    <select class="search-select">
-                        <option>Легкові</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <select class="search-select search-select-clean">
-                        <option>Марка, Модель</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <select class="search-select search-select-clean">
-                        <option>Рік випуску</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <select class="search-select search-select-clean">
-                        <option>Вартість</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <select class="search-select search-select-clean">
-                        <option>Регіон</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <select class="search-select search-select-clean">
-                        <option>Пальне</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <select class="search-select search-select-clean">
-                        <option>Коробка передач</option>
-                    </select>
-                </div>
+                <div class="input-group"><span class="input-label-inside">Тип транспорту</span><select class="search-select"><option>Легкові</option></select></div>
+                <div class="input-group"><select class="search-select search-select-clean"><option>Марка, Модель</option></select></div>
+                <div class="input-group"><select class="search-select search-select-clean"><option>Рік випуску</option></select></div>
+                <div class="input-group"><select class="search-select search-select-clean"><option>Вартість</option></select></div>
+                <div class="input-group"><select class="search-select search-select-clean"><option>Регіон</option></select></div>
+                <div class="input-group"><select class="search-select search-select-clean"><option>Пальне</option></select></div>
+                <div class="input-group"><select class="search-select search-select-clean"><option>Коробка передач</option></select></div>
             </div>
             <div class="search-buttons-row">
-                <button class="btn-submit">Шукати</button>
-                <button class="btn-advanced">Розширений пошук</button>
+                <button class="btn-submit">Шукати</button><button class="btn-advanced">Розширений пошук</button>
             </div>
         </div>
     </section>
@@ -488,43 +54,17 @@
         <div class="section-header-row">
             <h3 class="section-title">Продовжити пошук</h3>
             <div class="slider-arrows">
-                <button class="arrow-btn" onclick="scroll('history-scroll', -300)"><i class="fa-solid fa-chevron-left"></i></button>
-                <button class="arrow-btn" onclick="scroll('history-scroll', 300)"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="arrow-btn" onclick="scrollContainer('history-scroll-container', -365)"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="arrow-btn" onclick="scrollContainer('history-scroll-container', 365)"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
         </div>
-        <div class="scroll-wrapper" id="history-scroll">
-            <div class="history-card">
-                <div class="brand-icon-stub">Audi</div>
-                <div class="history-info">
-                    <h4>Audi A7 Sportback</h4>
-                    <p>Вживані, Вся Україна, Авто в Україні</p>
-                </div>
-                <span class="badge-count">+10</span>
-            </div>
-            <div class="history-card">
-                <div class="brand-icon-stub">Audi</div>
-                <div class="history-info">
-                    <h4>Audi A7 Sportback</h4>
-                    <p>Вживані, Вся Україна, Авто в Україні</p>
-                </div>
-                <span class="badge-count">+10</span>
-            </div>
-            <div class="history-card">
-                <div class="brand-icon-stub">VW</div>
-                <div class="history-info">
-                    <h4>Volkswagen Tiguan</h4>
-                    <p>Вживані, Вся Україна, Авто в Україні</p>
-                </div>
-                <span class="badge-count">+81</span>
-            </div>
-            <div class="history-card">
-                <div class="brand-icon-stub">BMW</div>
-                <div class="history-info">
-                    <h4>BMW M5 COMPETITION</h4>
-                    <p>Вживані, Вся Україна, Авто в Україні</p>
-                </div>
-                <span class="badge-count">+5</span>
-            </div>
+        <div class="scroll-wrapper" id="history-scroll-container">
+            <div class="history-card"><div class="brand-icon-stub">Audi</div><div class="history-info"><h4>Audi A7 Sportback</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+10</span></div>
+            <div class="history-card"><div class="brand-icon-stub">VW</div><div class="history-info"><h4>Volkswagen Tiguan</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+81</span></div>
+            <div class="history-card"><div class="brand-icon-stub">BMW</div><div class="history-info"><h4>BMW M5 Comp</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+5</span></div>
+            <div class="history-card"><div class="brand-icon-stub">Tesla</div><div class="history-info"><h4>Tesla Model S</h4><p>Вживані, Київ, Електро</p></div><span class="badge-count">+24</span></div>
+            <div class="history-card"><div class="brand-icon-stub">Porsche</div><div class="history-info"><h4>Porsche Taycan</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+2</span></div>
+            <div class="history-card"><div class="brand-icon-stub">Ford</div><div class="history-info"><h4>Ford Mustang GT</h4><p>Вживані, Одеса, Benz</p></div><span class="badge-count">+14</span></div>
         </div>
     </section>
 
@@ -532,47 +72,19 @@
         <div class="section-header-row">
             <h3 class="section-title">Відеоповідомлення</h3>
             <div class="slider-arrows">
-                <button class="arrow-btn" onclick="scroll('video-scroll', -300)"><i class="fa-solid fa-chevron-left"></i></button>
-                <button class="arrow-btn" onclick="scroll('video-scroll', 300)"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="arrow-btn" onclick="scrollContainer('video-scroll-container', -300)"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="arrow-btn" onclick="scrollContainer('video-scroll-container', 300)"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
         </div>
-        <div class="scroll-wrapper" id="video-scroll">
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=MB" alt="Car"></div>
-                <div class="video-label">Mercedes-Ben...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Geely" alt="Car"></div>
-                <div class="video-label">Geely Emgran...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Volvo" alt="Car"></div>
-                <div class="video-label">Volvo XC90...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Dnipro" alt="Car"></div>
-                <div class="video-label">Дніпро (КМЗ)...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Toyota" alt="Car"></div>
-                <div class="video-label">Toyota Camry...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=MB" alt="Car"></div>
-                <div class="video-label">Mercedes-Ben...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=MB" alt="Car"></div>
-                <div class="video-label">Mercedes-Ben...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=MB" alt="Car"></div>
-                <div class="video-label">Mercedes-Ben...</div>
-            </div>
-            <div class="video-item">
-                <div class="avatar-ring"><img src="https://via.placeholder.com/80?text=BMW" alt="Car"></div>
-                <div class="video-label">BMW 5 Series...</div>
-            </div>
+        <div class="scroll-wrapper" id="video-scroll-container">
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=MB"></div><div class="video-label">Mercedes...</div></div>
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Geely"></div><div class="video-label">Geely...</div></div>
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Volvo"></div><div class="video-label">Volvo XC90</div></div>
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Dnipro"></div><div class="video-label">Дніпро...</div></div>
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Toyota"></div><div class="video-label">Toyota...</div></div>
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=BMW"></div><div class="video-label">BMW 5...</div></div>
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Audi"></div><div class="video-label">Audi RS6</div></div>
+            <div class="video-item"><div class="avatar-ring"><img src="https://via.placeholder.com/80?text=Lexus"></div><div class="video-label">Lexus...</div></div>
         </div>
     </section>
 
@@ -580,68 +92,68 @@
         <div class="section-header-row">
             <h3 class="section-title">Сьогодні на AUTO.RIA</h3>
             <div class="slider-arrows">
-                <button class="arrow-btn" onclick="scroll('promo-scroll', -300)"><i class="fa-solid fa-chevron-left"></i></button>
-                <button class="arrow-btn" onclick="scroll('promo-scroll', 300)"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="arrow-btn" onclick="scrollContainer('promo-scroll-container', -375)"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="arrow-btn" onclick="scrollContainer('promo-scroll-container', 375)"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
         </div>
-        <div class="scroll-wrapper" id="promo-scroll">
-            <div class="promo-card">
-                <img class="promo-img-stub" src="https://via.placeholder.com/70?text=Users" alt="Promo">
-                <div class="promo-text">
-                    <h4>Оновлений каталог продавців</h4>
-                    <p>Знаходьте продавців за вашими потребами</p>
-                </div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-img-stub" src="https://via.placeholder.com/70?text=Car+Check" alt="Promo">
-                <div class="promo-text">
-                    <h4>Виїзна перевірка</h4>
-                    <p>Ми виїдемо і перевіримо авто для тебе</p>
-                </div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-img-stub" src="https://via.placeholder.com/70?text=Autocenter" alt="Promo">
-                <div class="promo-text">
-                    <h4>Найбільший вибір нових авто</h4>
-                    <p>В онлайн-автосалоні від AUTO.RIA</p>
-                </div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-img-stub" src="https://via.placeholder.com/70?text=Exchange" alt="Promo">
-                <div class="promo-text">
-                    <h4>Обмін автомобілів</h4>
-                    <p>Безпечний обмін старих авто на нові з доплатою</p>
-                </div>
-            </div>
+        <div class="scroll-wrapper" id="promo-scroll-container">
+            <div class="promo-card"><img class="promo-img-stub" src="https://via.placeholder.com/70?text=Users"><div class="promo-text"><h4>Каталог продавців</h4><p>Знаходьте продавців за потребами</p></div></div>
+            <div class="promo-card"><img class="promo-img-stub" src="https://via.placeholder.com/70?text=Check"><div class="promo-text"><h4>Виїзна перевірка</h4><p>Ми виїдемо і перевіримо авто</p></div></div>
+            <div class="promo-card"><img class="promo-img-stub" src="https://via.placeholder.com/70?text=Auto"><div class="promo-text"><h4>Вибір нових авто</h4><p>В онлайн-автосалоні від AUTO.RIA</p></div></div>
+            <div class="promo-card"><img class="promo-img-stub" src="https://via.placeholder.com/70?text=Exch"><div class="promo-text"><h4>Обмін автомобілів</h4><p>Безпечний обмін старих авто на нові</p></div></div>
+            <div class="promo-card"><img class="promo-img-stub" src="https://via.placeholder.com/70?text=Insur"><div class="promo-text"><h4>Автоцивілка онлайн</h4><p>Оформлюйте страховку за пару хвилин</p></div></div>
         </div>
     </section>
 
-    <main class="cars-section">
-        <h3 class="section-title" style="margin-bottom: 20px;">Рекомендовані автомобілі</h3>
-        <div class="sitka-avto">
-            {% for avto in avtomobili %}
-                <div class="kartka-avto">
-                    <img src="{{ avto.foto }}" alt="Фото автомобіля" style="width:100%; height:150px; object-fit:cover;">
-                    <div class="kartka-inf">
-                        <h3>{{ avto.zagolovok }}</h3>
-                        <p class="cina">{{ avto.cina_usd }} $ <span class="cina-uah">• {{ avto.cina_uah }} грн</span></p>
-                        <p class="detali">{{ avto.misto }} • {{ avto.probih }}</p>
-                        <p class="detali">{{ avto.palivo }} • {{ avto.korobka }}</p>
-                    </div>
+    <section class="recommended-section">
+        <h3 class="section-title">AUTO.RIA рекомендує <span class="ai-badge">На основі AI</span></h3>
+
+        <div class="recommended-grid" id="cars-catalog-grid">
+            {% for car in cars %}
+            <div class="car-card {% if forloop.counter > 3 %}extra-car{% endif %}" {% if forloop.counter > 3 %}style="display: none;"{% endif %}>
+                <div class="image-container">
+                    <img class="car-img" src="{{ car.image }}" alt="{{ car.title }}">
+                    <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
+                    <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
+                    <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
                 </div>
+                <div class="car-details">
+                    <a href="#" class="car-name">{{ car.title }}</a>
+                    <div class="price-row">
+                        <span class="price-usd">{{ car.price_usd }} $</span>
+                        <span class="price-uah">• {{ car.price_uah }} грн</span>
+                    </div>
+                    <div class="tech-grid">
+                        <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> {{ car.mileage }}</div>
+                        <div class="tech-item"><i class="fa-solid fa-gears"></i> {{ car.transmission }}</div>
+                        <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel }}</div>
+                        <div class="tech-item"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
+                    </div>
+                    <div class="publish-date">Щойно додано</div>
+                </div>
+            </div>
             {% endfor %}
         </div>
-    </main>
+
+        <div class="center-btn-box">
+            <button class="btn-show-more" id="load-more-btn" onclick="revealMoreCars()">Розгорнути більше</button>
+        </div>
+    </section>
 
     <script>
-        function scroll(elementId, znachennya) {
-            var block = document.getElementById(elementId);
-            if (block) {
-                block.scrollBy({
-                    left: znachennya,
-                    behavior: 'smooth'
-                });
+        function scrollContainer(containerId, scrollOffset) {
+            var container = document.getElementById(containerId);
+            if (container) {
+                container.scrollBy({ left: scrollOffset, behavior: 'smooth' });
             }
+        }
+
+        function revealMoreCars() {
+            const hiddenCars = document.querySelectorAll('.extra-car');
+            hiddenCars.forEach(car => {
+                car.style.display = 'flex';
+            });
+            document.getElementById('load-more-btn').style.display = 'none';
         }
     </script>
 
