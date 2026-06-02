@@ -140,6 +140,84 @@
         </div>
     </section>
 
+
+    <section class="section-container" style="margin-top: 30px;">
+        <h3 class="section-title" style="margin-bottom: 20px;">Типи транспорту</h3>
+        <div class="tabs-row">
+            <button class="tab-btn active">Легкові б/у</button>
+            <button class="tab-btn">Нові авто</button>
+            <button class="tab-btn">Мото</button>
+            <button class="tab-btn">Вантажівки</button>
+            <button class="tab-btn">Причепи</button>
+            <button class="tab-btn">Спецтехніка</button>
+            <button class="tab-btn">Сільгосптехніка</button>
+            <button class="tab-btn">Автобуси</button>
+            <button class="tab-btn">Водний</button>
+        </div>
+    </section>
+
+    <section class="section-container" style="margin-top: 40px; margin-bottom: 40px;">
+        <div style="background: #ffffff; border-radius: 12px; padding: 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 6px rgba(0,0,0,0.05); border: 1px solid #f0f2f5;">
+
+            <div style="flex: 1;">
+                <h3 style="font-size: 22px; font-weight: 700; color: #222; margin: 0 0 8px 0;">Оцініть, як вам нова головна сторінка?</h3>
+                <p style="font-size: 15px; color: #666; margin: 0;">Наскільки зручні і зрозумілі ці оновлення для вас?</p>
+            </div>
+
+            <div style="display: flex; gap: 14px; align-items: center;">
+                {% for i in "1234567890" %}
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;">
+                    <i class="fa-regular fa-star" style="font-size: 20px; color: #222;"></i>
+                    <span style="font-size: 13px; color: #043185; font-weight: 500;">
+                        {% if forloop.counter == 10 %}10{% else %}{{ forloop.counter }}{% endif %}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section-container" style="margin-top: 30px;">
+        <h3 class="section-title" style="margin-bottom: 20px;">Новини про авто</h3>
+
+        <div class="tabs-row">
+            <button class="tab-btn active">Автомобільні новини</button>
+            <button class="tab-btn">Тест-драйви</button>
+            <button class="tab-btn">Журнал</button>
+            <button class="tab-btn">Як підготувати авто до зими</button>
+            <button class="tab-btn">Акції</button>
+            <button class="tab-btn">Огляди</button>
+            <button class="tab-btn">Премія «Авто Лідер» 2026</button>
+        </div>
+    </section>
+
+    <section class="section-container" style="margin-top: 30px;">
+        <h3 class="section-title" style="margin-bottom: 20px;">AUTO.RIA рекомендує</h3>
+
+        <div class="tabs-row">
+            <button class="tab-btn active">Можливості розміщення</button>
+            <button class="tab-btn">Пошук автомобілів</button>
+            <button class="tab-btn">Автомобільні компанії</button>
+            <button class="tab-btn">Товари для авто</button>
+            <button class="tab-btn">Перед купівлею авто</button>
+            <button class="tab-btn">Автомобільні послуги</button>
+        </div>
+    </section>
+
+    <section class="section-container" style="margin-top: 30px;">
+        <h3 class="section-title" style="margin-bottom: 20px;">Каталог автомобілів</h3>
+
+        <div class="tabs-row">
+            <button class="tab-btn active">Вживані авто</button>
+            <button class="tab-btn">Нові авто</button>
+            <button class="tab-btn">Все для автомобіліста</button>
+            <button class="tab-btn">Новини</button>
+            <button class="tab-btn">Теми</button>
+            <button class="tab-btn">Відгуки</button>
+        </div>
+    </section>
+
     <script>
         function scrollContainer(containerId, scrollOffset) {
             var container = document.getElementById(containerId);
