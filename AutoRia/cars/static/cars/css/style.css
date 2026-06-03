@@ -14,7 +14,7 @@ a { text-decoration: none; color: inherit; }
     background: #fff;
     border-bottom: 1px solid #e8eaed;
     height: 56px;
-    position: sticky;
+
     top: 0;
     z-index: 200;
     width: 100%;
@@ -150,10 +150,9 @@ a { text-decoration: none; color: inherit; }
 .tab-btn.active { background: #1c2227; color: #fff; border-color: #1c2227; }
 .tab-btn:hover:not(.active) { border-color: #aaa; }
 
-/* ===== SEARCH SECTION ===== */
 .search-section-bg {
     background: #d6e9f8;
-    padding: 22px 0 28px;
+    padding: 2px 0 32px;
 }
 .search-container {
     max-width: 1200px;
@@ -162,6 +161,9 @@ a { text-decoration: none; color: inherit; }
     border-radius: 12px;
     padding: 30px 34px 26px;
     box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+    position: relative;
+    bottom: -28px;
+    margin-bottom: 28px;
 }
 .search-title { font-size: 28px; font-weight: 700; margin: 0 0 20px 0; color: #111; }
 .search-grid {
@@ -397,6 +399,10 @@ a { text-decoration: none; color: inherit; }
     padding-bottom: 6px;
     scrollbar-width: none;
 }
+
+#history-sc {
+    justify-content: center;
+}
 .scroll-wrapper::-webkit-scrollbar { display: none; }
 
 /* ===== HISTORY CARDS ===== */
@@ -404,12 +410,12 @@ a { text-decoration: none; color: inherit; }
     background: #fff;
     border: 1px solid #e8eaed;
     border-radius: 10px;
-    padding: 14px 16px;
+    padding: 20px 24px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     position: relative;
-    min-width: 300px;
+    min-width: 370px;
     flex-shrink: 0;
     cursor: pointer;
     box-shadow: 0 1px 4px rgba(0,0,0,0.05);
@@ -434,42 +440,66 @@ a { text-decoration: none; color: inherit; }
 }
 
 /* ===== VIDEO ===== */
-.video-item { width: 80px; text-align: center; flex-shrink: 0; cursor: pointer; }
+.video-item { width: 120px; text-align: center; flex-shrink: 0; cursor: pointer; }
 .avatar-ring {
-    width: 68px; height: 68px;
+    width: 108px; height: 108px;
     border-radius: 50%;
     border: 2px solid #b09ee0;
     padding: 2px;
-    margin: 0 auto 6px;
+    margin: 0 auto 8px;
 }
 .avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-.video-label { font-size: 10px; font-weight: 600; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.video-label { font-size: 11px; font-weight: 600; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 
 /* ===== PROMO CARDS ===== */
+.promo-viewport {
+    overflow: hidden;
+    width: 100%;
+}
+#promo-sc {
+    display: flex;
+    gap: 12px;
+    transition: transform 0.35s ease;
+    will-change: transform;
+    overflow: visible;
+}
 .promo-card {
     background: #fff;
     border: 1px solid #e8eaed;
     border-radius: 10px;
-    padding: 0;
+    padding: 16px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 280px;
-    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    flex: 0 0 calc((100% - 24px) / 3);
     cursor: pointer;
     box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     overflow: hidden;
 }
-.promo-img-stub {
-    width: 100%;
-    height: 130px;
+.promo-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
-    display: block;
 }
-.promo-text { padding: 12px 14px 14px; }
-.promo-text h4 { margin: 0 0 4px; font-size: 14px; color: #111; font-weight: 600; }
+.promo-text { flex: 1; }
+.promo-text h4 { margin: 0 0 4px; font-size: 14px; color: #111; font-weight: 600; line-height: 1.3; }
 .promo-text p { margin: 0; font-size: 12px; color: #666; line-height: 1.4; }
+
+.promo-viewport {
+    overflow: hidden;
+    width: 100%;
+}
+#promo-sc {
+    display: flex;
+    gap: 12px;
+    transition: transform 0.35s ease;
+    will-change: transform;
+}
+
 
 /* ===== CAR CARDS ===== */
 .recommended-section { max-width: 1200px; margin: 30px auto; padding: 0 15px; }
@@ -499,22 +529,23 @@ a { text-decoration: none; color: inherit; }
 /* Смуга прогресу під фото */
 .img-progress-bar {
     position: absolute;
-    bottom: 0; left: 0;
-    width: 100%; height: 3px;
+    bottom: 44px;
+    left:10%;
+    transform: translateX(-50%);
     display: flex;
-    gap: 2px;
-    padding: 0 4px;
+    gap: 5px;
     z-index: 3;
 }
 .img-progress-seg {
-    flex: 1;
-    height: 3px;
-    background: rgba(255,255,255,0.45);
-    border-radius: 2px;
-    transition: background 0.15s;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    transition: background 0.2s;
 }
-.img-progress-seg.active { background: #fff; }
-
+.img-progress-seg.active {
+    background: #fff;
+}
 .top-action-btn {
     position: absolute; top: 10px;
     width: 30px; height: 30px;
@@ -528,11 +559,36 @@ a { text-decoration: none; color: inherit; }
 .btn-close { left: 10px; }
 .btn-fav { right: 10px; background: #fff; color: #5a6472; box-shadow: 0 1px 4px rgba(0,0,0,0.14); }
 .vin-status {
-    position: absolute; bottom: 12px; left: 10px;
-    background: rgba(20,20,20,0.80);
-    color: #fff; font-size: 10px; font-weight: 700;
-    padding: 3px 8px; border-radius: 4px;
-    display: flex; align-items: center; gap: 4px;
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    background: rgba(20, 20, 20, 0.80);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    z-index: 4;
+}
+
+    .car-number-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.92);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
     z-index: 4;
 }
 .vin-status i { color: #4db3f5; }
@@ -568,29 +624,112 @@ a { text-decoration: none; color: inherit; }
 }
 .brand-card {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     text-decoration: none;
     color: #222;
     cursor: pointer;
-}
-.brand-logo-box {
-    width: 100%;
-    aspect-ratio: 1;
     background: #fff;
     border: 1px solid #e8eaed;
     border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    transition: box-shadow 0.15s;
+}
+.brand-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+.brand-logo-box {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
-.brand-logo-box img { width: 45%; height: 45%; object-fit: contain; filter: grayscale(100%); }
-.brand-card span { font-size: 13px; color: #333; text-align: center; text-decoration: underline; }
-.see-all-box { background: #f5f7fa; }
+.brand-logo-box img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(100%); }
+.brand-card span { font-size: 13px; color: #333; font-weight: 500; text-decoration: underline; }
+.see-all-box { background: #f5f7fa; justify-content: center; }
 .see-all-box i { font-size: 20px; color: #555; }
 
+/* ===== TRANSPORT + BRANDS GRID ===== */
+.brands-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+}
+.brand-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #222;
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    padding: 22px 12px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    transition: box-shadow 0.15s;
+    aspect-ratio: unset;
+    min-height: 110px;
+}
+.brand-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+.brand-logo-box {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.brand-logo-box img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(100%); }
+.brand-card span { font-size: 13px; color: #333; font-weight: 400; text-decoration: none; text-align: center; }
+.see-all-box { background: #fff; justify-content: center; }
+.see-all-box i { font-size: 22px; color: #333; }
+
+/* ===== TRANSPORT TABS — pill row with dividers ===== */
+.transport-tabs {
+    display: flex;
+    align-items: center;
+    background: #f2f4f7;
+    border-radius: 24px;
+    padding: 4px;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 16px;
+    width: fit-content;
+}
+.transport-tabs::-webkit-scrollbar { display: none; }
+.transport-tabs .tab-btn {
+    border-radius: 20px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: #444;
+    padding: 7px 14px;
+    white-space: nowrap;
+    position: relative;
+}
+.transport-tabs .tab-btn + .tab-btn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 1px;
+    background: #d0d4da;
+}
+.transport-tabs .tab-btn.active {
+    background: #1c2227;
+    color: #fff;
+}
+.transport-tabs .tab-btn.active + .tab-btn::before { display: none; }
 /* ===== RATING BLOCK ===== */
 .rating-block {
     background: #fff;
@@ -914,4 +1053,39 @@ a { text-decoration: none; color: inherit; }
     color: #555;
     font-size: 13px;
     padding: 10px 0 24px;
+}
+
+/* ===== ТАБИ З РОЗДІЛЬНИКАМИ (новини, рекомендує) ===== */
+.tabs-row-divider {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.tabs-row-divider .tab-btn {
+    border: none;
+    border-radius: 20px;
+    background: transparent;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 7px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, color 0.12s;
+}
+.tabs-row-divider .tab-btn.active {
+    background: #1c2227;
+    color: #fff;
+    border-radius: 20px;
+}
+.tabs-row-divider .tab-btn:hover:not(.active) {
+    background: #f5f7fa;
+}
+.tabs-row-divider .tab-divider {
+    width: 1px;
+    height: 16px;
+    background: #d8dde3;
+    flex-shrink: 0;
 }
