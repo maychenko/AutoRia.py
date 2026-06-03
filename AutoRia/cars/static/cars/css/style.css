@@ -21,7 +21,7 @@ a { text-decoration: none; color: inherit; }
     /* Убираем жесткий min-width, чтобы не ломать адаптивность, центрируем по контенту */
 }
 .header-inner-wrap {
-    max-width: 1230px; /* Выравниваем по ширине основного контента AUTO.RIA */
+    max-width: 1260px; /* Выравниваем по ширине основного контента AUTO.RIA */
     width: 100%;
     margin: 0 auto;
     padding: 0 15px;
@@ -106,7 +106,7 @@ a { text-decoration: none; color: inherit; }
     align-items: center;
     gap: 8px;
 }
-.donation-bar a { color: #1050a0; text-decoration: underline; }
+.donation-bar a { color: black; text-decoration: underline; }
 .flag-ua { color: #0057b7; }
 
 /* ===== SHARED ===== */
@@ -133,76 +133,65 @@ a { text-decoration: none; color: inherit; }
     vertical-align: middle;
 }
 
-/* ===== TABS — pill style ===== */
 .tabs-row {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    background: #f2f4f7;
-    border-radius: 24px;
-    padding: 4px;
-    gap: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: 8px;
+    flex-wrap: wrap;
     margin-bottom: 20px;
+    background: transparent;
+    padding: 0;
+    width: auto;
 }
-.tabs-row::-webkit-scrollbar { display: none; }
 .tab-btn {
     border-radius: 20px;
-    border: none;
-    background: transparent;
-    font-size: 13px;
+    border: 1.5px solid #d8dde3;
+    background: #fff;
+    font-size: 14px;
     font-weight: 500;
-    color: #444;
-    padding: 7px 14px;
+    color: #333;
+    padding: 7px 18px;
     white-space: nowrap;
     cursor: pointer;
     position: relative;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
-.tab-btn + .tab-btn::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 20%;
-    height: 60%;
-    width: 1px;
-    background: #d0d4da;
-}
-.tab-btn.active {
-    background: #1c2227;
-    color: #fff;
-}
-.tab-btn.active + .tab-btn::before { display: none; }
-.tab-btn:hover:not(.active) { color: #111; }
-
+.tab-btn + .tab-btn::before { display: none; }
+.tab-btn.active { background: #1c2227; color: #fff; border-color: #1c2227; }
+.tab-btn:hover:not(.active) { border-color: #aaa; }
 .search-section-bg {
-    background: #d6e9f8;
-    padding: 2px 0 32px;
+    background: #edf5fa; /* Более мягкий оригинальный цвет фона вокруг */
+    padding: 20px 0 40px;
 }
 .search-container {
-    max-width: 1200px;
+    max-width: 1230px;
     margin: 0 auto;
     background: #fff;
-    border-radius: 12px;
-    padding: 30px 34px 26px;
-    box-shadow: 0 1px 8px rgba(0,0,0,0.07);
-    position: relative;
-    bottom: -28px;
-    margin-bottom: 28px;
+    border-radius: 16px;
+    padding: 32px 32px 28px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
-.search-title { font-size: 28px; font-weight: 700; margin: 0 0 20px 0; color: #111; }
+
+.search-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 24px 0;
+    color: #111;
+}
+
 .search-grid {
     display: grid;
-    grid-template-columns: 1.2fr 1.5fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
     gap: 10px;
     margin-bottom: 14px;
 }
 .search-grid-row2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+  display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
     gap: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
 }
+
 
 /* Custom select dropdowns */
 .custom-select-wrap { position: relative; }
