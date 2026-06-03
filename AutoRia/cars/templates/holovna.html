@@ -725,67 +725,120 @@
             <h3 class="section-title" style="margin-right:16px;">Каталог автомобілів</h3>
         </div>
     </div>
-    <div class="tabs-row catalog-tabs" style="flex-wrap:wrap;justify-content:space-between;align-items:center;">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="tab-btn active" onclick="activateTab(this)">Вживані авто</button>
-            <button class="tab-btn" onclick="activateTab(this)">Нові авто</button>
-            <button class="tab-btn" onclick="activateTab(this)">Все для автомобіліста</button>
-            <button class="tab-btn" onclick="activateTab(this)">Новини</button>
-            <button class="tab-btn" onclick="activateTab(this)">Теми</button>
-            <button class="tab-btn" onclick="activateTab(this)">Відгуки</button>
-        </div>
-        <span class="catalog-subtabs-right">по марці <i class="fa-solid fa-arrow-up-arrow-down"></i></span>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+    <div class="tabs-row" style="margin-bottom:0;">
+        <button class="tab-btn active" onclick="activateTab(this)">Вживані авто</button>
+        <button class="tab-btn" onclick="activateTab(this)">Нові авто</button>
+        <button class="tab-btn" onclick="activateTab(this)">Все для автомобіліста</button>
+        <button class="tab-btn" onclick="activateTab(this)">Новини</button>
+        <button class="tab-btn" onclick="activateTab(this)">Теми</button>
+        <button class="tab-btn" onclick="activateTab(this)">Відгуки</button>
     </div>
+    <a href="#" class="catalog-subtabs-right">по марці <i class="fa-solid fa-arrow-right-arrow-left fa-rotate-90" style="font-size:11px;"></i></a>
+</div>
+
     <div class="catalog-layout">
-        <div class="catalog-links-col">
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Дивитись всі марки</span><span class="catalog-count">356 563</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Пошук</span><span class="catalog-count">356 563</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог легковиків</span><span class="catalog-count">308 170</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог мото</span><span class="catalog-count">18 385</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог водного</span><span class="catalog-count">1 271</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог сільгосптехніки</span><span class="catalog-count">35 090</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог спецтехніки</span><span class="catalog-count">3 190</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог автобусів</span><span class="catalog-count">4 167</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог вантажівок</span><span class="catalog-count">11 709</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог причепів</span><span class="catalog-count">9 470</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог автобудинків</span><span class="catalog-count">183</span></a>
-            <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог повітряного транспорту</span><span class="catalog-count">12</span></a>
+    <div class="catalog-links-col">
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Дивитись всі марки</span><span class="catalog-count">357 274</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Дивитись всі роки</span><span class="catalog-count">357 274</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог легковиків</span><span class="catalog-count">308 856</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог мото</span><span class="catalog-count">18 417</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог водного</span><span class="catalog-count">1 281</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог сільгосптехніки</span><span class="catalog-count">35 162</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог спецтехніки</span><span class="catalog-count">3 175</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог автобусів</span><span class="catalog-count">4 169</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог вантажівок</span><span class="catalog-count">11 725</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог причепів</span><span class="catalog-count">9 461</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог автобудинків</span><span class="catalog-count">179</span></a>
+        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог повітряного транспорту</span><span class="catalog-count">12</span></a>
+    </div>
+
+    <div class="catalog-brands-table">
+        <div class="brands-col">
+            <a href="#" class="brand-row"><span class="brand-name">Volkswagen</span><span class="brand-num">35 575</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Audi</span><span class="brand-num">20 922</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">BMW</span><span class="brand-num">20 488</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Mercedes-Benz</span><span class="brand-num">18 822</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Ford</span><span class="brand-num">17 788</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Renault</span><span class="brand-num">16 768</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">ВАЗ / Lada</span><span class="brand-num">15 479</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Nissan</span><span class="brand-num">13 355</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Opel</span><span class="brand-num">13 160</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Skoda</span><span class="brand-num">13 085</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Toyota</span><span class="brand-num">11 247</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Hyundai</span><span class="brand-num">10 869</span></a>
         </div>
         <div class="brands-col">
-            <a href="#" class="brand-row"><span class="brand-name">Volkswagen</span><span class="brand-num">35 194</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Renault</span><span class="brand-num">16 317</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Honda</span><span class="brand-num">6 414</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Skoda</span><span class="brand-num">13 116</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Hyundai</span><span class="brand-num">10 864</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Mercedes-Benz</span><span class="brand-num">18 689</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Citroen</span><span class="brand-num">4 046</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Mazda</span><span class="brand-num">8 216</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Peugeot</span><span class="brand-num">7 186</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Mazda</span><span class="brand-num">8 262</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Kia</span><span class="brand-num">8 215</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Peugeot</span><span class="brand-num">7 351</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Chevrolet</span><span class="brand-num">6 951</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Honda</span><span class="brand-num">6 480</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Mitsubishi</span><span class="brand-num">6 342</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Tesla</span><span class="brand-num">5 813</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Daewoo</span><span class="brand-num">5 806</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Volvo</span><span class="brand-num">4 326</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Citroen</span><span class="brand-num">4 176</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Jeep</span><span class="brand-num">4 169</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">ЗАЗ</span><span class="brand-num">3 902</span></a>
         </div>
         <div class="brands-col">
-            <a href="#" class="brand-row"><span class="brand-name">Toyota</span><span class="brand-num">11 109</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">BMW</span><span class="brand-num">20 338</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Nissan</span><span class="brand-num">13 283</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Ford</span><span class="brand-num">17 301</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Suzuki</span><span class="brand-num">2 383</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Mitsubishi</span><span class="brand-num">6 202</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Opel</span><span class="brand-num">13 074</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Volvo</span><span class="brand-num">4 175</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Kia</span><span class="brand-num">8 165</span></a>
-        </div>
-        <div class="brands-col">
-            <a href="#" class="brand-row"><span class="brand-name">Yamaha</span><span class="brand-num">179</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Fiat</span><span class="brand-num">2 800</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Chery</span><span class="brand-num">2 154</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">BRP</span><span class="brand-num">125</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Porsche</span><span class="brand-num">1 754</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Audi</span><span class="brand-num">20 611</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Land Rover</span><span class="brand-num">3 133</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">SEAT</span><span class="brand-num">12</span></a>
-            <a href="#" class="brand-row brand-row-more"><span class="brand-name">Дивитись всі марки</span><span class="brand-num">356 563</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Lexus</span><span class="brand-num">3 248</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Land Rover</span><span class="brand-num">3 180</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Fiat</span><span class="brand-num">2 802</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Subaru</span><span class="brand-num">2 688</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Suzuki</span><span class="brand-num">2 333</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Chery</span><span class="brand-num">2 202</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">ГАЗ</span><span class="brand-num">1 997</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Infiniti</span><span class="brand-num">1 821</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Yamaha</span><span class="brand-num">1 777</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Porsche</span><span class="brand-num">1 767</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">Dodge</span><span class="brand-num">1 686</span></a>
+            <a href="#" class="brand-row"><span class="brand-name">MAN</span><span class="brand-num">1 561</span></a>
         </div>
     </div>
+</div>
 </section>
+<p style="font-size:14px; color:#555; line-height:1.6; margin: 20px 250px 0;">AUTO.RIA - найбільш великий авто базар України серед всіх вітчизняних сайтів подібного роду. У намірі допомогти як покупцям транспортних засобів, так і бажаючим їх продати, ми розробили зручний і масштабний ресурс, представлений у вигляді дошки онлайн-оголошень.</p><!-- COMMUNITY + APP BLOCK -->
+<div class="section-container">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <!-- Спільнота -->
+        <div style="background:#eef4fb; border-radius:16px; padding:28px 32px;">
+            <div style="font-size:18px; font-weight:700; color:#111; margin-bottom:4px;">Приєднуйтесь до спільноти</div>
+            <div style="font-size:15px; color:#333; margin-bottom:20px;">автолюбителів AUTO.RIA</div>
+            <div style="display:flex; gap:14px; margin-bottom:20px;">
+                <a href="#" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#1877f2;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#ff0000;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-youtube"></i></a>
+                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#010101;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-telegram"></i></a>
+                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-x-twitter"></i></a>
+            </div>
+            <a href="#" style="display:inline-flex;align-items:center;gap:8px;border:1.5px solid #222;border-radius:24px;padding:10px 22px;font-size:14px;font-weight:600;color:#222;text-decoration:none;">
+                <i class="fa-brands fa-telegram"></i> Пошук авто • Чат-бот
+            </a>
+        </div>
+        <!-- Додаток -->
+        <div style="background:#eef4fb; border-radius:16px; padding:28px 32px; position:relative; overflow:hidden;">
+            <div style="font-size:18px; font-weight:700; color:#111; margin-bottom:4px;">Додаток AUTO.RIA</div>
+            <div style="font-size:15px; color:#333; margin-bottom:20px;">все для купівлі та продажу авто у<br>вашому смартфоні</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="#" style="background:#000;color:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:8px;text-decoration:none;">
+                    <i class="fa-brands fa-apple" style="font-size:22px;"></i>
+                    <div><div style="font-size:9px;">завантажити з</div><div style="font-size:13px;font-weight:700;">App Store</div></div>
+                </a>
+                <a href="#" style="background:#000;color:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:8px;text-decoration:none;">
+                    <i class="fa-brands fa-google-play" style="font-size:20px;"></i>
+                    <div><div style="font-size:9px;">завантажити з</div><div style="font-size:13px;font-weight:700;">Google Play</div></div>
+                </a>
+                <a href="#" style="background:#cc0000;color:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:8px;text-decoration:none;">
+                    <i class="fa-solid fa-mobile-screen" style="font-size:20px;"></i>
+                    <div><div style="font-size:9px;">досліджуй</div><div style="font-size:13px;font-weight:700;">AppGallery</div></div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- FOOTER -->
 <footer class="site-footer">
