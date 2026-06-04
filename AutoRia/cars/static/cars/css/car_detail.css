@@ -8,8 +8,9 @@
 }.detail-left {}
 .detail-right {
     position: sticky;
-    top: 20px;
+    top: 10px;
     align-self: start;
+    padding-top: 0;
 }
 .breadcrumb { font-size: 13px; color: #888; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .breadcrumb a { color: #888; text-decoration: none; }
@@ -36,15 +37,130 @@
     background: #fff;
     padding: 20px;
 }.sidebar-price-block h2 { font-size: 20px; font-weight: 700; margin: 0 0 2px; }
-.sidebar-subtitle { font-size: 13px; color: #666; margin: 0 0 12px; }
-.sidebar-history { display: flex; align-items: center; justify-content: space-between;  border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; cursor: pointer; }
+.sidebar-subtitle {
+    font-size: 15px;
+    color: #666;
+    margin: 0 0 14px;
+}.sidebar-history { display: flex; align-items: center; justify-content: space-between;  border-radius: 8px; padding: 12px 14px; margin-bottom: 2px; cursor: pointer; }
 .sidebar-history-text { font-size: 14px; font-weight: 600; color: #111; }
 .sidebar-history-sub { font-size: 12px; color: #888; }
-.seller-block { background: #fff; border: 1px solid #e8eaed; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-.seller-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.seller-block {
+    background: #eef4fb;
+    border: none;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}.seller-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .seller-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #eee; }
 .seller-name { font-size: 16px; font-weight: 700; }
 .seller-years { font-size: 13px; color: #666; }
 .btn-phone { width: 100%; background: #27ae60; color: #fff; border: none; border-radius: 24px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
 .btn-chat { width: 100%; background: transparent; color: #111; border: 1.5px solid #d0d4da; border-radius: 24px; padding: 13px; font-size: 15px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .seller-online { font-size: 12px; color: #27ae60; margin-top: 8px; text-align: center; }
+
+
+.detail-photo-wrap { width: 100%; margin-bottom: 16px; }
+.detail-main-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #111;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+.detail-main-photo img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.photo-counter {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    top: auto;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+.photo-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.85); border: none;
+    width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 14px; color: #333;
+    display: flex; align-items: center; justify-content: center;
+}
+.photo-nav.prev { left: 12px; }
+.photo-nav.next { right: 12px; }
+.photo-fullscreen {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    top: auto;
+    background: rgba(0,0,0,0.55);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.detail-thumbs-wrap {
+    display: flex; align-items: center; gap: 6px;
+}
+.detail-thumbs {
+    display: flex;
+    gap: 6px;
+    overflow: hidden;
+    flex: 1;
+}
+
+
+.thumb-img {
+    width: 180px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+}
+
+.thumb-img.active {
+    border-color: #1a50a0;
+}
+.thumb-img {
+    width: 100px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+}
+.thumb-img.active { border-color: #1a50a0; }
+.thumb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.85);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}

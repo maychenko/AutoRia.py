@@ -17,8 +17,7 @@ CARS = {
         'plate': 'КА 3906 АТ',
         'date': '21 день тому',
         'photo': 'https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg',
-        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430592fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430593fx.jpg"]',
-    },
+        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430592fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430593fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430595fx.jpg","https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430596fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430597fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430598fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430599fx.jpg"]',    },
     2: {
         'id': 2,
         'brand': 'Honda',
@@ -119,4 +118,6 @@ def home_view(request):
 
 def car_detail(request, pk):
     car = CARS.get(pk)
+    if car:
+        car['images_list'] = json.loads(car['images'])
     return render(request, 'cars/car_detail.html', {'car': car})
