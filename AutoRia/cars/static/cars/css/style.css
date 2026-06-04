@@ -20,14 +20,11 @@ a { text-decoration: none; color: inherit; }
     width: 100%;
 }
 .header-inner-wrap {
-    max-width: 1260px;
-    width: 1200px;
-    margin: 0 auto;
-    padding: 0 15px;
-    height: 56px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+    box-sizing: border-box;
 }
 
 .header-left { display: flex; align-items: center; gap: 28px; flex-shrink: 0; }
@@ -105,19 +102,21 @@ a { text-decoration: none; color: inherit; }
 }
 .btn-add-auto:hover { background: #111; color: #fff; }
 
-/* ===== DONATION BAR ===== */
 .donation-bar {
-    max-width: 1200px;
-    margin: 10px auto 0;
-    padding: 0 15px;
+    background: #fff;
+    border-bottom: 1px solid #e8eaed;
+}
+.donation-bar a {
+    display: block;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 6px 20px;
     font-size: 13px;
     font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    color: #1a50a0;
+    text-decoration: none;
 }
-.donation-bar a { color: black; text-decoration: underline; }
-.flag-ua { color: #0057b7; }
+.donation-bar a:hover { text-decoration: underline; }
 
 /* ===== SHARED ===== */
 .section-container {

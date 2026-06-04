@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <title>Вхід на сайт — AUTO.RIA</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{% static 'cars/css/style.css' %}">
     <link rel="stylesheet" href="{% static 'cars/css/login.css' %}">
 </head>
 <body>
@@ -15,7 +14,7 @@
     <div class="top-bar-inner">
         <div class="top-bar-left">
             <a href="#">RIA.com</a>
-            <a href="#">Автомобілі</a>
+   <a href="#" class="active">Автомобілі</a>
             <a href="#">Нерухомість</a>
             <a href="#">Автозапчастини</a>
             <a href="#" style="color:#1a50a0;font-weight:600;">🇺🇦 Збір на авто для ЗСУ</a>
@@ -26,7 +25,7 @@
                 <i class="fa-regular fa-bell"></i>
                 <span class="notif-badge">1</span>
             </a>
-            <a href="{% url 'login' %}" class="top-bar-cabinet">
+            <a href="{% url 'login' %}" class="top-bar-cabinet active">
                 <span class="cabinet-avatar"><i class="fa-regular fa-user"></i></span>
                 Особистий кабінет
             </a>
@@ -38,7 +37,8 @@
 <div class="main-header">
     <div class="main-header-inner">
         <a href="#" class="site-logo">
-            <span class="logo-auto">auto</span><span class="logo-ria-h"><span class="logo-flag"></span>RIA</span>
+            <span class="logo-auto">auto</span>
+            <span class="logo-ria-h"><span class="logo-flag"></span>RIA</span>
         </a>
         <nav class="main-nav-h">
             <a href="#">Вживані авто</a>
@@ -52,135 +52,152 @@
 
 <!-- DONATION BAR -->
 <div class="donation-bar-h">
-    <a href="#">🇺🇦 Донатьте на авто для ЗСУ, AUTO.RIA подвоїть будь-яку суму</a>
+    <div class="donation-bar-inner">
+        <a href="#">🇺🇦 Донатьте на авто для ЗСУ, AUTO.RIA подвоїть будь-яку суму</a>
+    </div>
 </div>
 
 <!-- LOGIN PAGE -->
-<div class="login-page-bg">
+<div class="login-page-outer">
+    <div class="login-page-bg">
 
-    <!-- LEFT -->
-    <div class="login-left">
-        <div class="bubble-stars-only bubble-stars-1">★★★★☆</div>
-        <div class="bubble bubble-2">Чесний продавець,<br>розказав все як є</div>
-        <div class="bubble bubble-1">Машинка дійсно<br>в салоні</div>
-        <div class="bubble bubble-3">Ну трошки фарбована</div>
-        <div class="bubble-stars-only bubble-stars-3">★★★★★</div>
-        <div class="login-left-content">
-            <div class="login-left-title">Автівки,<br>перевірені<br>людьми</div>
+        <!-- LEFT -->
+        <div class="login-left">
+
+            <div class="bubble-stars-only bubble-stars-1">★★★★☆</div>
+            <div class="bubble bubble-2">Чесний продавець,<br>розказав все як є</div>
+            <div class="bubble bubble-1">Машинка дійсно<br>в салоні</div>
+            <div class="bubble bubble-3">Ну трошки фарбована</div>
+            <div class="bubble-stars-only bubble-stars-3">★★★★★</div>
+            <div class="car-thumb car-thumb-1"></div>
+<div class="car-thumb car-thumb-2"></div>
+<div class="car-thumb car-thumb-3"></div>
+            <div class="login-left-content">
+                <div class="login-left-title">Автівки,<br>перевірені<br>людьми</div>
+            </div>
         </div>
-    </div>
 
-    <!-- RIGHT -->
-    <div class="login-right">
-        <div class="login-card">
+        <!-- RIGHT -->
+        <div class="login-right">
+            <div class="login-card">
 
-            <!-- ШАГ 1 -->
-            <div id="step-1">
-                <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
-                <a href="#" class="oauth-btn">
-                    <img src="https://www.google.com/favicon.ico" width="20" alt="Google">
-                    Увійти через Google
-                </a>
-                <a href="#" class="oauth-btn">
-                    <i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i>
-                    Увійти через Telegram
-                </a>
-                <a href="#" class="oauth-btn">
-                    <span class="dia-icon">Дія</span>
-                    Увійти через Дію
-                </a>
-                <div class="or-divider">Або</div>
-                <div class="login-input-wrap">
-                    <input class="login-input" id="email-input" type="text" placeholder="Телефон або e-mail">
-                    <i class="fa-solid fa-circle-info login-input-icon"></i>
-                </div>
-                <button class="btn-login" onclick="goStepCheck()">Увійти</button>
-                <a href="#" class="login-register" onclick="event.preventDefault(); goStep3()">Зареєструватися на AUTO.RIA</a>
-                <div class="login-help">
-                    <strong>Виникли питання?</strong><br>
-                    <a href="#">Служба турботи про користувачів →</a>
-                </div>
-            </div>
-
-            <!-- ШАГ 2: не знайдено -->
-            <div id="step-2" style="display:none;">
-                <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
-                <div class="notfound-box">
-                    <div class="notfound-title">Не вдалося знайти акаунт.</div>
-                    <button class="btn-login" onclick="goStep3()">Створити новий акаунт</button>
-                    <button class="btn-outline-blue" onclick="goStepPassword()">Вже зареєстрований на AUTO.RIA</button>
-                </div>
-                <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
-                <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
-            </div>
-
-            <!-- ШАГ пароль -->
-            <div id="step-password" style="display:none;">
-                <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
-                <a href="#" class="oauth-btn"><img src="https://www.google.com/favicon.ico" width="20" alt="Google"> Увійти через Google</a>
-                <a href="#" class="oauth-btn"><i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i> Увійти через Telegram</a>
-                <a href="#" class="oauth-btn"><span class="dia-icon">Дія</span> Увійти через Дію</a>
-                <div class="or-divider">Або</div>
-                <div class="login-input-wrap">
-                    <input class="login-input" type="text" id="shown-email" readonly style="background:#f0f0f0;color:#555;">
-                </div>
-                <div class="login-input-wrap">
-                    <input class="login-input" type="password" id="pwd-input" placeholder="Пароль">
-                    <i class="fa-regular fa-eye login-input-icon" id="eye-icon" onclick="togglePwd()"></i>
-                </div>
-                <div class="remember-row">
-                    <label><input type="checkbox" checked style="width:16px;height:16px;accent-color:#3d8a3d;"> Запам'ятати мене</label>
-                    <a href="#" onclick="event.preventDefault(); goStepForgot()">Забули пароль?</a>
-                </div>
-                <button class="btn-login" onclick="goProfile()">Увійти</button>
-                <a href="#" class="login-register" onclick="event.preventDefault(); goStep3()">Зареєструватися на AUTO.RIA</a>
-                <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
-                <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
-            </div>
-
-            <!-- ШАГ 3: реєстрація -->
-            <div id="step-3" style="display:none;">
-                <h2>Реєстрація на сайті <span style="color:#e02020;">AUTO.RIA</span></h2>
-                <div class="reg-field"><input class="login-input" type="text" placeholder="Ім'я"></div>
-                <div class="reg-field"><input class="login-input" type="text" placeholder="Прізвище"></div>
-                <div class="reg-field">
-                    <div class="login-input-wrap" style="margin-bottom:0;">
-                        <input class="login-input" type="text" placeholder="Телефон або e-mail">
-                        <i class="fa-solid fa-circle-question login-input-icon"></i>
+                <!-- ШАГ 1 -->
+                <div id="step-1">
+                    <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
+                    <a href="#" class="oauth-btn">
+                        <img src="https://www.google.com/favicon.ico" width="20" alt="Google">
+                        Увійти через Google
+                    </a>
+                    <a href="#" class="oauth-btn">
+                        <i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i>
+                        Увійти через Telegram
+                    </a>
+                    <a href="#" class="oauth-btn">
+                        <span class="dia-icon">Дія</span>
+                        Увійти через Дію
+                    </a>
+                    <div class="or-divider">Або</div>
+                    <div class="login-input-wrap">
+                        <input class="login-input" id="email-input" type="text" placeholder="Телефон або e-mail">
+                        <i class="fa-solid fa-circle-info login-input-icon"></i>
+                    </div>
+                    <div class="login-input-wrap">
+                        <input class="login-input" id="pwd-input-1" type="password" placeholder="Пароль">
+                        <i class="fa-regular fa-eye login-input-icon" id="eye-icon-1" onclick="togglePwd1()"></i>
+                    </div>
+                    <div class="remember-row">
+                        <label><input type="checkbox" checked style="width:16px;height:16px;accent-color:#3d8a3d;"> Запам'ятати мене</label>
+                        <a href="#" onclick="event.preventDefault(); goStepForgot()">Забули пароль?</a>
+                    </div>
+                    <button class="btn-login" onclick="goStepCheck()">Увійти</button>
+                    <a href="#" class="login-register" onclick="event.preventDefault(); goStep3()">Зареєструватися на AUTO.RIA</a>
+                    <div class="login-help">
+                        <strong>Виникли питання?</strong><br>
+                        <a href="#">Служба турботи про користувачів →</a>
                     </div>
                 </div>
-                <label class="check-row"><input type="checkbox"><span>Я приймаю умови <a href="#">"Правочин про надання рекламних послуг"</a></span></label>
-                <p class="privacy-note">Ваші персональні дані будуть оброблені та захищені згідно до <a href="#">Політики приватності</a></p>
-                <button class="btn-login" style="background:#d0d0d0;cursor:not-allowed;" disabled>Продовжити</button>
-                <a href="#" class="oauth-btn" style="margin-top:8px;"><img src="https://www.google.com/favicon.ico" width="20" alt="Google"> Увійти через Google</a>
-                <a href="#" class="oauth-btn"><i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i> Увійти через Telegram</a>
-                <a href="#" class="oauth-btn"><span class="dia-icon">Дія</span> Увійти через Дію</a>
-                <a href="#" class="already-registered" onclick="event.preventDefault(); goStep1()">Вже зареєстровані?</a>
-                <p class="privacy-note" style="margin-bottom:8px;">Зареєструвавшись, Ви зможете користуватися послугами сайтів:</p>
-                <div class="ria-logos">
-                    <span class="ria-logo-item"><span class="part1 logo-ria-plain" style="font-style:italic;">RIA</span><span class="part2">.com</span></span>
-                    <span class="ria-logo-item logo-auto-ria"><span class="part1">auto</span><span class="part2">RIA</span></span>
-                    <span class="ria-logo-item logo-dim"><span class="part1">dim</span><span class="part2">RIA</span></span>
-                    <span class="ria-logo-item logo-agro"><span class="part1">agro</span><span class="part2">RIA</span></span>
-                </div>
-                <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
-                <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
-            </div>
 
-            <!-- ШАГ забули пароль -->
-            <div id="step-forgot" style="display:none;">
-                <h2>Відновлення пароля <span style="color:#e02020;">AUTO.RIA</span></h2>
-                <div class="forgot-icon-row">
-                    <div class="forgot-lock-icon"><i class="fa-solid fa-lock"></i></div>
-                    <p class="forgot-desc">Для відновлення пароля, введіть Ваш <strong>телефон</strong> чи <strong>e-mail</strong>, які Ви вказували при реєстрації.</p>
+                <!-- ШАГ 2: не знайдено -->
+                <div id="step-2" style="display:none;">
+                    <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
+                    <div class="notfound-box">
+                        <div class="notfound-title">Не вдалося знайти акаунт.</div>
+                        <button class="btn-login" onclick="goStep3()">Створити новий акаунт</button>
+                        <button class="btn-outline-blue" onclick="goStepPassword()">Вже зареєстрований на AUTO.RIA</button>
+                    </div>
+                    <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
+                    <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
                 </div>
-                <div class="login-input-wrap"><input class="login-input" type="text" placeholder="Телефон або e-mail"></div>
-                <button class="btn-login">Продовжити</button>
-                <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
-                <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
-            </div>
 
+                <!-- ШАГ пароль -->
+                <div id="step-password" style="display:none;">
+                    <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
+                    <a href="#" class="oauth-btn"><img src="https://www.google.com/favicon.ico" width="20" alt="Google"> Увійти через Google</a>
+                    <a href="#" class="oauth-btn"><i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i> Увійти через Telegram</a>
+                    <a href="#" class="oauth-btn"><span class="dia-icon">Дія</span> Увійти через Дію</a>
+                    <div class="or-divider">Або</div>
+                    <div class="login-input-wrap">
+                        <input class="login-input" type="text" id="shown-email" readonly style="background:#f0f0f0;color:#555;">
+                    </div>
+                    <div class="login-input-wrap">
+                        <input class="login-input" type="password" id="pwd-input" placeholder="Пароль">
+                        <i class="fa-regular fa-eye login-input-icon" id="eye-icon" onclick="togglePwd()"></i>
+                    </div>
+                    <div class="remember-row">
+                        <label><input type="checkbox" checked style="width:16px;height:16px;accent-color:#3d8a3d;"> Запам'ятати мене</label>
+                        <a href="#" onclick="event.preventDefault(); goStepForgot()">Забули пароль?</a>
+                    </div>
+                    <button class="btn-login" onclick="goProfile()">Увійти</button>
+                    <a href="#" class="login-register" onclick="event.preventDefault(); goStep3()">Зареєструватися на AUTO.RIA</a>
+                    <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
+                    <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
+                </div>
+
+                <!-- ШАГ 3: реєстрація -->
+                <div id="step-3" style="display:none;">
+                    <h2>Реєстрація на сайті <span style="color:#e02020;">AUTO.RIA</span></h2>
+                    <div class="reg-field"><input class="login-input" type="text" placeholder="Ім'я"></div>
+                    <div class="reg-field"><input class="login-input" type="text" placeholder="Прізвище"></div>
+                    <div class="reg-field">
+                        <div class="login-input-wrap" style="margin-bottom:0;">
+                            <input class="login-input" type="text" placeholder="Телефон або e-mail">
+                            <i class="fa-solid fa-circle-question login-input-icon"></i>
+                        </div>
+                    </div>
+                    <label class="check-row"><input type="checkbox"><span>Я приймаю умови <a href="#">"Правочин про надання рекламних послуг"</a></span></label>
+                    <p class="privacy-note">Ваші персональні дані будуть оброблені та захищені згідно до <a href="#">Політики приватності</a></p>
+                    <button class="btn-login" style="background:#d0d0d0;cursor:not-allowed;" disabled>Продовжити</button>
+                    <a href="#" class="oauth-btn" style="margin-top:8px;"><img src="https://www.google.com/favicon.ico" width="20" alt="Google"> Увійти через Google</a>
+                    <a href="#" class="oauth-btn"><i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i> Увійти через Telegram</a>
+                    <a href="#" class="oauth-btn"><span class="dia-icon">Дія</span> Увійти через Дію</a>
+                    <a href="#" class="already-registered" onclick="event.preventDefault(); goStep1()">Вже зареєстровані?</a>
+                    <p class="privacy-note" style="margin-bottom:8px;">Зареєструвавшись, Ви зможете користуватися послугами сайтів:</p>
+                    <div class="ria-logos">
+                        <span class="ria-logo-item"><span class="part1 logo-ria-plain" style="font-style:italic;">RIA</span><span class="part2">.com</span></span>
+                        <span class="ria-logo-item logo-auto-ria"><span class="part1">auto</span><span class="part2">RIA</span></span>
+                        <span class="ria-logo-item logo-dim"><span class="part1">dim</span><span class="part2">RIA</span></span>
+                        <span class="ria-logo-item logo-agro"><span class="part1">agro</span><span class="part2">RIA</span></span>
+                    </div>
+                    <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
+                    <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
+                </div>
+
+                <!-- ШАГ забули пароль -->
+                <div id="step-forgot" style="display:none;">
+                    <h2>Відновлення пароля <span style="color:#e02020;">AUTO.RIA</span></h2>
+                    <div class="forgot-icon-row">
+                        <div class="forgot-lock-icon"><i class="fa-solid fa-lock"></i></div>
+                        <p class="forgot-desc">Для відновлення пароля, введіть Ваш <strong>телефон</strong> чи <strong>e-mail</strong>, які Ви вказували при реєстрації.</p>
+                    </div>
+                    <div class="login-input-wrap"><input class="login-input" type="text" placeholder="Телефон або e-mail"></div>
+                    <button class="btn-login">Продовжити</button>
+                    <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
+                    <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
+                </div>
+
+            </div>
         </div>
+
     </div>
 </div>
 
@@ -200,21 +217,28 @@ function goStepPassword() {
 function goStepCheck() {
     var val = document.getElementById('email-input').value.trim();
     if (!val) { goStep2(); return; }
-    goStepPassword();
+    goProfile();
 }
 function goProfile() { window.location.href = "{% url 'profile' %}"; }
 function togglePwd() {
     var input = document.getElementById('pwd-input');
     var icon  = document.getElementById('eye-icon');
-    if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'fa-regular fa-eye-slash login-input-icon';
-    } else {
-        input.type = 'password';
-        icon.className = 'fa-regular fa-eye login-input-icon';
-    }
+    if (input.type === 'password') { input.type = 'text'; icon.className = 'fa-regular fa-eye-slash login-input-icon'; }
+    else { input.type = 'password'; icon.className = 'fa-regular fa-eye login-input-icon'; }
+}
+function togglePwd1() {
+    var input = document.getElementById('pwd-input-1');
+    var icon  = document.getElementById('eye-icon-1');
+    if (input.type === 'password') { input.type = 'text'; icon.className = 'fa-regular fa-eye-slash login-input-icon'; }
+    else { input.type = 'password'; icon.className = 'fa-regular fa-eye login-input-icon'; }
 }
 </script>
+
+<!-- AI CHAT FAB -->
+<button class="chat-fab" onclick="alert('Чат-бот скоро!')">
+    <i class="fa-regular fa-message"></i>
+    <span class="chat-fab-badge"></span>
+</button>
 
 </body>
 </html>
