@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'cars',
+    'storages',
 ]
 
 MIDDLEWARE = [
@@ -70,16 +71,32 @@ TEMPLATES = [
 WSGI_APPLICATION = 'AutoRia.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
+
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'postgres',
+        'USER': 'postgres.zycdqjmlweziupmbzzrd',
+        'PASSWORD': 'AUTO1357R1AA1R7531OTUA',
+        'HOST': 'aws-0-eu-west-1.pooler.supabase.com',
+        'PORT': '6543',
+        'OPTIONS': {
+            'options': '-c search_path=public'
+        },
     }
 }
+SUPABASE_URL = "https://zycdqjmlweziupmbzzrd.supabase.co"
+SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5Y2Rxam1sd2V6aXVwbWJ6enJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1NzcyOTMsImV4cCI6MjA5NjE1MzI5M30.bW5lQQmEpHOmLGDwBwmnUZWc_3O8MseTe1IKLKkMuGA"
 
+MEDIA_URL = 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/'
+
+
+AWS_ACCESS_KEY_ID = '61a8f013f04f9356b1414587cc690259'
+AWS_SECRET_ACCESS_KEY = '5157df2c6923fca2be198e96328a6c1f787e23af73bf136345557e6ac8763ed9'
+AWS_STORAGE_BUCKET_NAME = 'pic'
+AWS_S3_ENDPOINT_URL = 'https://91f1858c8369743dd14d3d019808380b.r2.cloudflarestorage.com'
+AWS_S3_REGION_NAME = 'auto'
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
