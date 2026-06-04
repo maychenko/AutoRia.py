@@ -25,11 +25,20 @@
             </nav>
         </div>
         <div class="header-right">
-            <a href="#" class="header-icon-btn"><i class="fa-solid fa-magnifying-glass"></i></a>
-            <a href="#" class="header-icon-btn"><i class="fa-regular fa-heart"></i></a>
-            <a href="#" class="header-icon-btn"><i class="fa-regular fa-user"></i></a>
-            <button class="btn-add-auto">+ Продати авто</button>
-        </div>
+    <a href="#" class="header-icon-btn" style="position:relative;">
+        <i class="fa-solid fa-magnifying-glass" style="font-size:18px;"></i>
+        <span style="position:absolute; top:-6px; right:-8px; background:#e02020; color:#fff; font-size:9px; font-weight:700; border-radius:4px; padding:1px 4px; line-height:1.4;">NEW</span>
+    </a>
+    <a href="#" class="header-icon-btn">
+        <i class="fa-regular fa-heart" style="font-size:18px;"></i>
+    </a>
+    <a href="#" class="header-icon-btn" style="position:relative;">
+        <span style="width:28px; height:28px; border-radius:50%; border:2px solid #aaa; display:inline-flex; align-items:center; justify-content:center;">
+            <i class="fa-regular fa-user" style="font-size:14px;"></i>
+        </span>
+    </a>
+    <button class="btn-add-auto" style="font-size:15px; padding:10px 20px;">+ Продати авто</button>
+</div>
     </div>
 </header>
 
@@ -931,8 +940,27 @@ function selectRating(el) {
     items.forEach(function(s, i) {
         var icon = s.querySelector('i');
         icon.className = i <= idx ? 'fa-solid fa-star' : 'fa-regular fa-star';
-        icon.style.color = i <= idx ? '#f5a623' : '#333';
+        icon.style.color = i <= idx ? '#111' : '#ccc';
     });
+    openRatingModal(idx + 1);
+}
+
+function openRatingModal(val) {
+    document.getElementById('rating-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    // выставить звёзды в модалке
+    var stars = document.querySelectorAll('.modal-star');
+    stars.forEach(function(s, i) {
+        s.className = i < val ? 'fa-solid fa-star modal-star' : 'fa-regular fa-star modal-star';
+        s.style.color = i < val ? '#111' : '#ccc';
+        s.style.fontSize = '28px';
+        s.style.cursor = 'pointer';
+    });
+}
+
+function closeRatingModal() {
+    document.getElementById('rating-modal').style.display = 'none';
+    document.body.style.overflow = '';
 }
 
 
@@ -985,6 +1013,85 @@ function resetPhoto(container) {
 }
 
 
+</script>
+<!-- МОДАЛЬНЕ ВІКНО ОЦІНКИ -->
+<div id="rating-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center;" onclick="closeRatingModal()">
+    <div style="background:#fff; border-radius:16px; max-width:480px; width:92%; padding:32px 28px; position:relative;" onclick="event.stopPropagation()">
+        <button onclick="closeRatingModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
+
+        <!-- Звёзды -->
+       <!-- Звёзды -->
+<div style="display:flex; gap:4px; margin-bottom:24px;">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(1)">
+        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
+        <span style="font-size:12px; color:#999;">1</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(2)">
+        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
+        <span style="font-size:12px; color:#999;">2</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(3)">
+        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
+        <span style="font-size:12px; color:#999;">3</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(4)">
+        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
+        <span style="font-size:12px; color:#999;">4</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(5)">
+        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
+        <span style="font-size:12px; color:#999;">5</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(6)">
+        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
+        <span style="font-size:12px; color:#999;">6</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(7)">
+        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
+        <span style="font-size:12px; color:#999;">7</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(8)">
+        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
+        <span style="font-size:12px; color:#999;">8</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(9)">
+        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
+        <span style="font-size:12px; color:#999;">9</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(10)">
+        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
+        <span style="font-size:12px; color:#999;">10</span>
+    </div>
+</div>
+
+        <!-- Textarea -->
+        <textarea placeholder="Напишіть, що вам сподобалось, а що ні"
+            style="width:100%; height:120px; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; resize:none; outline:none; box-sizing:border-box; margin-bottom:16px;"></textarea>
+
+        <!-- Email -->
+        <input type="text" placeholder="Введіть e-mail або телефон"
+            style="width:100%; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; outline:none; box-sizing:border-box; margin-bottom:16px;">
+
+        <!-- Политика -->
+        <p style="font-size:13px; color:#555; margin:0 0 20px; line-height:1.5;">
+            Ваші персональні дані будуть оброблені та захищені відповідно до <a href="#" style="color:#111; font-weight:600; text-decoration:underline;">Політики приватності.</a>
+        </p>
+
+        <!-- Кнопка -->
+        <button onclick="closeRatingModal()" style="width:100%; background:#e02020; color:#fff; border:none; border-radius:12px; padding:16px; font-size:16px; font-weight:700; cursor:pointer;">
+            Відправити
+        </button>
+    </div>
+</div>
+
+<script>
+function setModalRating(val) {
+    var stars = document.querySelectorAll('.modal-star');
+    stars.forEach(function(s, i) {
+        s.className = i < val ? 'fa-solid fa-star modal-star' : 'fa-regular fa-star modal-star';
+        s.style.color = i < val ? '#111' : '#ccc';
+    });
+}
 </script>
 </body>
 </html>

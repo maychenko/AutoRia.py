@@ -1,5 +1,7 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render
+from django.http import Http404
 import json
+
 CARS = {
     1: {
         'id': 1,
@@ -17,7 +19,8 @@ CARS = {
         'plate': 'КА 3906 АТ',
         'date': '21 день тому',
         'photo': 'https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg',
-        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430592fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430593fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430595fx.jpg","https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430596fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430597fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430598fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430599fx.jpg"]',    },
+        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430592fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430593fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430595fx.jpg","https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430596fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430597fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430598fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430599fx.jpg"]',
+    },
     2: {
         'id': 2,
         'brand': 'Honda',
@@ -110,14 +113,36 @@ CARS = {
     },
 }
 
+
 def home_view(request):
-    cars = list(CARS.values())
-    for car in cars:
+    cars = []
+    for c in CARS.values():
+        car = dict(c)
         car['images_list'] = json.loads(car['images'])
+        cars.append(car)
     return render(request, 'cars/holovna.html', {'cars': cars})
 
+
 def car_detail(request, pk):
-    car = CARS.get(pk)
-    if car:
-        car['images_list'] = json.loads(car['images'])
-    return render(request, 'cars/car_detail.html', {'car': car})
+    car_data = CARS.get(pk)
+    if car_data is None:
+        raise Http404("Машина не знайдена")
+
+    car = dict(car_data)
+    car['images_list'] = json.loads(car['images'])
+
+    similar_cars = []
+    for c in CARS.values():
+        if c['id'] != pk:
+            sc = dict(c)
+            sc['images_list'] = json.loads(sc['images'])
+            similar_cars.append(sc)
+
+    return render(request, 'cars/car_detail.html', {
+        'car': car,
+        'cars': similar_cars[:3],
+    })
+
+
+def login_view(request):
+    return render(request, 'cars/login.html')
