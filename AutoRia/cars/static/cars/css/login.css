@@ -671,6 +671,7 @@
     transition: background 0.15s, transform 0.15s;
     border: none;
 }
+
 .chat-fab:hover { background: #1580c0; transform: scale(1.07); }
 .chat-fab-badge {
     position: absolute;
