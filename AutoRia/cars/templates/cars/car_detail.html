@@ -34,11 +34,11 @@
     <a href="#" class="header-icon-btn">
         <i class="fa-regular fa-heart" style="font-size:18px;"></i>
     </a>
-    <a href="#" class="header-icon-btn" style="position:relative;">
-        <span style="width:28px; height:28px; border-radius:50%; border:2px solid #aaa; display:inline-flex; align-items:center; justify-content:center;">
-            <i class="fa-regular fa-user" style="font-size:14px;"></i>
-        </span>
-    </a>
+    <a href="{% url 'login' %}" class="header-icon-btn">
+    <span style="width:28px; height:28px; border-radius:50%; border:2px solid #aaa; display:inline-flex; align-items:center; justify-content:center;">
+        <i class="fa-regular fa-user" style="font-size:14px;"></i>
+    </span>
+</a>
     <button class="btn-add-auto" style="font-size:15px; padding:10px 20px;">+ Продати авто</button>
 </div>
     </div>
@@ -1116,6 +1116,84 @@ function setModalRating(val) {
         s.style.color = i < val ? '#111' : '#ccc';
     });
 }
+function openLoginModal() {
+    document.getElementById('login-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+function closeLoginModal(e) {
+    document.getElementById('login-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+function toggleModalPwd() {
+    var input = document.getElementById('modal-pwd');
+    var icon = document.getElementById('modal-eye');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+    }
+    icon.style.cssText = 'position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#aaa; cursor:pointer;';
+}
+
 </script>
+
+<!-- МОДАЛЬНЕ ВІКНО ЛОГІНУ -->
+<div id="login-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;" onclick="closeLoginModal(event)">
+    <div style="background:#fff; border-radius:16px; max-width:420px; width:92%; padding:36px 32px; position:relative; max-height:90vh; overflow-y:auto;" onclick="event.stopPropagation()">
+        <button onclick="closeLoginModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
+
+        <h2 style="font-size:22px; font-weight:700; margin-bottom:24px;">Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
+
+        <!-- OAuth -->
+        <a href="#" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1.5px solid #d0d4da; border-radius:10px; padding:13px; font-size:15px; font-weight:500; color:#333; cursor:pointer; margin-bottom:12px; text-decoration:none; background:#fff;">
+            <img src="https://www.google.com/favicon.ico" width="18"> Увійти через Google
+        </a>
+        <a href="#" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1.5px solid #d0d4da; border-radius:10px; padding:13px; font-size:15px; font-weight:500; color:#333; cursor:pointer; margin-bottom:12px; text-decoration:none; background:#fff;">
+            <i class="fa-brands fa-telegram" style="color:#229ed9; font-size:18px;"></i> Увійти через Telegram
+        </a>
+        <a href="#" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1.5px solid #d0d4da; border-radius:10px; padding:13px; font-size:15px; font-weight:500; color:#333; cursor:pointer; margin-bottom:12px; text-decoration:none; background:#fff;">
+            <span style="width:22px; height:22px; border-radius:6px; background:#000; color:#fff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">Дія</span>
+            Увійти через Дію
+        </a>
+
+        <div style="text-align:center; color:#999; font-size:14px; margin:16px 0; position:relative;">
+            <span style="background:#fff; padding:0 12px; position:relative; z-index:1;">Або</span>
+            <div style="position:absolute; top:50%; left:0; right:0; height:1px; background:#e8eaed;"></div>
+        </div>
+
+        <!-- Inputs -->
+        <div style="position:relative; margin-bottom:12px;">
+            <input type="text" placeholder="Телефон або e-mail"
+                style="width:100%; border:1.5px solid #d0d4da; border-radius:10px; padding:13px 40px 13px 14px; font-size:15px; outline:none; background:#fafafa; box-sizing:border-box;">
+            <i class="fa-solid fa-circle-info" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#aaa;"></i>
+        </div>
+        <div style="position:relative; margin-bottom:16px;">
+            <input type="password" id="modal-pwd" placeholder="Пароль"
+                style="width:100%; border:1.5px solid #d0d4da; border-radius:10px; padding:13px 40px 13px 14px; font-size:15px; outline:none; background:#fafafa; box-sizing:border-box;">
+            <i class="fa-regular fa-eye" id="modal-eye" onclick="toggleModalPwd()" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#aaa; cursor:pointer;"></i>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; font-size:14px;">
+            <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+                <input type="checkbox" checked style="width:16px; height:16px; accent-color:#3d8a3d;"> Запам'ятати мене
+            </label>
+            <a href="#" style="color:#1a50a0; font-weight:500; text-decoration:none;">Забули пароль?</a>
+        </div>
+
+        <button style="width:100%; background:#3d8a3d; color:#fff; border:none; border-radius:10px; padding:15px; font-size:16px; font-weight:700; cursor:pointer; margin-bottom:16px;">
+            Увійти
+        </button>
+        <a href="#" style="display:block; text-align:center; font-size:14px; color:#1a50a0; font-weight:500; text-decoration:none; margin-bottom:20px;">
+            Зареєструватися на AUTO.RIA
+        </a>
+
+        <div style="border-top:1px solid #e8eaed; padding-top:16px; font-size:13px; color:#555;">
+            <strong>Виникли питання?</strong><br>
+            <a href="#" style="color:#1a50a0; font-weight:600; text-decoration:none;">Служба турботи про користувачів →</a>
+        </div>
+    </div>
+</div>
 </body>
 </html>

@@ -3,9 +3,270 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>AUTO.RIA™ — Автобазар №1</title>
+    <title>Вхід — AUTO.RIA™</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'cars/css/style.css' %}">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        .login-page-bg {
+            background: #eef4fb;
+            min-height: calc(100vh - 120px);
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* LEFT */
+        .login-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-left-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .login-left-title {
+            font-size: 42px;
+            font-weight: 900;
+            color: #1a3a6e;
+            line-height: 1.2;
+        }
+
+        /* Bubbles */
+        .bubble {
+            position: absolute;
+            background: #fff;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-size: 13px;
+            color: #333;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            white-space: nowrap;
+            z-index: 2;
+        }
+        .bubble .stars { color: #f5a623; font-size: 12px; margin-bottom: 4px; }
+        .bubble-1 { top: 18%; left: 8%; }
+        .bubble-2 { top: 30%; right: 18%; }
+        .bubble-3 { bottom: 28%; left: 12%; }
+        .bubble-4 { bottom: 20%; right: 14%; }
+        .bubble-5 { top: 52%; left: 22%; }
+
+        /* RIGHT */
+        .login-right {
+            width: 460px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 36px 32px;
+            width: 100%;
+            box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+        }
+        .login-card h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 24px;
+        }
+        .login-card h2 span { color: #e02020; }
+
+        /* Steps */
+        .step { display: none; }
+        .step.active { display: block; }
+
+        /* OAuth buttons */
+        .oauth-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1.5px solid #d0d4da;
+            background: #fff;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            margin-bottom: 12px;
+            text-decoration: none;
+            transition: border-color 0.15s;
+        }
+        .oauth-btn:hover { border-color: #aaa; }
+        .dia-icon {
+            width: 22px; height: 22px;
+            border-radius: 6px;
+            background: #000; color: #fff;
+            font-size: 11px; font-weight: 800;
+            display: inline-flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Divider */
+        .or-divider {
+            text-align: center; color: #999; font-size: 14px;
+            margin: 16px 0; position: relative;
+        }
+        .or-divider::before, .or-divider::after {
+            content: ''; position: absolute; top: 50%;
+            width: 42%; height: 1px; background: #e8eaed;
+        }
+        .or-divider::before { left: 0; }
+        .or-divider::after { right: 0; }
+
+        /* Inputs */
+        .login-input-wrap { position: relative; margin-bottom: 12px; }
+        .login-input {
+            width: 100%;
+            border: 1.5px solid #d0d4da;
+            border-radius: 10px;
+            padding: 13px 40px 13px 14px;
+            font-size: 15px;
+            color: #111;
+            outline: none;
+            background: #fafafa;
+            transition: border-color 0.15s;
+        }
+        .login-input:focus { border-color: #1a50a0; background: #fff; }
+        .login-input-icon {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%); color: #aaa; font-size: 15px;
+        }
+
+        /* Main green button */
+        .btn-login {
+            width: 100%;
+            background: #3d8a3d;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: background 0.15s;
+            display: block;
+        }
+        .btn-login:hover { background: #2d6e2d; }
+        .btn-login:disabled { background: #b0c9b0; cursor: default; }
+
+        /* Blue link */
+        .login-register {
+            display: block; text-align: center; font-size: 14px;
+            color: #1a50a0; font-weight: 500; text-decoration: none; margin-bottom: 20px;
+        }
+        .login-register:hover { text-decoration: underline; }
+
+        /* Help block */
+        .login-help {
+            border-top: 1px solid #e8eaed;
+            padding-top: 16px; font-size: 13px; color: #555;
+        }
+        .login-help a { color: #1a50a0; font-weight: 600; text-decoration: none; }
+        .login-help a:hover { text-decoration: underline; }
+
+        /* Remember row */
+        .remember-row {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px; font-size: 14px;
+        }
+        .remember-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+
+        /* Step 2 — not found */
+        .notfound-icon {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            background: #fff3cd;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; margin-bottom: 16px;
+        }
+        .notfound-title {
+            font-size: 18px; font-weight: 700; color: #111; margin-bottom: 8px;
+        }
+        .notfound-sub {
+            font-size: 14px; color: #555; margin-bottom: 24px; line-height: 1.5;
+        }
+        .notfound-email {
+            font-weight: 600; color: #111;
+        }
+        .btn-outline {
+            width: 100%;
+            background: #fff;
+            color: #111;
+            border: 1.5px solid #d0d4da;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: border-color 0.15s;
+        }
+        .btn-outline:hover { border-color: #aaa; }
+
+        /* Step 3 — register */
+        .register-sites {
+            display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+        }
+        .register-sites img { height: 22px; border-radius: 4px; }
+
+        /* Forgot password */
+        .forgot-icon-wrap {
+            display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+        }
+        .forgot-lock {
+            width: 52px; height: 52px; flex-shrink: 0;
+            background: #eef4fb;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; color: #1a50a0;
+        }
+        .forgot-desc { font-size: 14px; color: #333; line-height: 1.5; }
+        .forgot-desc strong { color: #111; }
+
+        /* Back link */
+        .back-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 14px; color: #1a50a0; font-weight: 500;
+            text-decoration: none; cursor: pointer; margin-bottom: 20px;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        /* Privacy note */
+        .privacy-note {
+            font-size: 12px; color: #888; line-height: 1.5; margin-bottom: 16px;
+        }
+        .privacy-note a { color: #1a50a0; }
+
+        /* Checkbox */
+        .check-row {
+            display: flex; align-items: flex-start; gap: 10px;
+            font-size: 13px; color: #333; margin-bottom: 16px;
+            cursor: pointer; line-height: 1.4;
+        }
+        .check-row input { margin-top: 2px; accent-color: #3d8a3d; }
+        .check-row a { color: #1a50a0; }
+
+        @media (max-width: 900px) {
+            .login-page-bg { flex-direction: column; }
+            .login-right { width: 100%; }
+            .login-left-title { font-size: 28px; }
+        }
+    </style>
 </head>
 <body>
 
@@ -13,7 +274,7 @@
 <header class="site-header">
     <div class="header-inner-wrap">
         <div class="header-left">
-            <a href="/AutoRia/cars/static" class="logo-block">
+            <a href="/" class="logo-block">
                 <span class="logo-auto">auto</span><span class="logo-ria">RIA</span>
             </a>
             <nav class="main-nav">
@@ -25,1073 +286,259 @@
             </nav>
         </div>
         <div class="header-right">
-    <a href="#" class="header-icon-btn" style="position:relative;">
-        <i class="fa-solid fa-magnifying-glass" style="font-size:18px;"></i>
-        <span style="position:absolute; top:-6px; right:-8px; background:#e02020; color:#fff; font-size:9px; font-weight:700; border-radius:4px; padding:1px 4px; line-height:1.4;">NEW</span>
-    </a>
-    <a href="#" class="header-icon-btn">
-        <i class="fa-regular fa-heart" style="font-size:18px;"></i>
-    </a>
-    <a href="#" class="header-icon-btn" style="position:relative;">
-        <span style="width:28px; height:28px; border-radius:50%; border:2px solid #aaa; display:inline-flex; align-items:center; justify-content:center;">
-            <i class="fa-regular fa-user" style="font-size:14px;"></i>
-        </span>
-    </a>
-    <button class="btn-add-auto" style="font-size:15px; padding:10px 20px;">+ Продати авто</button>
-</div>
+            <a href="#" class="header-icon-btn" style="position:relative;">
+                <i class="fa-solid fa-magnifying-glass" style="font-size:18px;"></i>
+                <span style="position:absolute; top:-6px; right:-8px; background:#e02020; color:#fff; font-size:9px; font-weight:700; border-radius:4px; padding:1px 4px; line-height:1.4;">NEW</span>
+            </a>
+            <a href="#" class="header-icon-btn">
+                <i class="fa-regular fa-heart" style="font-size:18px;"></i>
+            </a>
+            <a href="{% url 'login' %}" class="header-icon-btn">
+                <span style="width:28px; height:28px; border-radius:50%; border:2px solid #aaa; display:inline-flex; align-items:center; justify-content:center;">
+                    <i class="fa-regular fa-user" style="font-size:14px;"></i>
+                </span>
+            </a>
+            <button class="btn-add-auto" style="font-size:15px; padding:10px 20px;">+ Продати авто</button>
+        </div>
     </div>
 </header>
 
 <!-- DONATION -->
 <div class="donation-bar">
-    <a href="#">Донат до донату – автівка на фронт! Подвоїмо кожну гривню!</a>
+    <a href="#">🇺🇦 Донатьте на авто для ЗСУ, AUTO.RIA подвоїть будь-яку суму</a>
 </div>
 
-<!-- SEARCH -->
-<div class="search-section-bg">
-<section class="search-container">
-    <h2 class="search-title">Знаємо, бо перевірили</h2>
-    <div class="tabs-row">
-        <button class="tab-btn active" onclick="activateTab(this)">Всі</button>
-        <button class="tab-btn" onclick="activateTab(this)">Вживані</button>
-        <button class="tab-btn" onclick="activateTab(this)">Нові</button>
-        <button class="tab-btn" onclick="activateTab(this)">Під пригон</button>
-    </div>
+<!-- LOGIN PAGE -->
+<div class="login-page-bg">
 
-    <!-- ROW 1 -->
-    <div class="search-grid">
-        <!-- Transport type -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-transport')">
-                <div class="label-top">
-                    <span class="label-tiny">Тип транспорту</span>
-                    <span class="label-main" id="transport-val">Легкові</span>
-                </div>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-transport"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-transport">
-                <div class="dd-radio-list">
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="all" onchange="setVal('transport-val','Всі типи транспорту');closeDropdown('dd-transport')"> Всі типи транспорту</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="car" checked onchange="setVal('transport-val','Легкові');closeDropdown('dd-transport')"> Легкові</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="moto" onchange="setVal('transport-val','Мото');closeDropdown('dd-transport')"> Мото</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="truck" onchange="setVal('transport-val','Вантажівки');closeDropdown('dd-transport')"> Вантажівки</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="trailer" onchange="setVal('transport-val','Причепи');closeDropdown('dd-transport')"> Причепи</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="special" onchange="setVal('transport-val','Спецтехніка');closeDropdown('dd-transport')"> Спецтехніка</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="agro" onchange="setVal('transport-val','Сільгосптехніка');closeDropdown('dd-transport')"> Сільгосптехніка</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="bus" onchange="setVal('transport-val','Автобуси');closeDropdown('dd-transport')"> Автобуси</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="water" onchange="setVal('transport-val','Водний');closeDropdown('dd-transport')"> Водний</label>
-                </div>
-            </div>
+    <!-- LEFT decorative side -->
+    <div class="login-left">
+        <div class="login-left-content">
+            <div class="login-left-title">Автівки,<br>перевірені<br>людьми</div>
         </div>
 
-        <!-- Brand / Model — повний список з іконками -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-brand')">
-                <div class="label-top">
-                    <span class="label-main" id="brand-val" style="color:#aaa;font-weight:400;">Марка, Модель</span>
-                </div>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-brand"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-brand" style="min-width:280px;max-height:420px;overflow-y:auto;">
-                <div class="dd-brand-search">
-                    <input class="dd-brand-input" type="text" placeholder="Пошук марки" oninput="filterBrands(this.value)">
-                </div>
-                <div class="dd-section-label">Переглянуті</div>
-                <div id="brand-recent">
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Hyundai',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/29.png"> Hyundai</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Volvo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/81.png"> Volvo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('BMW',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png"> BMW</label>
-                </div>
-                <div class="dd-section-label">ТОП марки</div>
-                <div id="brand-list">
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Volkswagen',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/84.png"> Volkswagen</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Renault',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/62.png"> Renault</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Honda',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/28.png"> Honda</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Skoda',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/70.png"> Skoda</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Hyundai',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/29.png"> Hyundai</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mercedes-Benz',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/48.png"> Mercedes-Benz</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Citroen',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/16.png"> Citroen</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mazda',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/46.png"> Mazda</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Peugeot',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/58.png"> Peugeot</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Toyota',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/79.png"> Toyota</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('BMW',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png"> BMW</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Nissan',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/55.png"> Nissan</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Ford',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/24.png"> Ford</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Suzuki',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/73.png"> Suzuki</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mitsubishi',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/52.png"> Mitsubishi</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Kia',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/35.png"> Kia</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Opel',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/56.png"> Opel</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Volvo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/81.png"> Volvo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Audi',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/6.png"> Audi</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Chevrolet',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/13.png"> Chevrolet</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Land Rover',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/40.png"> Land Rover</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Jeep',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/33.png"> Jeep</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Tesla',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/77.png"> Tesla</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Lexus',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/43.png"> Lexus</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Porsche',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/59.png"> Porsche</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Subaru',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/72.png"> Subaru</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Fiat',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/23.png"> Fiat</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Chery',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/14.png"> Chery</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Geely',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/25.png"> Geely</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('BYD',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/99.png"> BYD</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Dodge',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/20.png"> Dodge</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Daewoo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/18.png"> Daewoo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Infiniti',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/30.png"> Infiniti</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Alfa Romeo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/3.png"> Alfa Romeo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mini',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/51.png"> Mini</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('ВАЗ / Lada',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/pictures/common/1/167/16792/16792.png"> ВАЗ / Lada</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('ЗАЗ',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/88.png"> ЗАЗ</label>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-brand')">Застосувати</button>
-            </div>
+        <div class="bubble bubble-1">
+            <div class="stars">★★★★☆</div>
+            Чесний продавець,<br>розказав все як є
         </div>
-
-        <!-- Year — від 2017 -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-year')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="year-val">Рік випуску</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-year"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-year" style="min-width:280px;">
-                <div class="dd-year-cols">
-                    <div class="dd-year-col">
-                        <div class="dd-year-col-label">Від</div>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2026</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2025</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2024</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2023</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2022</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2021</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2020</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2019</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2018</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2017</label>
-                    </div>
-                    <div class="dd-divider"></div>
-                    <div class="dd-year-col">
-                        <div class="dd-year-col-label">До</div>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2026</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2025</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2024</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2023</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2022</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2021</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2020</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2019</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2018</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2017</label>
-                    </div>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-year')">Застосувати</button>
-            </div>
+        <div class="bubble bubble-2" style="top:22%; right:10%;">
+            <div style="width:36px; height:20px; background:#e8eaed; border-radius:4px; margin-bottom:6px;"></div>
         </div>
-
-        <!-- Price -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-price')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="price-val">Вартість</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-price"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-price" style="min-width:220px;">
-                <div class="dd-price-body">
-                    <div class="dd-price-inputs">
-                        <input class="dd-price-input" type="number" placeholder="Від">
-                        <input class="dd-price-input" type="number" placeholder="До">
-                    </div>
-                    <div class="dd-currency-row">
-                        <button class="currency-btn active" onclick="setCurrency(this)">$</button>
-                        <button class="currency-btn" onclick="setCurrency(this)">€</button>
-                        <button class="currency-btn" onclick="setCurrency(this)">грн.</button>
-                    </div>
-                    <button class="dd-apply-btn" onclick="closeDropdown('dd-price')">Застосувати</button>
-                </div>
-            </div>
+        <div class="bubble bubble-3">Машинка дійсно<br>в салоні</div>
+        <div class="bubble bubble-4">
+            <div class="stars">★★★★★</div>
+            Ну трошки фарбована
+        </div>
+        <div class="bubble bubble-5" style="bottom:38%; right:8%; white-space:nowrap;">
+            <div style="width:48px; height:16px; background:#e8eaed; border-radius:4px;"></div>
         </div>
     </div>
 
-    <!-- ROW 2 -->
-    <div class="search-grid-row2">
-        <!-- Region -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-region')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="region-val">Регіон</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-region"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-region" style="min-width:240px;">
-                <div class="dd-region-body">
-                    <div class="dd-region-section">Північ</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Київська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Житомирська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Сумська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Чернігівська обл.</label>
-                    <div class="dd-region-section">Центр</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Черкаська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Кіровоградська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Полтавська обл.</label>
-                    <div class="dd-region-section">Захід</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Львівська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Івано-Франківська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Закарпатська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Волинська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Рівненська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Хмельницька обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Тернопільська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Чернівецька обл.</label>
-                    <div class="dd-region-section">Схід</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Харківська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Дніпропетровська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Запорізька обл.</label>
-                    <div class="dd-region-section">Південь</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Одеська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Миколаївська обл.</label>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-region')">Застосувати</button>
-            </div>
-        </div>
+    <!-- RIGHT card -->
+    <div class="login-right">
+        <div class="login-card">
 
-        <!-- Fuel — чекбокси, як в оригіналі -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-fuel')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="fuel-val">Пальне</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-fuel"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-fuel">
-                <div class="dd-fuel-body">
-                    <label class="dd-checkbox-item"><input type="checkbox"> Бензин</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Дизель</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Електро</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Гібрид (HEV)</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Плагін гібрид (PHEV)</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Гібрид (MHEV)</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Газ</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Газ пропан-бутан / Бензин</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Газ метан / Бензин</label>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-fuel')">Застосувати</button>
-            </div>
-        </div>
+            <!-- ═══ STEP 1: Login ═══ -->
+            <div class="step active" id="step-login">
+                <h2>Вхід на сайт <span>AUTO.RIA</span></h2>
 
-        <!-- Gearbox -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-gear')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="gear-val">Коробка передач</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-gear"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-gear">
-                <div class="dd-radio-list">
-                    <label class="dd-checkbox-item"><input type="checkbox"> Ручна / Механіка</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Автомат</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Типтронік</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Робот</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Варіатор</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Редуктор</label>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-gear')">Застосувати</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="search-buttons-row">
-        <button class="btn-submit">Шукати</button>
-        <button class="btn-advanced">Розширений пошук</button>
-    </div>
-</section>
-</div>
-
-<!-- CONTINUE SEARCH -->
-<section class="section-container">
-    <div class="section-header-row">
-        <h3 class="section-title">Продовжити пошук</h3>
-    </div>
-    <div class="scroll-wrapper" id="history-sc">
-        <div class="history-card"><div class="brand-icon-stub"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/6.png" alt="Audi"></div><div class="history-info"><h4>Audi A7 Sportback</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+10</span></div>
-        <div class="history-card"><div class="brand-icon-stub"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/84.png" alt="VW"></div><div class="history-info"><h4>Volkswagen Tiguan</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+81</span></div>
-        <div class="history-card"><div class="brand-icon-stub"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png" alt="BMW"></div><div class="history-info"><h4>BMW M5 Competition</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+5</span></div>
- </div>
-</section>
-
-<!-- VIDEO -->
-<section class="section-container">
-    <div class="section-header-row">
-        <h3 class="section-title">Відеоповідомлення</h3>
-        <div class="slider-arrows">
-            <button class="arrow-btn" onclick="scrollContainer('video-sc', -300)"><i class="fa-solid fa-chevron-left"></i></button>
-            <button class="arrow-btn" onclick="scrollContainer('video-sc', 300)"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-    </div>
-    <div class="scroll-wrapper" id="video-sc">
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/2793aea2226154a34c0e2d3ddfb5578f/sm.jpg"></div><div class="video-label">Nissan Rogue 2016</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/a62be404678616f672458eb1ce9ebf7f/sm.jpg"></div><div class="video-label">VW CC 2011</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/c12ed3ed899baff676250a396cdfcad0/sm.jpg"></div><div class="video-label">Polaris XP 2023</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/3701f0fe9bf138de7cb79e7a27230301/sm.jpg"></div><div class="video-label">MB Viano 2012</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/47e19fd7226842ee42e5d810a809332b/sm.jpg"></div><div class="video-label">Audi Q5 2022</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/dba9cc63c47cbeeaf4f89f4e1bc6be36/sm.jpg"></div><div class="video-label">VW Passat 2021</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/ef74e7a512684b8894970b003ca9aa02/sm.jpg"></div><div class="video-label">Audi A3 2011</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/6619f4a6a635fdefa941651d774e8153/sm.jpg"></div><div class="video-label">BMW 3 Series</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/2793aea2226154a34c0e2d3ddfb5578f/sm.jpg"></div><div class="video-label">Toyota RAV4 2020</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/a62be404678616f672458eb1ce9ebf7f/sm.jpg"></div><div class="video-label">Skoda Octavia</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/c12ed3ed899baff676250a396cdfcad0/sm.jpg"></div><div class="video-label">Honda CR-V 2019</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/3701f0fe9bf138de7cb79e7a27230301/sm.jpg"></div><div class="video-label">Ford Kuga 2021</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/47e19fd7226842ee42e5d810a809332b/sm.jpg"></div><div class="video-label">Mazda CX-5 2022</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/dba9cc63c47cbeeaf4f89f4e1bc6be36/sm.jpg"></div><div class="video-label">Renault Duster</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/ef74e7a512684b8894970b003ca9aa02/sm.jpg"></div><div class="video-label">Hyundai Tucson</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/6619f4a6a635fdefa941651d774e8153/sm.jpg"></div><div class="video-label">Kia Sportage</div></div>
-    </div>
-</section>
-
-<!-- TODAY -->
-<section class="section-container">
-    <div class="section-header-row">
-        <h3 class="section-title">Сьогодні на AUTO.RIA</h3>
-        <div class="slider-arrows">
-            <button class="arrow-btn" onclick="promoScroll(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <button class="arrow-btn" onclick="promoScroll(1)"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-    </div>
-    <div class="promo-viewport">
-        <div class="scroll-wrapper" id="promo-sc">
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo1.png' %}" alt="">
-                <div class="promo-text"><h4>Оновлений каталог продавців</h4><p>Знаходьте продавців за вашими потребами</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo2.png' %}" alt="">
-                <div class="promo-text"><h4>До -60% на рекламу!</h4><p>Від 4 грн/день для авто до 3000$ з VIN-кодом</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo3.png' %}" alt="">
-                <div class="promo-text"><h4>Найбільший вибір нових авто</h4><p>В онлайн-автосалоні від AUTO.RIA</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo11.png' %}" alt="">
-                <div class="promo-text"><h4>Виїзна перевірка</h4><p>Ми виїдемо і перевіримо авто для тебе</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo5.png' %}" alt="">
-                <div class="promo-text"><h4>Яка справжня ціна 💰 авто?</h4><p>Розрахуйте ринкову вартість за 1 хвилину</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo6.png' %}" alt="">
-                <div class="promo-text"><h4>Зберемо разом на авто для ЗСУ</h4><p>Донатьте, ми подвоїмо!</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo7.png' %}" alt="">
-                <div class="promo-text"><h4>Публікуйте 🚗 безкоштовно!</h4><p>Просто вказавши VIN-код ✅</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo8.png' %}" alt="">
-                <div class="promo-text"><h4>Отримайте фінансування</h4><p>Попереднє рішення вже протягом години</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo9.png' %}" alt="">
-                <div class="promo-text"><h4>Автокредит онлайн</h4><p>Оформіть кредит без візиту до банку</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo10.png' %}" alt="">
-                <div class="promo-text"><h4>Донат до донату — авто на фронт</h4><p>Подвоїмо кожну гривню!</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo11.png' %}" alt="">
-                <div class="promo-text"><h4>Як AUTO.RIA перевіряє</h4><p>- історію продажів<br>- ДТП за кордоном<br>- технічний стан</p></div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- RECOMMENDED CARS -->
-<section class="recommended-section">
-    <h3 class="section-title">AUTO.RIA рекомендує <span class="ai-badge">На основі AI</span></h3>
-    <div class="recommended-grid">
-
-{% for car in cars %}
-    {% if forloop.counter > 3 %}
-    <div class="car-card extra-car" style="display:none;">
-    {% else %}
-    <div class="car-card">
-    {% endif %}
-        <div class="image-container"
-             data-images='{{ car.images }}'
-             onmousemove="hoverPhoto(event, this)"
-             onmouseleave="resetPhoto(this)">
-            <img class="car-img" src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}">
-            <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-            <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
-            {% if car.vin %}
-            <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
-            {% endif %}
-            {% if car.plate %}
-            <div class="car-number-badge">
-                <img src="https://cdn.riastatic.com/docs/pictures/common/1/ua/ua.png" width="18">
-                {{ car.plate }}
-            </div>
-            {% endif %}
-            <div class="img-progress-bar">
-                {% for img in car.images_list %}
-                <div class="img-progress-seg {% if forloop.first %}active{% endif %}"></div>
-                {% endfor %}
-            </div>
-        </div>
-        <div class="car-details">
-            <a href="{% url 'car_detail' car.id %}" class="car-name">{{ car.brand }} {{ car.model }} {{ car.year }}</a>
-            <div class="price-row">
-                <span class="price-usd">{{ car.price_usd }} $</span>
-                <span class="price-uah">• {{ car.price_uah }} грн</span>
-            </div>
-            <div class="tech-grid">
-                <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> {{ car.mileage }}</div>
-                <div class="tech-item"><i class="fa-solid fa-gears"></i> {{ car.transmission }}</div>
-                <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel }}</div>
-                <div class="tech-item"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
-            </div>
-            <div class="publish-date">{{ car.date }}</div>
-        </div>
-    </div>
-{% endfor %}
-
-    </div>
-    <div class="center-btn-box">
-        <button class="btn-show-more" id="load-more-btn" onclick="revealMoreCars()">Показати ще</button>
-    </div>
-</section>
-
-<!-- TRANSPORT TYPES + BRAND GRID -->
-<section class="section-container">
-    <h3 class="section-title" style="margin-bottom:16px;">Типи транспорту</h3>
-    <div class="tabs-row transport-tabs">
-        <button class="tab-btn active" onclick="activateTab(this)">Легкові б/у</button>
-        <button class="tab-btn" onclick="activateTab(this)">Нові авто</button>
-        <button class="tab-btn" onclick="activateTab(this)">Мото</button>
-        <button class="tab-btn" onclick="activateTab(this)">Вантажівки</button>
-        <button class="tab-btn" onclick="activateTab(this)">Причепи</button>
-        <button class="tab-btn" onclick="activateTab(this)">Спецтехніка</button>
-        <button class="tab-btn" onclick="activateTab(this)">Сільгосптехніка</button>
-        <button class="tab-btn" onclick="activateTab(this)">Автобуси</button>
-        <button class="tab-btn" onclick="activateTab(this)">Водний</button>
-    </div>
-    <div class="brands-grid">
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/pictures/common/1/167/16792/16792.png" alt="ВАЗ"></div><span>ВАЗ</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/84.png" alt="Volkswagen"></div><span>Volkswagen</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/48.png" alt="Mercedes-Benz"></div><span>Mercedes-Benz</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/56.png" alt="Opel"></div><span>Opel</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/62.png" alt="Renault"></div><span>Renault</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png" alt="BMW"></div><span>BMW</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/24.png" alt="Ford"></div><span>Ford</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/6.png" alt="Audi"></div><span>Audi</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/79.png" alt="Toyota"></div><span>Toyota</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/18.png" alt="Daewoo"></div><span>Daewoo</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/70.png" alt="Skoda"></div><span>Skoda</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/55.png" alt="Nissan"></div><span>Nissan</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/28.png" alt="Honda"></div><span>Honda</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/29.png" alt="Hyundai"></div><span>Hyundai</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/52.png" alt="Mitsubishi"></div><span>Mitsubishi</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/13.png" alt="Chevrolet"></div><span>Chevrolet</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/58.png" alt="Peugeot"></div><span>Peugeot</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box see-all-box"><i class="fa-solid fa-chevron-right"></i></div><span>Дивитись всі</span></a>
-    </div>
-</section>
-
-<!-- RATING -->
-<section class="section-container">
-    <div class="rating-block">
-        <div class="rating-text">
-            <h3>Оцініть, як вам нова головна сторінка?</h3>
-            <p>Наскільки зручні і зрозумілі ці оновлення для вас?</p>
-        </div>
-        <div class="rating-stars">
-            {% for i in "1234567890" %}
-            <div class="star-item" onclick="selectRating(this)">
-                <i class="fa-regular fa-star"></i>
-                <span>{% if forloop.counter == 10 %}10{% else %}{{ forloop.counter }}{% endif %}</span>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- NEWS -->
-<section class="section-container">
-    <h3 class="section-title" style="margin-bottom:16px;">Новини про авто</h3>
-    <div class="tabs-row" style="flex-wrap:wrap;">
-        <button class="tab-btn active" onclick="activateTab(this)">Автомобільні новини</button>
-        <button class="tab-btn" onclick="activateTab(this)">Тест-драйви</button>
-        <button class="tab-btn" onclick="activateTab(this)">Журнал</button>
-        <button class="tab-btn" onclick="activateTab(this)">Як підготувати авто до зими</button>
-        <button class="tab-btn" onclick="activateTab(this)">Акції</button>
-        <button class="tab-btn" onclick="activateTab(this)">Огляди</button>
-        <button class="tab-btn" onclick="activateTab(this)">Премія «Авто Лідер» 2026</button>
-    </div>
-    <div class="news-grid">
-        <div class="news-big">
-            <img src="https://via.placeholder.com/600x220?text=Тест+Драйв" alt="News" class="news-big-img">
-            <div class="news-big-content">
-                <span class="news-tag">Тест-драйв</span>
-                <h4>Тест-драйв Citroen C5 Aircross. Французький комфорт у нових реаліях</h4>
-                <p class="news-date">2 червня 2026</p>
-            </div>
-        </div>
-        <div class="news-list">
-            <div class="news-small"><img src="https://via.placeholder.com/100x68?text=Ford" alt=""><div><h5>Ford Fiesta повернеться наступного року, але це сподобається не всім</h5><p class="news-date">2 червня 2026</p></div></div>
-            <div class="news-small"><img src="https://via.placeholder.com/100x68?text=Porsche" alt=""><div><h5>Автомобіль тижня: Porsche Cayenne Electric</h5><p class="news-date">1 червня 2026</p></div></div>
-            <div class="news-small"><img src="https://via.placeholder.com/100x68?text=Mitsubishi" alt=""><div><h5>Це буде класно! Mitsubishi остаточно підтвердила повернення Pajero</h5><p class="news-date">29 травня 2026</p></div></div>
-        </div>
-    </div>
-    <div class="center-btn-box" style="margin-top:16px;">
-        <button class="btn-show-more">Читати все</button>
-    </div>
-</section>
-
-<!-- AUTO.RIA RECOMMENDS — з переключателем табів -->
-<section class="section-container">
-    <h3 class="recommend-title">AUTO.RIA рекомендує</h3>
-    <div class="tabs-row" style="flex-wrap:wrap;" id="recommend-tabs">
-        <button class="tab-btn active" onclick="switchRecommendTab(this, 'rec-placement')">Можливості розміщення</button>
-        <button class="tab-btn" onclick="switchRecommendTab(this, 'rec-search')">Пошук автомобілів</button>
-        <button class="tab-btn" onclick="switchRecommendTab(this, 'rec-companies')">Автомобільні компанії</button>
-        <button class="tab-btn" onclick="switchRecommendTab(this, 'rec-goods')">Товари для авто</button>
-        <button class="tab-btn" onclick="switchRecommendTab(this, 'rec-before')">Перед купівлею авто</button>
-        <button class="tab-btn" onclick="switchRecommendTab(this, 'rec-services')">Автомобільні послуги</button>
-    </div>
-
-    <div class="recommend-tab-content active" id="rec-placement">
-        <a href="#">Просування авто в пошуку <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Вигоди на публікації до -45% <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Вигоди на ТОП до -45% <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Просування нового авто в пошуку <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-    <div class="recommend-tab-content" id="rec-search">
-        <a href="#">Пошук перевірених авто <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Пошук нових авто <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Пошук з-за кордону <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Розширений пошук <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-    <div class="recommend-tab-content" id="rec-companies">
-        <a href="#">Автосалони всієї України <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Автодилери вживаних авто <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Авто під замовлення з-за кордону <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Офіційні дилери <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-    <div class="recommend-tab-content" id="rec-goods">
-        <a href="#">Нові і б/у запчастини <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Шини, диски та інші автотовари <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Гаражі по Всій Україні <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Автоаксесуари <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-    <div class="recommend-tab-content" id="rec-before">
-        <a href="#">Відгуки власників авто <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Перевірені авто на AUTO.RIA <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Поради для успішної покупки авто <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Калькулятор розмитнення <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-    <div class="recommend-tab-content" id="rec-services">
-        <a href="#">Митний калькулятор <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Калькулятор середньої ціни <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">СТО <i class="fa-solid fa-chevron-right"></i></a>
-        <a href="#">Страхування авто <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-</section>
-
-<!-- CATALOG -->
-<section class="section-container catalog-section">
-    <div class="catalog-tabs-row">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <h3 class="section-title" style="margin-right:16px;">Каталог автомобілів</h3>
-        </div>
-    </div>
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
-    <div class="tabs-row" style="margin-bottom:0;">
-        <button class="tab-btn active" onclick="activateTab(this)">Вживані авто</button>
-        <button class="tab-btn" onclick="activateTab(this)">Нові авто</button>
-        <button class="tab-btn" onclick="activateTab(this)">Все для автомобіліста</button>
-        <button class="tab-btn" onclick="activateTab(this)">Новини</button>
-        <button class="tab-btn" onclick="activateTab(this)">Теми</button>
-        <button class="tab-btn" onclick="activateTab(this)">Відгуки</button>
-    </div>
-    <a href="#" class="catalog-subtabs-right">по марці <i class="fa-solid fa-arrow-right-arrow-left fa-rotate-90" style="font-size:11px;"></i></a>
-</div>
-
-    <div class="catalog-layout">
-    <div class="catalog-links-col">
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Дивитись всі марки</span><span class="catalog-count">357 274</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Дивитись всі роки</span><span class="catalog-count">357 274</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог легковиків</span><span class="catalog-count">308 856</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог мото</span><span class="catalog-count">18 417</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог водного</span><span class="catalog-count">1 281</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог сільгосптехніки</span><span class="catalog-count">35 162</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог спецтехніки</span><span class="catalog-count">3 175</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог автобусів</span><span class="catalog-count">4 169</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог вантажівок</span><span class="catalog-count">11 725</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог причепів</span><span class="catalog-count">9 461</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог автобудинків</span><span class="catalog-count">179</span></a>
-        <a href="#" class="catalog-link"><span class="catalog-link-name">Каталог повітряного транспорту</span><span class="catalog-count">12</span></a>
-    </div>
-
-    <div class="catalog-brands-table">
-        <div class="brands-col">
-            <a href="#" class="brand-row"><span class="brand-name">Volkswagen</span><span class="brand-num">35 575</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Audi</span><span class="brand-num">20 922</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">BMW</span><span class="brand-num">20 488</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Mercedes-Benz</span><span class="brand-num">18 822</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Ford</span><span class="brand-num">17 788</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Renault</span><span class="brand-num">16 768</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">ВАЗ / Lada</span><span class="brand-num">15 479</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Nissan</span><span class="brand-num">13 355</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Opel</span><span class="brand-num">13 160</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Skoda</span><span class="brand-num">13 085</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Toyota</span><span class="brand-num">11 247</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Hyundai</span><span class="brand-num">10 869</span></a>
-        </div>
-        <div class="brands-col">
-            <a href="#" class="brand-row"><span class="brand-name">Mazda</span><span class="brand-num">8 262</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Kia</span><span class="brand-num">8 215</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Peugeot</span><span class="brand-num">7 351</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Chevrolet</span><span class="brand-num">6 951</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Honda</span><span class="brand-num">6 480</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Mitsubishi</span><span class="brand-num">6 342</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Tesla</span><span class="brand-num">5 813</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Daewoo</span><span class="brand-num">5 806</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Volvo</span><span class="brand-num">4 326</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Citroen</span><span class="brand-num">4 176</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Jeep</span><span class="brand-num">4 169</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">ЗАЗ</span><span class="brand-num">3 902</span></a>
-        </div>
-        <div class="brands-col">
-            <a href="#" class="brand-row"><span class="brand-name">Lexus</span><span class="brand-num">3 248</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Land Rover</span><span class="brand-num">3 180</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Fiat</span><span class="brand-num">2 802</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Subaru</span><span class="brand-num">2 688</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Suzuki</span><span class="brand-num">2 333</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Chery</span><span class="brand-num">2 202</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">ГАЗ</span><span class="brand-num">1 997</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Infiniti</span><span class="brand-num">1 821</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Yamaha</span><span class="brand-num">1 777</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Porsche</span><span class="brand-num">1 767</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">Dodge</span><span class="brand-num">1 686</span></a>
-            <a href="#" class="brand-row"><span class="brand-name">MAN</span><span class="brand-num">1 561</span></a>
-        </div>
-    </div>
-</div>
-</section>
-<p style="font-size:14px; color:#555; line-height:1.6; margin: 20px 250px 0;">AUTO.RIA - найбільш великий авто базар України серед всіх вітчизняних сайтів подібного роду. У намірі допомогти як покупцям транспортних засобів, так і бажаючим їх продати, ми розробили зручний і масштабний ресурс, представлений у вигляді дошки онлайн-оголошень.</p><!-- COMMUNITY + APP BLOCK -->
-<div class="section-container">
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
-        <!-- Спільнота -->
-        <div style="background:#eef4fb; border-radius:16px; padding:28px 32px;">
-            <div style="font-size:18px; font-weight:700; color:#111; margin-bottom:4px;">Приєднуйтесь до спільноти</div>
-            <div style="font-size:15px; color:#333; margin-bottom:20px;">автолюбителів AUTO.RIA</div>
-            <div style="display:flex; gap:14px; margin-bottom:20px;">
-                <a href="#" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-instagram"></i></a>
-                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#1877f2;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-facebook-f"></i></a>
-                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#ff0000;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-youtube"></i></a>
-                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#010101;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-tiktok"></i></a>
-                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-telegram"></i></a>
-                <a href="#" style="width:40px;height:40px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa-brands fa-x-twitter"></i></a>
-            </div>
-            <a href="#" style="display:inline-flex;align-items:center;gap:8px;border:1.5px solid #222;border-radius:24px;padding:10px 22px;font-size:14px;font-weight:600;color:#222;text-decoration:none;">
-                <i class="fa-brands fa-telegram"></i> Пошук авто • Чат-бот
-            </a>
-        </div>
-        <!-- Додаток -->
-        <div style="background:#eef4fb; border-radius:16px; padding:28px 32px; position:relative; overflow:hidden;">
-            <div style="font-size:18px; font-weight:700; color:#111; margin-bottom:4px;">Додаток AUTO.RIA</div>
-            <div style="font-size:15px; color:#333; margin-bottom:20px;">все для купівлі та продажу авто у<br>вашому смартфоні</div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <a href="#" style="background:#000;color:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:8px;text-decoration:none;">
-                    <i class="fa-brands fa-apple" style="font-size:22px;"></i>
-                    <div><div style="font-size:9px;">завантажити з</div><div style="font-size:13px;font-weight:700;">App Store</div></div>
+                <a href="#" class="oauth-btn">
+                    <img src="https://www.google.com/favicon.ico" width="18" alt="Google">
+                    Увійти через Google
                 </a>
-                <a href="#" style="background:#000;color:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:8px;text-decoration:none;">
-                    <i class="fa-brands fa-google-play" style="font-size:20px;"></i>
-                    <div><div style="font-size:9px;">завантажити з</div><div style="font-size:13px;font-weight:700;">Google Play</div></div>
+                <a href="#" class="oauth-btn">
+                    <i class="fa-brands fa-telegram" style="color:#229ed9; font-size:18px;"></i>
+                    Увійти через Telegram
                 </a>
-                <a href="#" style="background:#cc0000;color:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:8px;text-decoration:none;">
-                    <i class="fa-solid fa-mobile-screen" style="font-size:20px;"></i>
-                    <div><div style="font-size:9px;">досліджуй</div><div style="font-size:13px;font-weight:700;">AppGallery</div></div>
+                <a href="#" class="oauth-btn">
+                    <span class="dia-icon">Дія</span>
+                    Увійти через Дію
                 </a>
+
+                <div class="or-divider"><span style="background:#fff; padding:0 12px; position:relative; z-index:1;">Або</span></div>
+
+                <div class="login-input-wrap">
+                    <input class="login-input" type="text" id="login-email" placeholder="Телефон або e-mail">
+                    <i class="fa-solid fa-circle-info login-input-icon"></i>
+                </div>
+
+                <div class="login-input-wrap" id="pwd-wrap" style="display:none;">
+                    <input class="login-input" type="password" id="login-pwd" placeholder="Пароль">
+                    <i class="fa-regular fa-eye login-input-icon" id="eye-icon" onclick="togglePwd()" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="remember-row" id="remember-row" style="display:none;">
+                    <label>
+                        <input type="checkbox" checked style="width:16px; height:16px; accent-color:#3d8a3d;">
+                        Запам'ятати мене
+                    </label>
+                    <a href="#" onclick="goStep('step-forgot'); return false;" style="color:#1a50a0; font-weight:500; text-decoration:none; font-size:14px;">Забули пароль?</a>
+                </div>
+
+                <button class="btn-login" id="btn-enter" onclick="handleLogin()">Увійти</button>
+
+                <a href="#" class="login-register" onclick="goStep('step-register'); return false;">Зареєструватися на AUTO.RIA</a>
+
+                <div class="login-help">
+                    <strong>Виникли питання?</strong><br>
+                    <a href="#">Служба турботи про користувачів →</a>
+                </div>
             </div>
+
+            <!-- ═══ STEP 2: Not found ═══ -->
+            <div class="step" id="step-notfound">
+                <h2>Вхід на сайт <span>AUTO.RIA</span></h2>
+
+                <div class="notfound-icon">⚠️</div>
+                <div class="notfound-title">Не вдалося знайти акаунт</div>
+                <div class="notfound-sub">
+                    Обліковий запис для <span class="notfound-email" id="notfound-email-display"></span> не знайдено.<br>
+                    Що бажаєте зробити?
+                </div>
+
+                <button class="btn-login" onclick="goStep('step-register')">Створити акаунт</button>
+                <button class="btn-outline" onclick="goStep('step-login')">← Спробувати інший email</button>
+
+                <div class="login-help" style="margin-top:8px;">
+                    <strong>Виникли питання?</strong><br>
+                    <a href="#">Служба турботи про користувачів →</a>
+                </div>
+            </div>
+
+            <!-- ═══ STEP 3: Register ═══ -->
+            <div class="step" id="step-register">
+                <h2>Реєстрація на сайті <span>AUTO.RIA</span></h2>
+
+                <div class="login-input-wrap">
+                    <input class="login-input" type="text" placeholder="Ім'я">
+                </div>
+                <div class="login-input-wrap">
+                    <input class="login-input" type="text" placeholder="Прізвище">
+                </div>
+                <div class="login-input-wrap">
+                    <input class="login-input" type="text" placeholder="Телефон або e-mail">
+                    <i class="fa-solid fa-circle-question login-input-icon"></i>
+                </div>
+
+                <label class="check-row">
+                    <input type="checkbox">
+                    <span>Я приймаю умови <a href="#">"Правочин про надання рекламних послуг"</a></span>
+                </label>
+
+                <div class="privacy-note">
+                    Ваші персональні дані будуть оброблені та захищені згідно до <a href="#">Політики приватності</a>
+                </div>
+
+                <button class="btn-login" style="background:#b0c9b0; margin-bottom:16px;" id="btn-register">Продовжити</button>
+
+                <a href="#" class="oauth-btn" style="margin-bottom:12px;">
+                    <img src="https://www.google.com/favicon.ico" width="18" alt="Google">
+                    Увійти через Google
+                </a>
+                <a href="#" class="oauth-btn" style="margin-bottom:12px;">
+                    <i class="fa-brands fa-telegram" style="color:#229ed9; font-size:18px;"></i>
+                    Увійти через Telegram
+                </a>
+                <a href="#" class="oauth-btn" style="margin-bottom:20px;">
+                    <span class="dia-icon">Дія</span>
+                    Увійти через Дію
+                </a>
+
+                <a href="#" class="login-register" onclick="goStep('step-login'); return false;">Вже зареєстровані?</a>
+
+                <div style="font-size:13px; color:#555; margin-bottom:10px;">
+                    Зареєструвавшись, Ви зможете користуватися послугами сайтів:
+                </div>
+                <div class="register-sites">
+                    <img src="https://cdn.riastatic.com/docs/bff/icons/brands/ria.png" alt="RIA" onerror="this.style.display='none'">
+                    <span style="background:#e02020; color:#fff; font-size:11px; font-weight:700; padding:3px 8px; border-radius:4px;">auto RIA</span>
+                    <span style="background:#ff7700; color:#fff; font-size:11px; font-weight:700; padding:3px 8px; border-radius:4px;">dim RIA</span>
+                    <span style="background:#2d8a2d; color:#fff; font-size:11px; font-weight:700; padding:3px 8px; border-radius:4px;">agro RIA</span>
+                </div>
+
+                <div class="login-help" style="margin-top:20px;">
+                    <strong>Виникли питання?</strong><br>
+                    <a href="#">Служба турботи про користувачів →</a>
+                </div>
+            </div>
+
+            <!-- ═══ STEP 4: Forgot password ═══ -->
+            <div class="step" id="step-forgot">
+                <h2>Відновлення пароля <span>AUTO.RIA</span></h2>
+
+                <div class="forgot-icon-wrap">
+                    <div class="forgot-lock">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div class="forgot-desc">
+                        Для відновлення пароля, введіть Ваш <strong>телефон</strong> чи <strong>e-mail</strong>, які Ви вказували при реєстрації.
+                    </div>
+                </div>
+
+                <div class="login-input-wrap">
+                    <input class="login-input" type="text" placeholder="Телефон або e-mail">
+                </div>
+
+                <button class="btn-login">Продовжити</button>
+
+                <a href="#" class="back-link" onclick="goStep('step-login'); return false;">
+                    <i class="fa-solid fa-arrow-left"></i> Назад
+                </a>
+
+                <div class="login-help">
+                    <strong>Виникли питання?</strong><br>
+                    <a href="#">Служба турботи про користувачів →</a>
+                </div>
+            </div>
+
         </div>
-    </div>
-</div>
-
-<!-- FOOTER -->
-<footer class="site-footer">
-    <div class="footer-inner">
-
-        <!-- Service row: avatars + title + messengers -->
-        <div class="footer-service">
-            <div class="footer-service-left">
-                <div class="footer-avatars">
-                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face" alt="">
-                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" alt="">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face" alt="">
-                </div>
-                <div class="footer-service-text">
-                    <p class="footer-service-title">Служба турботи про користувачів 24/7</p>
-                    <p class="footer-service-sub">Допомога по сайту</p>
-                </div>
-            </div>
-            <div class="footer-messengers">
-                <a href="#" class="footer-msg-btn" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
-                <a href="#" class="footer-msg-btn footer-msg-messenger" title="Messenger"><i class="fa-brands fa-facebook-messenger"></i></a>
-                <a href="#" class="footer-msg-btn footer-msg-viber" title="Viber"><i class="fa-brands fa-viber"></i></a>
-                <a href="#" class="footer-msg-btn" title="Email"><i class="fa-regular fa-envelope"></i></a>
-                <a href="#" class="footer-msg-btn" title="Phone"><i class="fa-solid fa-phone-flip"></i></a>
-            </div>
-        </div>
-
-        <!-- Tag pills -->
-        <div class="footer-pills">
-            <a href="#" class="footer-pill">Відгуки про авто</a>
-            <a href="#" class="footer-pill">Авто Лідер</a>
-            <a href="#" class="footer-pill">RIA.com для бізнесу</a>
-            <a href="#" class="footer-pill">RIA.com Marketplace</a>
-            <a href="#" class="footer-pill">API для розробників</a>
-            <a href="#" class="footer-pill">Вікіпедія про AUTO.RIA</a>
-            <a href="#" class="footer-pill">Безпечні угоди</a>
-            <a href="#" class="footer-pill">Вакансії AUTO.RIA</a>
-            <a href="#" class="footer-pill">Партнерська ініціатива - Біле світло</a>
-        </div>
-
-        <!-- Nav links — 2 columns, each with sections and inline dot-separated links -->
-        <div class="footer-nav">
-            <!-- Left column -->
-            <div class="footer-nav-col">
-                <div class="footer-nav-section">
-                    <h5>Вживані авто</h5>
-                    <p><a href="#">Автодилери</a> · <a href="#">Авто з Європи</a> · <a href="#">Пригнані авто</a> · <a href="#">Нерозмитнені авто</a></p>
-                </div>
-                <div class="footer-nav-section">
-                    <h5>Нові авто</h5>
-                    <p><a href="#">Автосалони</a> · <a href="#">Мотосалони</a> · <a href="#">Спецтехніка</a> · <a href="#">Електромобілі</a> · <a href="#">Автоцентр AUTO.RIA</a></p>
-                </div>
-                <div class="footer-nav-section">
-                    <h5>Сільгосптехніка</h5>
-                    <p><a href="#">Оренда</a> · <a href="#">Послуги</a></p>
-                </div>
-            </div>
-            <!-- Right column -->
-            <div class="footer-nav-col">
-                <div class="footer-nav-section">
-                    <h5>Послуги для авто</h5>
-                    <p><a href="#">СТО</a></p>
-                </div>
-                <div class="footer-nav-section">
-                    <h5>Новини</h5>
-                    <p><a href="#">Тест-драйви</a> · <a href="#">Електромобілі</a> · <a href="#">Розмитнення</a> · <a href="#">Онлайн-журнал</a></p>
-                </div>
-                <div class="footer-nav-section">
-                    <h5>Сервіси</h5>
-                    <p><a href="#">Калькулятор розмитнення</a> · <a href="#">Порівняння авто</a> · <a href="#">Ціни на паливо</a> · <a href="#">Автотерміни</a></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom bar -->
-        <div class="footer-bottom">
-            <div class="footer-bottom-links">
-                <a href="#">Угода про надання послуг</a>
-                <a href="#">Політика Приватності</a>
-                <a href="#">Мапа сайту</a>
-            </div>
-            <div class="footer-bottom-right">
-                <a href="#">Повернутися до попередньої версії</a>
-                <a href="#" class="footer-lang">Українська <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></a>
-            </div>
-        </div>
-        <div class="footer-copy">© 2014-2026 RIA.com</div>
-
-    </div>
-</footer>
-
-<script>
-
-
-
-
-
-document.addEventListener('click', function(e) {
-    if (!e.target.closest('.custom-select-wrap')) {
-        document.querySelectorAll('.dropdown-panel.open').forEach(function(p) {
-            p.classList.remove('open');
-            var btn = p.previousElementSibling;
-            if (btn) { btn.classList.remove('open'); var a = btn.querySelector('.cs-arrow'); if (a) a.style.transform = ''; }
-        });
-    }
-});
-
-
-
-function toggleDropdown(id) {
-    var panel = document.getElementById(id);
-    var isOpen = panel.classList.contains('open');
-    document.querySelectorAll('.dropdown-panel').forEach(function(p) {
-        p.classList.remove('open');
-        var b = p.previousElementSibling;
-        if (b) { b.classList.remove('open'); var a = b.querySelector('.cs-arrow'); if (a) a.style.transform = ''; }
-    });
-    if (!isOpen) {
-        panel.classList.add('open');
-        var btn = panel.previousElementSibling;
-        if (btn) { btn.classList.add('open'); var arr = btn.querySelector('.cs-arrow'); if (arr) arr.style.transform = 'rotate(180deg)'; }
-    }
-}
-
-
-
-function closeDropdown(id) {
-    var p = document.getElementById(id);
-    if (!p) return;
-    p.classList.remove('open');
-    var b = p.previousElementSibling;
-    if (b) { b.classList.remove('open'); var a = b.querySelector('.cs-arrow'); if (a) a.style.transform = ''; }
-}
-
-
-
-function setVal(elId, val) {
-    var el = document.getElementById(elId);
-    if (el) { el.textContent = val; el.style.color = '#333'; el.style.fontWeight = '500'; }
-}
-
-
-
-
-function setBrand(name, input) {
-    setVal('brand-val', name);
-    closeDropdown('dd-brand');
-}
-
-
-
-
-function updateYearVal() {
-    var from = document.querySelector('input[name="year-from"]:checked');
-    var to = document.querySelector('input[name="year-to"]:checked');
-    var fromVal = from ? from.parentElement.textContent.trim() : '';
-    var toVal = to ? to.parentElement.textContent.trim() : '';
-    var display = '';
-    if (fromVal && toVal) display = fromVal + ' – ' + toVal;
-    else if (fromVal) display = 'Від ' + fromVal;
-    else if (toVal) display = 'До ' + toVal;
-    if (display) setVal('year-val', display);
-}
-
-
-
-function activateTab(btn) {
-    var row = btn.closest('.tabs-row');
-    if (!row) return;
-    row.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-}
-
-
-
-function activateSubtab(btn) {
-    document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-}
-
-
-
-function setCurrency(btn) {
-    btn.closest('.dd-currency-row').querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-}
-
-
-
-function filterBrands(q) {
-    q = q.toLowerCase();
-    document.querySelectorAll('#brand-list .dd-brand-item, #brand-recent .dd-brand-item').forEach(function(item) {
-        item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-}
-
-
-
-function scrollContainer(id, offset) {
-    var el = document.getElementById(id);
-    if (el) el.scrollBy({ left: offset, behavior: 'smooth' });
-}
-
-
-
-var promoIndex = 0;
-function promoScroll(dir) {
-    var cards = document.querySelectorAll('#promo-sc .promo-card');
-    var total = cards.length;
-    promoIndex = Math.max(0, Math.min(promoIndex + dir, total - 3));
-    var cardW = cards[0].offsetWidth + 12;
-    document.getElementById('promo-sc').style.transform = 'translateX(-' + (promoIndex * cardW) + 'px)';
-}
-
-
-
-function revealMoreCars() {
-    document.querySelectorAll('.extra-car').forEach(c => c.style.display = 'flex');
-    document.getElementById('load-more-btn').style.display = 'none';
-}
-
-
-
-
-function selectRating(el) {
-    var items = document.querySelectorAll('.star-item');
-    var idx = Array.from(items).indexOf(el);
-    items.forEach(function(s, i) {
-        var icon = s.querySelector('i');
-        icon.className = i <= idx ? 'fa-solid fa-star' : 'fa-regular fa-star';
-        icon.style.color = i <= idx ? '#111' : '#ccc';
-    });
-    openRatingModal(idx + 1);
-}
-
-function openRatingModal(val) {
-    document.getElementById('rating-modal').style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-    // выставить звёзды в модалке
-    var stars = document.querySelectorAll('.modal-star');
-    stars.forEach(function(s, i) {
-        s.className = i < val ? 'fa-solid fa-star modal-star' : 'fa-regular fa-star modal-star';
-        s.style.color = i < val ? '#111' : '#ccc';
-        s.style.fontSize = '28px';
-        s.style.cursor = 'pointer';
-    });
-}
-
-function closeRatingModal() {
-    document.getElementById('rating-modal').style.display = 'none';
-    document.body.style.overflow = '';
-}
-
-
-
-
-function switchRecommendTab(btn, contentId) {
-    document.querySelectorAll('#recommend-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.recommend-tab-content').forEach(c => c.classList.remove('active'));
-    var target = document.getElementById(contentId);
-    if (target) target.classList.add('active');
-}
-
-
-
-
-function hoverPhoto(event, container) {
-    var imgsRaw = container.getAttribute('data-images');
-    if (!imgsRaw) return;
-    var imgs;
-    try { imgs = JSON.parse(imgsRaw); } catch(e) { return; }
-    if (!imgs || imgs.length < 2) return;
-
-    var rect = container.getBoundingClientRect();
-    var relX = (event.clientX - rect.left) / rect.width; // 0..1
-    var idx = Math.min(Math.floor(relX * imgs.length), imgs.length - 1);
-
-    var imgEl = container.querySelector('.car-img');
-    if (imgEl && imgs[idx]) {
-        imgEl.src = imgs[idx];
-    }
-
-    var segs = container.querySelectorAll('.img-progress-seg');
-    segs.forEach(function(s, i) {
-        s.classList.toggle('active', i === idx);
-    });
-}
-
-
-
-function resetPhoto(container) {
-    var imgsRaw = container.getAttribute('data-images');
-    if (!imgsRaw) return;
-    var imgs;
-    try { imgs = JSON.parse(imgsRaw); } catch(e) { return; }
-    var imgEl = container.querySelector('.car-img');
-    if (imgEl && imgs[0]) imgEl.src = imgs[0];
-    var segs = container.querySelectorAll('.img-progress-seg');
-    segs.forEach(function(s, i) { s.classList.toggle('active', i === 0); });
-}
-
-
-</script>
-<!-- МОДАЛЬНЕ ВІКНО ОЦІНКИ -->
-<div id="rating-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center;" onclick="closeRatingModal()">
-    <div style="background:#fff; border-radius:16px; max-width:480px; width:92%; padding:32px 28px; position:relative;" onclick="event.stopPropagation()">
-        <button onclick="closeRatingModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
-
-        <!-- Звёзды -->
-       <!-- Звёзды -->
-<div style="display:flex; gap:4px; margin-bottom:24px;">
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(1)">
-        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
-        <span style="font-size:12px; color:#999;">1</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(2)">
-        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
-        <span style="font-size:12px; color:#999;">2</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(3)">
-        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
-        <span style="font-size:12px; color:#999;">3</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(4)">
-        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
-        <span style="font-size:12px; color:#999;">4</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(5)">
-        <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
-        <span style="font-size:12px; color:#999;">5</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(6)">
-        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
-        <span style="font-size:12px; color:#999;">6</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(7)">
-        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
-        <span style="font-size:12px; color:#999;">7</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(8)">
-        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
-        <span style="font-size:12px; color:#999;">8</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(9)">
-        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
-        <span style="font-size:12px; color:#999;">9</span>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(10)">
-        <i class="fa-regular fa-star modal-star" style="font-size:28px; cursor:pointer; color:#ccc;"></i>
-        <span style="font-size:12px; color:#999;">10</span>
-    </div>
-</div>
-
-        <!-- Textarea -->
-        <textarea placeholder="Напишіть, що вам сподобалось, а що ні"
-            style="width:100%; height:120px; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; resize:none; outline:none; box-sizing:border-box; margin-bottom:16px;"></textarea>
-
-        <!-- Email -->
-        <input type="text" placeholder="Введіть e-mail або телефон"
-            style="width:100%; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; outline:none; box-sizing:border-box; margin-bottom:16px;">
-
-        <!-- Политика -->
-        <p style="font-size:13px; color:#555; margin:0 0 20px; line-height:1.5;">
-            Ваші персональні дані будуть оброблені та захищені відповідно до <a href="#" style="color:#111; font-weight:600; text-decoration:underline;">Політики приватності.</a>
-        </p>
-
-        <!-- Кнопка -->
-        <button onclick="closeRatingModal()" style="width:100%; background:#e02020; color:#fff; border:none; border-radius:12px; padding:16px; font-size:16px; font-weight:700; cursor:pointer;">
-            Відправити
-        </button>
     </div>
 </div>
 
 <script>
-function setModalRating(val) {
-    var stars = document.querySelectorAll('.modal-star');
-    stars.forEach(function(s, i) {
-        s.className = i < val ? 'fa-solid fa-star modal-star' : 'fa-regular fa-star modal-star';
-        s.style.color = i < val ? '#111' : '#ccc';
-    });
-}
+    function goStep(id) {
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function handleLogin() {
+        var email = document.getElementById('login-email').value.trim();
+        if (!email) return;
+
+        // First click shows password field (simulate "next")
+        var pwdWrap = document.getElementById('pwd-wrap');
+        var remRow = document.getElementById('remember-row');
+        if (pwdWrap.style.display === 'none') {
+            // Show password step
+            pwdWrap.style.display = 'block';
+            remRow.style.display = 'flex';
+            document.getElementById('btn-enter').textContent = 'Увійти';
+            return;
+        }
+
+        // Simulate "account not found" for demo
+        var pwd = document.getElementById('login-pwd').value.trim();
+        if (!pwd) return;
+
+        // Demo: any input → not found (in real app this is a backend check)
+        document.getElementById('notfound-email-display').textContent = email;
+        goStep('step-notfound');
+    }
+
+    // Toggle password visibility
+    function togglePwd() {
+        var inp = document.getElementById('login-pwd');
+        var icon = document.getElementById('eye-icon');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            icon.className = 'fa-regular fa-eye-slash login-input-icon';
+        } else {
+            inp.type = 'password';
+            icon.className = 'fa-regular fa-eye login-input-icon';
+        }
+        icon.style.cursor = 'pointer';
+    }
 </script>
+
 </body>
 </html>
