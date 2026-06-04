@@ -13,7 +13,7 @@
 <header class="site-header">
     <div class="header-inner-wrap">
         <div class="header-left">
-            <a href="/" class="logo-block">
+            <a href="/AutoRia/cars/static" class="logo-block">
                 <span class="logo-auto">auto</span><span class="logo-ria">RIA</span>
             </a>
             <nav class="main-nav">
@@ -393,194 +393,57 @@
     <h3 class="section-title">AUTO.RIA рекомендує <span class="ai-badge">На основі AI</span></h3>
     <div class="recommended-grid">
 
-        <!-- 1: Porsche 911 -->
-        <div class="car-card">
-            <div class="image-container"
-                 data-images='["https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430592fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430593fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430595fx.jpg"]'
-                 onmousemove="hoverPhoto(event, this)"
-                 onmouseleave="resetPhoto(this)">
-                <img class="car-img" src="https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg" alt="Porsche 911">
-                <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-                <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
-                <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
-                <div class="car-number-badge"><img src="https://cdn.riastatic.com/docs/pictures/common/1/ua/ua.png" width="18"> КА 3906 АТ</div>
-                <div class="img-progress-bar">
-                    <div class="img-progress-seg active"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                </div>
+{% for car in cars %}
+    {% if forloop.counter > 3 %}
+    <div class="car-card extra-car" style="display:none;">
+    {% else %}
+    <div class="car-card">
+    {% endif %}
+        <div class="image-container"
+             data-images='{{ car.images }}'
+             onmousemove="hoverPhoto(event, this)"
+             onmouseleave="resetPhoto(this)">
+            <img class="car-img" src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}">
+            <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
+            <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
+            {% if car.vin %}
+            <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
+            {% endif %}
+            {% if car.plate %}
+            <div class="car-number-badge">
+                <img src="https://cdn.riastatic.com/docs/pictures/common/1/ua/ua.png" width="18">
+                {{ car.plate }}
             </div>
-            <div class="car-details">
-                <a href="#" class="car-name">Porsche 911 2006</a>
-                <div class="price-row"><span class="price-usd">62 000 $</span><span class="price-uah">• 2 733 580 грн</span></div>
-                <div class="tech-grid">
-                    <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> 80 тис. км</div>
-                    <div class="tech-item"><i class="fa-solid fa-gears"></i> Автомат</div>
-                    <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> Бензин, 3.8 л</div>
-                    <div class="tech-item"><i class="fa-solid fa-location-dot"></i> Київ</div>
-                </div>
-                <div class="publish-date">21 день тому</div>
+            {% endif %}
+            <div class="img-progress-bar">
+                {% for img in car.images_list %}
+                <div class="img-progress-seg {% if forloop.first %}active{% endif %}"></div>
+                {% endfor %}
             </div>
         </div>
-
-        <!-- 2: Honda CR-V -->
-        <div class="car-card">
-            <div class="image-container"
-                 data-images='["https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__644974066fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/honda_cr-v__644974067fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/honda_cr-v__644974068fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/honda_cr-v__644974069fx.jpg"]'
-                 onmousemove="hoverPhoto(event, this)"
-                 onmouseleave="resetPhoto(this)">
-                <img class="car-img" src="https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__644974066fx.jpg" alt="Honda CR-V">
-                <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-                <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
-                <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
-                <div class="car-number-badge"><img src="https://cdn.riastatic.com/docs/pictures/common/1/ua/ua.png" width="18"> КА 4753 НМ</div>
-                <div class="img-progress-bar">
-                    <div class="img-progress-seg active"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                </div>
+        <div class="car-details">
+            <a href="{% url 'car_detail' car.id %}" class="car-name">{{ car.brand }} {{ car.model }} {{ car.year }}</a>
+            <div class="price-row">
+                <span class="price-usd">{{ car.price_usd }} $</span>
+                <span class="price-uah">• {{ car.price_uah }} грн</span>
             </div>
-            <div class="car-details">
-                <a href="#" class="car-name">Honda CR-V 2021</a>
-                <div class="price-row"><span class="price-usd">37 900 $</span><span class="price-uah">• 1 677 075 грн</span></div>
-                <div class="tech-grid">
-                    <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> 29 тис. км</div>
-                    <div class="tech-item"><i class="fa-solid fa-gears"></i> Варіатор</div>
-                    <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> Гібрид, 1.99 л</div>
-                    <div class="tech-item"><i class="fa-solid fa-location-dot"></i> Дніпро</div>
-                </div>
-                <div class="publish-date">2 дні тому</div>
+            <div class="tech-grid">
+                <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> {{ car.mileage }}</div>
+                <div class="tech-item"><i class="fa-solid fa-gears"></i> {{ car.transmission }}</div>
+                <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel }}</div>
+                <div class="tech-item"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
             </div>
+            <div class="publish-date">{{ car.date }}</div>
         </div>
-
-        <!-- 3: Porsche Cayman -->
-        <div class="car-card">
-            <div class="image-container"
-                 data-images='["https://cdn0.riastatic.com/photosnew/auto/photo/porsche_cayman__642845100fx.jpg","https://cdn1.riastatic.com/photosnew/auto/photo/porsche_cayman__642845101fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_cayman__642845102fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_cayman__642845103fx.jpg"]'
-                 onmousemove="hoverPhoto(event, this)"
-                 onmouseleave="resetPhoto(this)">
-                <img class="car-img" src="https://cdn0.riastatic.com/photosnew/auto/photo/porsche_cayman__642845100fx.jpg" alt="Porsche Cayman">
-                <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-                <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
-                <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
-                <div class="img-progress-bar">
-                    <div class="img-progress-seg active"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                </div>
-            </div>
-            <div class="car-details">
-                <a href="#" class="car-name">Porsche Cayman 2020</a>
-                <div class="price-row"><span class="price-usd">69 000 $</span><span class="price-uah">• 3 053 250 грн</span></div>
-                <div class="tech-grid">
-                    <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> 17 тис. км</div>
-                    <div class="tech-item"><i class="fa-solid fa-gears"></i> Автомат</div>
-                    <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> Бензин, 1.99 л</div>
-                    <div class="tech-item"><i class="fa-solid fa-location-dot"></i> Львів</div>
-                </div>
-                <div class="publish-date">19 днів тому</div>
-            </div>
-        </div>
-
-        <!-- 4: Honda CR-V 2023 -->
-        <div class="car-card extra-car" style="display:none;">
-            <div class="image-container"
-                 data-images='["https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__601234501fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/honda_cr-v__601234502fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/honda_cr-v__601234503fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/honda_cr-v__601234504fx.jpg"]'
-                 onmousemove="hoverPhoto(event, this)"
-                 onmouseleave="resetPhoto(this)">
-                <img class="car-img" src="https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__601234501fx.jpg" alt="Honda CR-V 2023">
-                <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-                <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
-                <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
-                <div class="img-progress-bar">
-                    <div class="img-progress-seg active"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                </div>
-            </div>
-            <div class="car-details">
-                <a href="#" class="car-name">Honda CR-V 2023</a>
-                <div class="price-row"><span class="price-usd">37 000 $</span><span class="price-uah">• 1 637 250 грн</span></div>
-                <div class="tech-grid">
-                    <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> 84 тис. км</div>
-                    <div class="tech-item"><i class="fa-solid fa-gears"></i> Варіатор</div>
-                    <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> Гібрид, 1.99 л</div>
-                    <div class="tech-item"><i class="fa-solid fa-location-dot"></i> Київ</div>
-                </div>
-                <div class="publish-date">5 днів тому</div>
-            </div>
-        </div>
-
-        <!-- 5: Volvo XC60 -->
-        <div class="car-card extra-car" style="display:none;">
-            <div class="image-container"
-                 data-images='["https://cdn1.riastatic.com/photosnew/auto/photo/volvo_xc60__645001001fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/volvo_xc60__645001002fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/volvo_xc60__645001003fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/volvo_xc60__645001004fx.jpg"]'
-                 onmousemove="hoverPhoto(event, this)"
-                 onmouseleave="resetPhoto(this)">
-                <img class="car-img" src="https://cdn1.riastatic.com/photosnew/auto/photo/volvo_xc60__645001001fx.jpg" alt="Volvo XC60">
-                <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-                <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
-                <div class="vin-status" style="background:rgba(255,120,0,0.85);">В наявності</div>
-                <div class="img-progress-bar">
-                    <div class="img-progress-seg active"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                </div>
-            </div>
-            <div class="car-details">
-                <a href="#" class="car-name"><span style="color:#e84040;font-size:12px;font-weight:600;">Новий</span> Volvo XC60 2025</a>
-                <div class="price-row"><span class="price-usd">66 318 $</span><span class="price-uah">• 2 751 328 грн</span></div>
-                <div class="tech-grid">
-                    <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> Без пробігу</div>
-                    <div class="tech-item"><i class="fa-solid fa-gears"></i> Автомат</div>
-                    <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> Гібрид, 2 л</div>
-                    <div class="tech-item"><i class="fa-solid fa-location-dot"></i> Київ</div>
-                </div>
-                <div class="publish-date">2 дні тому</div>
-            </div>
-        </div>
-
-        <!-- 6: Audi RS6 -->
-        <div class="car-card extra-car" style="display:none;">
-            <div class="image-container"
-                 data-images='["https://cdn2.riastatic.com/photosnew/auto/photo/audi_rs6__587204762fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/audi_rs6__587204763fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/audi_rs6__587204764fx.jpg","https://cdn1.riastatic.com/photosnew/auto/photo/audi_rs6__587204765fx.jpg"]'
-                 onmousemove="hoverPhoto(event, this)"
-                 onmouseleave="resetPhoto(this)">
-                <img class="car-img" src="https://cdn2.riastatic.com/photosnew/auto/photo/audi_rs6__587204762fx.jpg" alt="Audi RS6">
-                <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-                <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
-                <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
-                <div class="car-number-badge"><img src="https://cdn.riastatic.com/docs/pictures/common/1/ua/ua.png" width="18"> КЕ 9999 ВС</div>
-                <div class="img-progress-bar">
-                    <div class="img-progress-seg active"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                    <div class="img-progress-seg"></div>
-                </div>
-            </div>
-            <div class="car-details">
-                <a href="#" class="car-name">Audi RS6 2010</a>
-                <div class="price-row"><span class="price-usd">65 000 $</span><span class="price-uah">• 2 876 250 грн</span></div>
-                <div class="tech-grid">
-                    <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> 55 тис. км</div>
-                    <div class="tech-item"><i class="fa-solid fa-gears"></i> Автомат</div>
-                    <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> Бензин, 4.99 л</div>
-                    <div class="tech-item"><i class="fa-solid fa-location-dot"></i> Дніпро</div>
-                </div>
-                <div class="publish-date">23 дні тому</div>
-            </div>
-        </div>
+    </div>
+{% endfor %}
 
     </div>
     <div class="center-btn-box">
         <button class="btn-show-more" id="load-more-btn" onclick="revealMoreCars()">Показати ще</button>
     </div>
 </section>
+
 <!-- TRANSPORT TYPES + BRAND GRID -->
 <section class="section-container">
     <h3 class="section-title" style="margin-bottom:16px;">Типи транспорту</h3>
@@ -930,7 +793,11 @@
 </footer>
 
 <script>
-// ===== DROPDOWNS =====
+
+
+
+
+
 document.addEventListener('click', function(e) {
     if (!e.target.closest('.custom-select-wrap')) {
         document.querySelectorAll('.dropdown-panel.open').forEach(function(p) {
@@ -940,6 +807,8 @@ document.addEventListener('click', function(e) {
         });
     }
 });
+
+
 
 function toggleDropdown(id) {
     var panel = document.getElementById(id);
@@ -956,6 +825,8 @@ function toggleDropdown(id) {
     }
 }
 
+
+
 function closeDropdown(id) {
     var p = document.getElementById(id);
     if (!p) return;
@@ -964,18 +835,24 @@ function closeDropdown(id) {
     if (b) { b.classList.remove('open'); var a = b.querySelector('.cs-arrow'); if (a) a.style.transform = ''; }
 }
 
+
+
 function setVal(elId, val) {
     var el = document.getElementById(elId);
     if (el) { el.textContent = val; el.style.color = '#333'; el.style.fontWeight = '500'; }
 }
 
-// Бренд: встановити значення і закрити
+
+
+
 function setBrand(name, input) {
     setVal('brand-val', name);
     closeDropdown('dd-brand');
 }
 
-// Рік: оновити відображення після вибору
+
+
+
 function updateYearVal() {
     var from = document.querySelector('input[name="year-from"]:checked');
     var to = document.querySelector('input[name="year-to"]:checked');
@@ -988,6 +865,8 @@ function updateYearVal() {
     if (display) setVal('year-val', display);
 }
 
+
+
 function activateTab(btn) {
     var row = btn.closest('.tabs-row');
     if (!row) return;
@@ -995,15 +874,21 @@ function activateTab(btn) {
     btn.classList.add('active');
 }
 
+
+
 function activateSubtab(btn) {
     document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 }
 
+
+
 function setCurrency(btn) {
     btn.closest('.dd-currency-row').querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 }
+
+
 
 function filterBrands(q) {
     q = q.toLowerCase();
@@ -1012,10 +897,14 @@ function filterBrands(q) {
     });
 }
 
+
+
 function scrollContainer(id, offset) {
     var el = document.getElementById(id);
     if (el) el.scrollBy({ left: offset, behavior: 'smooth' });
 }
+
+
 
 var promoIndex = 0;
 function promoScroll(dir) {
@@ -1026,10 +915,15 @@ function promoScroll(dir) {
     document.getElementById('promo-sc').style.transform = 'translateX(-' + (promoIndex * cardW) + 'px)';
 }
 
+
+
 function revealMoreCars() {
     document.querySelectorAll('.extra-car').forEach(c => c.style.display = 'flex');
     document.getElementById('load-more-btn').style.display = 'none';
 }
+
+
+
 
 function selectRating(el) {
     var items = document.querySelectorAll('.star-item');
@@ -1041,19 +935,20 @@ function selectRating(el) {
     });
 }
 
-// ===== AUTO.RIA РЕКОМЕНДУЄ — переключення табів =====
+
+
+
 function switchRecommendTab(btn, contentId) {
-    // Таби
     document.querySelectorAll('#recommend-tabs .tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    // Контент
     document.querySelectorAll('.recommend-tab-content').forEach(c => c.classList.remove('active'));
     var target = document.getElementById(contentId);
     if (target) target.classList.add('active');
 }
 
-// ===== HOVER-ФОТО НА КАРТЦІ МАШИНИ =====
-// При наведенні миші ліворуч/посередині/праворуч — різне фото
+
+
+
 function hoverPhoto(event, container) {
     var imgsRaw = container.getAttribute('data-images');
     if (!imgsRaw) return;
@@ -1070,12 +965,13 @@ function hoverPhoto(event, container) {
         imgEl.src = imgs[idx];
     }
 
-    // Прогрес-смуга
     var segs = container.querySelectorAll('.img-progress-seg');
     segs.forEach(function(s, i) {
         s.classList.toggle('active', i === idx);
     });
 }
+
+
 
 function resetPhoto(container) {
     var imgsRaw = container.getAttribute('data-images');

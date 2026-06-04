@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ car.brand }} {{ car.model }} {{ car.year }} — AUTO.RIA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'cars/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'cars/css/car_detail.css' %}">
+</head>
+<body>
+
+
+<!-- HEADER -->
+<header class="site-header">
+    <div class="header-inner-wrap">
+        <div class="header-left">
+            <a href="/AutoRia/cars/static" class="logo-block">
+                <span class="logo-auto">auto</span><span class="logo-ria">RIA</span>
+            </a>
+            <nav class="main-nav">
+                <span>Вживані авто</span>
+                <span>Нові авто</span>
+                <span class="nav-arrow">Все для авто <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></span>
+                <span>GARAGE AUTO.RIA</span>
+                <span>Підтримка 24/7</span>
+            </nav>
+        </div>
+        <div class="header-right">
+            <a href="#" class="header-icon-btn"><i class="fa-solid fa-magnifying-glass"></i></a>
+            <a href="#" class="header-icon-btn"><i class="fa-regular fa-heart"></i></a>
+            <a href="#" class="header-icon-btn"><i class="fa-regular fa-user"></i></a>
+            <button class="btn-add-auto">+ Продати авто</button>
+        </div>
+    </div>
+</header>
+
+
+<div class="donation-bar">
+    <a href="#">🇺🇦 Донат до донату – автівка на фронт! Подвоїмо кожну гривню!</a>
+</div>
+
+<div class="detail-wrap">
+
+    <!-- ЛІВИЙ БЛОК -->
+    <div class="detail-left">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/">AUTO.RIA.com</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <a href="#">Легкові з пробігом</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <a href="#">{{ car.city }}</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <a href="#">{{ car.brand }}</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <a href="#">{{ car.model }}</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span>{{ car.brand }} {{ car.model }} {{ car.city }}</span>
+        </div>
+
+        <!-- Фото -->
+        <div class="detail-photo">
+            <img src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}">
+        </div>
+
+        <!-- Заголовок і ціна -->
+        <div class="detail-title-block">
+            <h1>{{ car.brand }} {{ car.model }} {{ car.year }}</h1>
+            <p class="detail-subtitle">{{ car.transmission }} · {{ car.fuel }}</p>
+            <p class="detail-price-usd">{{ car.price_usd }} $</p>
+            <p class="detail-price-uah">· {{ car.price_uah }} грн &nbsp;<a href="#" style="font-size:13px; color:#1a50a0; font-weight:500; text-decoration:underline;">Середня ціна</a></p>
+
+            <!-- Теги характеристик -->
+            <div class="detail-tags">
+                <span class="detail-tag"><i class="fa-solid fa-gauge"></i> {{ car.mileage }}</span>
+                <span class="detail-tag"><i class="fa-solid fa-gear"></i> {{ car.transmission }}</span>
+                <span class="detail-tag"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel }}</span>
+            </div>
+
+            <div class="detail-location"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
+
+            <!-- Номер і VIN -->
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                {% if car.plate %}
+                <span class="detail-plate">🇺🇦 {{ car.plate }}</span>
+                {% endif %}
+                {% if car.vin %}
+                <span class="detail-vin"><i class="fa-solid fa-shield-halved" style="color:#4db3f5;"></i> {{ car.vin }} <i class="fa-regular fa-copy" style="cursor:pointer;"></i></span>
+                {% endif %}
+            </div>
+
+            <!-- Бейджі -->
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+                <span style="background:#f0f2f5; border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600; color:#333;">Тільки на AUTO.RIA</span>
+                <span style="background:#f0f2f5; border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600; color:#333;">Офіційне обслуговування</span>
+                <span style="background:#f0f2f5; border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600; color:#333;">Доступний кредит</span>
+            </div>
+        </div>
+
+        <!-- Характеристики -->
+        <div class="detail-specs">
+            <div class="spec-item"><div class="spec-label">Марка</div><div class="spec-value">{{ car.brand }}</div></div>
+            <div class="spec-item"><div class="spec-label">Модель</div><div class="spec-value">{{ car.model }}</div></div>
+            <div class="spec-item"><div class="spec-label">Рік</div><div class="spec-value">{{ car.year }}</div></div>
+            <div class="spec-item"><div class="spec-label">Пробіг</div><div class="spec-value">{{ car.mileage }}</div></div>
+            <div class="spec-item"><div class="spec-label">Двигун</div><div class="spec-value">{{ car.fuel }}</div></div>
+            <div class="spec-item"><div class="spec-label">Коробка передач</div><div class="spec-value">{{ car.transmission }}</div></div>
+            <div class="spec-item"><div class="spec-label">Колір</div><div class="spec-value">{{ car.color }}</div></div>
+            <div class="spec-item"><div class="spec-label">Місто</div><div class="spec-value">{{ car.city }}</div></div>
+        </div>
+
+    </div>
+
+    <!-- ПРАВИЙ БЛОК -->
+    <div class="detail-right">
+
+      <div class="sidebar-price-block">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <h2>{{ car.brand }} {{ car.model }} {{ car.year }}</h2>
+        <button style="background:none; border:none; cursor:pointer; font-size:20px; color:#aaa; padding:0;">
+            <i class="fa-regular fa-heart"></i>
+        </button>
+    </div>
+<p class="sidebar-subtitle">997 · Carrera 4S 3.8 AT (355 к.с.) · Base</p>
+    <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:16px;">
+        <span style="font-size:26px; font-weight:700; color:#1a7a1a;">{{ car.price_usd }} $</span>
+        <span style="font-size:13px; color:#666;">· {{ car.price_uah }} грн</span>
+    </div>
+
+    <div class="sidebar-history">
+        <div>
+            <div class="sidebar-history-text">Розширена історія авто</div>
+            <div class="sidebar-history-sub">Доступна перевірка · від 150 грн</div>
+        </div>
+        <i class="fa-solid fa-chevron-right"></i>
+    </div>
+</div>
+
+        <!-- Продавець -->
+        <div class="seller-block">
+            <div style="font-size:12px; color:#999; margin-bottom:8px;">Продавець</div>
+            <div class="seller-top">
+                <div class="seller-avatar" style="background:#ddd; display:flex; align-items:center; justify-content:center;">
+                    <i class="fa-solid fa-user" style="color:#aaa; font-size:22px;"></i>
+                </div>
+                <div>
+                    <div class="seller-name">Максим <span style="color:#27ae60;"><i class="fa-solid fa-circle-check"></i></span></div>
+                    <div class="seller-years">5+ років працює з AUTO.RIA</div>
+                </div>
+            </div>
+
+            <!-- Оцінити продавця -->
+            <a href="#" style="display:flex; align-items:center; gap:6px; font-size:13px; color:#1a50a0; font-weight:600; text-decoration:underline; margin-bottom:14px;">
+                <i class="fa-solid fa-star" style="color:#f5a623;"></i> Оцінити продавця <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+            </a>
+
+            <button class="btn-phone">(095) XXX XX XX</button>
+            <button class="btn-chat"><i class="fa-regular fa-comment"></i> Написати в чат</button>
+            <div class="seller-online">● Був в мережі вчора о 23:07</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-service">
+            <div class="footer-service-left">
+                <div class="footer-avatars">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face" alt="">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" alt="">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face" alt="">
+                </div>
+                <div class="footer-service-text">
+                    <p class="footer-service-title">Служба турботи про користувачів 24/7</p>
+                    <p class="footer-service-sub">Допомога по сайту</p>
+                </div>
+            </div>
+            <div class="footer-messengers">
+                <a href="#" class="footer-msg-btn footer-msg-tg"><i class="fa-brands fa-telegram"></i></a>
+                <a href="#" class="footer-msg-btn footer-msg-messenger"><i class="fa-brands fa-facebook-messenger"></i></a>
+                <a href="#" class="footer-msg-btn footer-msg-vb"><i class="fa-brands fa-viber"></i></a>
+                <a href="#" class="footer-msg-btn footer-msg-mail"><i class="fa-regular fa-envelope"></i></a>
+                <a href="#" class="footer-msg-btn footer-msg-tel"><i class="fa-solid fa-phone"></i></a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-links">
+                <a href="#">Угода про надання послуг</a>
+                <a href="#">Політика Приватності</a>
+                <a href="#">Мапа сайту</a>
+            </div>
+            <div class="footer-bottom-right">
+                <a href="#">Повернутися до попередньої версії</a>
+                <a href="#" class="footer-lang">Українська <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></a>
+            </div>
+        </div>
+        <p class="footer-copy">© 2014-2026 RIA.com</p>
+    </div>
+</footer>
+
+</body>
+</html>
