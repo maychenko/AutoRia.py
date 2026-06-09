@@ -91,9 +91,8 @@ DATABASES = {
         },
     }
 }
-SUPABASE_URL = "https://zycdqjmlweziupmbzzrd.supabase.co"
-SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5Y2Rxam1sd2V6aXVwbWJ6enJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1NzcyOTMsImV4cCI6MjA5NjE1MzI5M30.bW5lQQmEpHOmLGDwBwmnUZWc_3O8MseTe1IKLKkMuGA"
-
+SUPABASE_URL = os.getenv('SUPABASE_URL')
+SUPABASE_KEY = os.getenv('SUPABASE_KEY')
 
 
 
