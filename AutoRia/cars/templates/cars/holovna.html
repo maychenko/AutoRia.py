@@ -712,7 +712,6 @@
 <footer class="site-footer">
     <div class="footer-inner">
 
-        <!-- Service row: avatars + title + messengers -->
         <div class="footer-service">
             <div class="footer-service-left">
                 <div class="footer-avatars">
@@ -734,7 +733,6 @@
             </div>
         </div>
 
-        <!-- Tag pills -->
         <div class="footer-pills">
             <a href="#" class="footer-pill">Відгуки про авто</a>
             <a href="#" class="footer-pill">Авто Лідер</a>
@@ -747,9 +745,7 @@
             <a href="#" class="footer-pill">Партнерська ініціатива - Біле світло</a>
         </div>
 
-        <!-- Nav links — 2 columns, each with sections and inline dot-separated links -->
         <div class="footer-nav">
-            <!-- Left column -->
             <div class="footer-nav-col">
                 <div class="footer-nav-section">
                     <h5>Вживані авто</h5>
@@ -764,7 +760,6 @@
                     <p><a href="#">Оренда</a> · <a href="#">Послуги</a></p>
                 </div>
             </div>
-            <!-- Right column -->
             <div class="footer-nav-col">
                 <div class="footer-nav-section">
                     <h5>Послуги для авто</h5>
@@ -781,7 +776,6 @@
             </div>
         </div>
 
-        <!-- Bottom bar -->
         <div class="footer-bottom">
             <div class="footer-bottom-links">
                 <a href="#">Угода про надання послуг</a>
@@ -945,7 +939,6 @@ function selectRating(el) {
 function openRatingModal(val) {
     document.getElementById('rating-modal').style.display = 'flex';
     document.body.style.overflow = 'hidden';
-    // выставить звёзды в модалке
     var stars = document.querySelectorAll('.modal-star');
     stars.forEach(function(s, i) {
         s.className = i < val ? 'fa-solid fa-star modal-star' : 'fa-regular fa-star modal-star';
@@ -1011,13 +1004,10 @@ function resetPhoto(container) {
 
 
 </script>
-<!-- МОДАЛЬНЕ ВІКНО ОЦІНКИ -->
 <div id="rating-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center;" onclick="closeRatingModal()">
     <div style="background:#fff; border-radius:16px; max-width:480px; width:92%; padding:32px 28px; position:relative;" onclick="event.stopPropagation()">
         <button onclick="closeRatingModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
 
-        <!-- Звёзды -->
-       <!-- Звёзды -->
 <div style="display:flex; gap:4px; margin-bottom:24px;">
     <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(1)">
         <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
@@ -1061,20 +1051,16 @@ function resetPhoto(container) {
     </div>
 </div>
 
-        <!-- Textarea -->
         <textarea placeholder="Напишіть, що вам сподобалось, а що ні"
             style="width:100%; height:120px; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; resize:none; outline:none; box-sizing:border-box; margin-bottom:16px;"></textarea>
 
-        <!-- Email -->
         <input type="text" placeholder="Введіть e-mail або телефон"
             style="width:100%; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; outline:none; box-sizing:border-box; margin-bottom:16px;">
 
-        <!-- Политика -->
         <p style="font-size:13px; color:#555; margin:0 0 20px; line-height:1.5;">
             Ваші персональні дані будуть оброблені та захищені відповідно до <a href="#" style="color:#111; font-weight:600; text-decoration:underline;">Політики приватності.</a>
         </p>
 
-        <!-- Кнопка -->
         <button onclick="closeRatingModal()" style="width:100%; background:#e02020; color:#fff; border:none; border-radius:12px; padding:16px; font-size:16px; font-weight:700; cursor:pointer;">
             Відправити
         </button>
@@ -1111,7 +1097,7 @@ function toggleModalPwd() {
     icon.style.cssText = 'position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#aaa; cursor:pointer;';
 }
 </script>
-<!-- МОДАЛЬНЕ ВІКНО ЛОГІНУ -->
+
 <div id="login-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;" onclick="closeLoginModal(event)">
     <div style="background:#fff; border-radius:16px; max-width:420px; width:92%; padding:36px 32px; position:relative; max-height:90vh; overflow-y:auto;" onclick="event.stopPropagation()">
         <button onclick="closeLoginModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
