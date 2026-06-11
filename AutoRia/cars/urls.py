@@ -6,4 +6,5 @@ urlpatterns = [
     path('car/<int:pk>/', views.car_detail, name='car_detail'),
     path('login/', views.login_view, name='login'),
     path('profile/', views.profile_view, name='profile'),
+    path('sell/', views.sell_car_view, name='sell_car'),
 ]

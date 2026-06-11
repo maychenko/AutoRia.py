@@ -149,3 +149,6 @@ def login_view(request):
 
 def profile_view(request):
     return render(request, 'cars/profile.html')
+
+def sell_car_view(request):
+    return render(request, 'cars/sell_car.html')
