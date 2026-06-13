@@ -60,6 +60,7 @@
     <form method="POST" enctype="multipart/form-data" id="carForm">
         {% csrf_token %}
 
+        <!-- БЛОК 1: МЕДІА -->
         <div class="form-section">
             <div class="section-title">
                 <span class="section-number">1</span>
@@ -75,10 +76,15 @@
             </label>
 
             <br><br>
-            <a href="#" class="link-blue">Додати відео з YouTube</a>
+            <!-- Добавлено необязательное поле для YouTube ссылки -->
+            <div class="youtube-input-wrapper" style="margin-top: 10px;">
+                <label class="field-label" style="display: block; margin-bottom: 5px;">Посилання на відео з YouTube (необов'язково)</label>
+                <input type="text" class="form-control input-custom" name="youtube_link" placeholder="https://www.youtube.com/watch?v=..." style="max-width: 400px;">
+            </div>
         </div>
 
-      <section class="form-section">
+        <!-- БЛОК 2: ОСНОВНА ІНФОРМАЦІЯ -->
+        <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
                     <span class="section-number">2</span>
@@ -125,11 +131,11 @@
                     <label class="field-label">Рік випуску</label>
                     <span class="required-star">*</span>
                     <div class="field-input-wrapper compact-select">
-                        <select class="form-control select-custom" name="year" id="year-select">
-                            <option selected disabled value="">Оберіть</option>
-                            <option value="2026">2026</option>
-                            <option value="2025">2025</option>
-                            <option value="2024">2024</option>
+                        <select name="year_produced" id="year_produced" style="width: 100%; max-width: 400px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                            <option value="">Оберіть</option>
+                            {% for year in years %}
+                            <option value="{{ year }}">{{ year }}</option>
+                            {% endfor %}
                         </select>
                     </div>
                 </div>
@@ -155,49 +161,35 @@
                     </div>
                 </div>
 
+                <!-- Динамические контейнеры поколений, модификаций и комплектаций -->
+                <div id="generation-container" style="display: none; align-items: center; margin-bottom: 10px;">
+                    <div style="width: 80px; ">Покоління</div>
+                    <div id="generation-dynamic-list" style="display: flex; flex-direction: column; gap: 10px; width: 320px;"></div>
+                </div>
 
+                <div id="modification-row" class="form-row" style="display: none; align-items: center; margin-bottom: 10px;">
+                    <label class="field-label" style="width: 200px; font-weight: normal;">Модифікація</label>
+                    <span class="required-star" style="width: 1px; display: inline-block;"></span>
+                    <div class="field-input-wrapper" style="width: 315px;">
+                        <select class="form-control" name="modification" id="modification-select" style="width: 100%;">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="f90_600">4.4 M Steptronic (600 к.с.) xDrive</option>
+                            <option value="f90_625">Competition 4.4 M Steptronic (625 к.с.) xDrive</option>
+                        </select>
+                    </div>
+                </div>
 
-            <div id="generation-container" style="display: none; align-items: center; margin-bottom: 10px;">
-    <div style="width: 80px; ">Покоління</div>
-    <div id="generation-dynamic-list" style="display: flex; flex-direction: column; gap: 10px; width: 320px;"></div>
-</div>
-
-
-
-<div id="modification-row" class="form-row" style="display: none; align-items: center; margin-bottom: 10px;">
-    <label class="field-label" style="width: 200px; font-weight: normal;">
-        Модифікація
-    </label>
-    <span class="required-star" style="width: 1px; display: inline-block;"></span>
-
-
-
-    <div class="field-input-wrapper" style="width: 315px;">
-        <select class="form-control" name="modification" id="modification-select" style="width: 100%;">
-            <option selected disabled value="">Оберіть</option>
-            <option value="f90_600">4.4 M Steptronic (600 к.с.) xDrive</option>
-            <option value="f90_625">Competition 4.4 M Steptronic (625 к.с.) xDrive</option>
-        </select>
-    </div>
-</div>
-
-
-
-<div id="equipment-row" class="form-row" style="display: none; align-items: center; margin-bottom: 20px;">
-    <label class="field-label" style="width: 200px; font-weight: normal;">
-        Комплектація
-    </label>
-    <span class="required-star" style="width: 1px; display: inline-block;"></span>
-    <div class="field-input-wrapper" style="width: 315px;">
-        <select class="form-control" name="equipment" id="equipment-select" style="width: 100%;">
-            <option selected disabled value="">Оберіть</option>
-            <option value="first_edition">First Edition</option>
-            <option value="base">Base</option>
-        </select>
-    </div>
-</div>
-
-
+                <div id="equipment-row" class="form-row" style="display: none; align-items: center; margin-bottom: 20px;">
+                    <label class="field-label" style="width: 200px; font-weight: normal;">Комплектація</label>
+                    <span class="required-star" style="width: 1px; display: inline-block;"></span>
+                    <div class="field-input-wrapper" style="width: 315px;">
+                        <select class="form-control" name="equipment" id="equipment-select" style="width: 100%;">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="first_edition">First Edition</option>
+                            <option value="base">Base</option>
+                        </select>
+                    </div>
+                </div>
 
                 <div class="form-row">
                     <label class="field-label">Регіон</label>
@@ -221,32 +213,34 @@
                         </select>
                     </div>
                 </div>
+            </div>
 
-        <div class="vin-check-box">
-            <h4 class="vin-title">Авто з перевіреним VIN-кодом продаються швидше</h4>
-            <p class="vin-text">Ми безкоштовно перевіримо авто за офіційними відкритими державними даними, порталом відкритих даних і дилерськими базами, а ви отримаєте вищі місця в пошуку</p>
+            <!-- Блок проверки VIN-кода и Владельца внутри Секции 2 -->
+            <div class="vin-check-box" style="margin-top: 20px;">
+                <h4 class="vin-title">Авто з перевіреним VIN-кодом продаються швидше</h4>
+                <p class="vin-text">Ми безкоштовно перевіримо авто за офіційними відкритими державними даними...</p>
 
-            <div class="vin-input-row">
-                <label class="vin-label">VIN-код</label>
-                <div class="vin-field-wrapper">
-                    <input type="text" class="form-control vin-input" name="vin_code" placeholder="VIN" maxlength="17">
-                    <i class="fa-solid fa-camera vin-camera-icon"></i>
+                <div class="vin-input-row">
+                    <label class="vin-label">VIN-код</label>
+                    <div class="vin-field-wrapper">
+                        <input type="text" class="form-control vin-input" name="vin_code" placeholder="VIN" maxlength="17">
+                        <i class="fa-solid fa-camera vin-camera-icon"></i>
+                    </div>
+                    <a href="#" class="vin-help-link"><i class="fa-regular fa-circle-question"></i> Де знайти VIN-код авто?</a>
                 </div>
-                <a href="#" class="vin-help-link">
-                    <i class="fa-regular fa-circle-question"></i> Де знайти VIN-код авто?
-                </a>
-            </div>
 
-            <div class="owner-checkbox-wrapper">
-                <h4 class="owner-title">Ви власник авто?</h4>
-                <p class="owner-text">Розкажіть про це - покупці активно шукають авто від власників</p>
-                <label class="custom-checkbox">
-                    <input type="checkbox" name="is_owner">
-                    <span class="checkbox-text">Я власник цього авто</span>
-                </label>
+                <div class="owner-checkbox-wrapper">
+                    <h4 class="owner-title">Ви власник авто?</h4>
+                    <p class="owner-text">Розкажіть про це - покупці активно шукають авто від власників</p>
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="is_owner">
+                        <span class="checkbox-text">Я власник цього авто</span>
+                    </label>
+                </div>
             </div>
-        </div>
+        </section>
 
+        <!-- БЛОК 3: ОПИС -->
         <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
@@ -264,7 +258,7 @@
                     </div>
                     <div class="warning-item">
                         <i class="fa-solid fa-circle-exclamation warning-icon"></i>
-                        <span>Пропонувати послуги (прижену під замовлення, є інші авто, допоможу вибрати)</span>
+                        <span>Пропонувати послуги</span>
                     </div>
                 </div>
 
@@ -282,6 +276,7 @@
             </div>
         </section>
 
+        <!-- БЛОК 4: ХАРАКТЕРИСТИКИ АВТО -->
         <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
@@ -305,8 +300,7 @@
                 </div>
 
                 <div class="form-row checkbox-row">
-                    <div></div>
-                    <div></div>
+                    <div></div><div></div>
                     <div class="checkbox-subrow">
                         <label class="custom-checkbox">
                             <input type="checkbox" name="is_metallic">
@@ -369,6 +363,7 @@
             </div>
         </section>
 
+        <!-- БЛОК 5: ДОДАТКОВІ ОПЦІЇ (СЕЛЕКТОРЫ И СЕТКА ЧЕКБОКСОВ) -->
         <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
@@ -531,239 +526,217 @@
                         </select>
                     </div>
                 </div>
-
-
- <style>
-    .grid-container {
-        display: flex;
-        gap: 15px;
-        font-family: sans-serif;
-        align-items: flex-start;
-        margin-bottom: 25px;
-    }
-    .col { flex: 1; }
-    .col h3 { font-size: 18px; margin-bottom: 12px; color: #222; }
-
-    .feature-item {
-        display: block;
-        margin-bottom: 10px;
-        font-size: 16px;
-        cursor: pointer;
-        color: #333;
-        display: flex;
-        align-items: center;
-    }
-    .feature-item input {
-        width: 18px;
-        height: 18px;
-        margin-right: 10px;
-    }
-
-    .hidden-content { display: none; }
-    .toggle-btn {
-        color: #2c5985;
-        font-weight: bold;
-        cursor: pointer;
-        font-size: 15px;
-        text-decoration: underline;
-        margin-top: 5px;
-        display: inline-block;
-    }
-</style>
-
-<div class="grid-container">
-    <div class="col">
-        <h3>Салон та комфорт</h3>
-        <label class="feature-item"><input type="checkbox"> Бортовий комп'ютер</label>
-        <label class="feature-item"><input type="checkbox"> Підігрів дзеркал</label>
-        <label class="feature-item"><input type="checkbox"> Круїз контроль</label>
-        <label class="feature-item"><input type="checkbox"> Електропривід дзеркал</label>
-        <label class="feature-item"><input type="checkbox"> Тоновані вікна</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Датчик дощу</label>
-            <label class="feature-item"><input type="checkbox"> Мультифункціональне кермо</label>
-            <label class="feature-item"><input type="checkbox"> Передній центральний підлокітник</label>
-            <label class="feature-item"><input type="checkbox"> Розетка 12V</label>
-            <label class="feature-item"><input type="checkbox"> Оздоблення керма шкірою</label>
-            <label class="feature-item"><input type="checkbox"> Підкурник і попільничка</label>
-            <label class="feature-item"><input type="checkbox"> Складання заднє сидіння</label>
-            <label class="feature-item"><input type="checkbox"> Електроскладання дзеркал</label>
-            <label class="feature-item"><input type="checkbox"> Оздоблення шкірою важеля КПП</label>
-            <label class="feature-item"><input type="checkbox"> Бардачок з охолодженням</label>
-            <label class="feature-item"><input type="checkbox"> Запуск двигуна з кнопки</label>
-            <label class="feature-item"><input type="checkbox"> Адаптивний круїз</label>
-            <label class="feature-item"><input type="checkbox"> Декоративне підсвічування салону</label>
-            <label class="feature-item"><input type="checkbox"> Третій задній підголівник</label>
-            <label class="feature-item"><input type="checkbox"> Обігрів лобового скла</label>
-            <label class="feature-item"><input type="checkbox"> Система «старт-стоп»</label>
-            <label class="feature-item"><input type="checkbox"> Вибір режиму руху</label>
-            <label class="feature-item"><input type="checkbox"> Система доступу без ключа</label>
-            <label class="feature-item"><input type="checkbox"> Люк</label>
-            <label class="feature-item"><input type="checkbox"> Електронна приладова панель</label>
-            <label class="feature-item"><input type="checkbox"> Електропривід кришки багажника</label>
-            <label class="feature-item"><input type="checkbox"> Обігрів керма</label>
-            <label class="feature-item"><input type="checkbox"> Електрорегулювання керма</label>
-            <label class="feature-item"><input type="checkbox"> Підрульові пелюстки перемикання передач</label>
-            <label class="feature-item"><input type="checkbox"> Панорамний дах / Лобове скло</label>
-            <label class="feature-item"><input type="checkbox"> Відкриття багажника без допомоги рук</label>
-            <label class="feature-item"><input type="checkbox"> Декоративні накладки на педалі</label>
-            <label class="feature-item"><input type="checkbox"> Функція складання спинки сидіння пасажира</label>
-            <label class="feature-item"><input type="checkbox"> Кермо з пам'яттю положення</label>
-            <label class="feature-item"><input type="checkbox"> Оздоблення стелі чорного кольору</label>
-            <label class="feature-item"><input type="checkbox"> Третій ряд сидінь</label>
-            <label class="feature-item"><input type="checkbox"> Бездротова зарядка для смартфону</label>
-            <label class="feature-item"><input type="checkbox"> Дистанційний запуск двигуна</label>
-            <label class="feature-item"><input type="checkbox"> Сонцезахисні шторки в задніх дверях</label>
-            <label class="feature-item"><input type="checkbox"> Розетка 220V</label>
-            <label class="feature-item"><input type="checkbox"> Сонцезахисна шторка на задньому склі</label>
-            <label class="feature-item"><input type="checkbox"> Проєкційний дисплей</label>
-            <label class="feature-item"><input type="checkbox"> Складний столик на спинках передніх сидінь</label>
-            <label class="feature-item"><input type="checkbox"> Доводчик дверей</label>
-            <label class="feature-item"><input type="checkbox"> Холодильник</label>
-            <label class="feature-item"><input type="checkbox"> Сидіння з масажем</label>
-            <label class="feature-item"><input type="checkbox"> Регульований педальний вузол</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-    <div class="col">
-        <h3>Система допомоги при паркуванні</h3>
-        <label class="feature-item"><input type="checkbox"> Парктронік задній</label>
-        <label class="feature-item"><input type="checkbox"> Задня камера</label>
-        <label class="feature-item"><input type="checkbox"> Парктронік передній</label>
-        <label class="feature-item"><input type="checkbox"> Передня камера</label>
-        <label class="feature-item"><input type="checkbox"> Камера 360</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Система автоматичного паркування</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-    <div class="col">
-        <h3>Мультимедіа</h3>
-        <label class="feature-item"><input type="checkbox"> AUX</label>
-        <label class="feature-item"><input type="checkbox"> USB</label>
-        <label class="feature-item"><input type="checkbox"> Bluetooth</label>
-        <label class="feature-item"><input type="checkbox"> Акустика</label>
-        <label class="feature-item"><input type="checkbox"> Навігаційна система</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Мультимедіа система з LCD-екраном</label>
-            <label class="feature-item"><input type="checkbox"> Голосове керування</label>
-            <label class="feature-item"><input type="checkbox"> Аудіопідготовка</label>
-            <label class="feature-item"><input type="checkbox"> Android Auto</label>
-            <label class="feature-item"><input type="checkbox"> CarPlay</label>
-            <label class="feature-item"><input type="checkbox"> Система мультимедіа для задніх пасажирів</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-</div>
-
-<div class="grid-container">
-    <div class="col">
-        <h3>Оптика</h3>
-        <label class="feature-item"><input type="checkbox"> Протитуманні фари</label>
-        <label class="feature-item"><input type="checkbox"> Датчик світла</label>
-        <label class="feature-item"><input type="checkbox"> Денні ходові вогні</label>
-        <label class="feature-item"><input type="checkbox"> Омивач фар</label>
-        <label class="feature-item"><input type="checkbox"> Система адаптивного освітлення</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Система управління дальнім світлом</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-    <div class="col">
-        <h3>Безпека</h3>
-        <label class="feature-item"><input type="checkbox"> Антиблокувальна система (ABS)</label>
-        <label class="feature-item"><input type="checkbox"> Центральний замок</label>
-        <label class="feature-item"><input type="checkbox"> Блокування замків задніх дверей</label>
-        <label class="feature-item"><input type="checkbox"> Антипробуксовочна система (ASR)</label>
-        <label class="feature-item"><input type="checkbox"> Система стабілізації (ESP)</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Імобілайзер</label>
-            <label class="feature-item"><input type="checkbox"> Сигналізація</label>
-            <label class="feature-item"><input type="checkbox"> Датчик тиску в шинах</label>
-            <label class="feature-item"><input type="checkbox"> Система кріплення IsoFix</label>
-            <label class="feature-item"><input type="checkbox"> Розподіл гальмівних зусиль (BAS, EBD)</label>
-            <label class="feature-item"><input type="checkbox"> Допомога при старті в гору</label>
-            <label class="feature-item"><input type="checkbox"> Допомога при спуску</label>
-            <label class="feature-item"><input type="checkbox"> Стабілізація рульового управління (VSM)</label>
-            <label class="feature-item"><input type="checkbox"> Датчик проникнення в салон</label>
-            <label class="feature-item"><input type="checkbox"> Запобігання зіткненню</label>
-            <label class="feature-item"><input type="checkbox"> Контроль сліпих зон</label>
-            <label class="feature-item"><input type="checkbox"> Датчик втоми водія</label>
-            <label class="feature-item"><input type="checkbox"> Контроль за смугою руху</label>
-            <label class="feature-item"><input type="checkbox"> Розпізнавання дорожніх знаків</label>
-            <label class="feature-item"><input type="checkbox"> Нічне бачення</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-    <div class="col">
-        <h3>Стан</h3>
-        <label class="feature-item"><input type="checkbox"> Гаражне зберігання</label>
-        <label class="feature-item"><input type="checkbox"> Сервісна книжка</label>
-        <label class="feature-item"><input type="checkbox"> Перший власник</label>
-        <label class="feature-item"><input type="checkbox"> Перша реєстрація</label>
-        <label class="feature-item"><input type="checkbox"> Авто в кредит</label>
-    </div>
-</div>
-                <div class="grid-container">
-    <div class="col">
-        <h3>Кузов</h3>
-        <label class="feature-item"><input type="checkbox"> Захист картера</label>
-        <label class="feature-item"><input type="checkbox"> Фаркоп</label>
-        <label class="feature-item"><input type="checkbox"> Захист коробки</label>
-        <label class="feature-item"><input type="checkbox"> Накладки на пороги</label>
-        <label class="feature-item"><input type="checkbox"> Довга база</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Кузов MAXI</label>
-            <label class="feature-item"><input type="checkbox"> Броньований кузов</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-    <div class="col">
-        <h3>Подушки безпеки</h3>
-        <label class="feature-item"><input type="checkbox"> Водія</label>
-        <label class="feature-item"><input type="checkbox"> Пасажира</label>
-        <label class="feature-item"><input type="checkbox"> Бічні передні</label>
-        <label class="feature-item"><input type="checkbox"> Бічні задні</label>
-        <label class="feature-item"><input type="checkbox"> Віконні (шторки)</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Колін водія</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-    <div class="col">
-        <h3>Додаткове обладнання</h3>
-        <label class="feature-item"><input type="checkbox"> Газобалонне обладнання (ГБО)</label>
-        <label class="feature-item"><input type="checkbox"> Автономний обігрівач webasto</label>
-        <label class="feature-item"><input type="checkbox"> Адаптивна підвіска</label>
-        <label class="feature-item"><input type="checkbox"> Пневмопідвіска</label>
-        <label class="feature-item"><input type="checkbox"> Ручне керування</label>
-        <div class="hidden-content">
-            <label class="feature-item"><input type="checkbox"> Пандус для інвалідів</label>
-        </div>
-        <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
-    </div>
-
-<script>
-    function toggle(btn) {
-        const col = btn.parentElement;
-        const hidden = col.querySelector('.hidden-content');
-        if (hidden.style.display === 'block') {
-            hidden.style.display = 'none';
-            btn.innerHTML = 'Показати ▼';
-        } else {
-            hidden.style.display = 'block';
-            btn.innerHTML = 'Сховати ▼';
-        }
-    }
-</script>
-
-
-
-
             </div>
 
+            <style>
+                .grid-container { display: flex; gap: 15px; font-family: sans-serif; align-items: flex-start; margin-bottom: 25px; }
+                .col { flex: 1; }
+                .col h3 { font-size: 18px; margin-bottom: 12px; color: #222; }
+                .feature-item { display: flex; align-items: center; margin-bottom: 10px; font-size: 16px; cursor: pointer; color: #333; }
+                .feature-item input { width: 18px; height: 18px; margin-right: 10px; }
+                .hidden-content { display: none; }
+                .toggle-btn { color: #2c5985; font-weight: bold; cursor: pointer; font-size: 15px; text-decoration: underline; margin-top: 5px; display: inline-block; }
+            </style>
+
+            <!-- Группа чекбоксов: Комфорт, Парковка, Мультимедиа -->
+            <div class="grid-container">
+                <div class="col">
+                    <h3>Салон та комфорт</h3>
+                    <label class="feature-item"><input type="checkbox" name="comfort" value="board_computer"> Бортовий комп'ютер</label>
+                    <label class="feature-item"><input type="checkbox" name="comfort" value="mirror_heating"> Підігрів дзеркал</label>
+                    <label class="feature-item"><input type="checkbox" name="comfort" value="cruise_control"> Круїз контроль</label>
+                    <label class="feature-item"><input type="checkbox" name="comfort" value="mirror_power"> Електропривід дзеркал</label>
+                    <label class="feature-item"><input type="checkbox" name="comfort" value="tinted_windows"> Тоновані вікна</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="rain_sensor"> Датчик дощу</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="multi_steering"> Мультифункциональне кермо</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="armrest_front"> Передній центральний підлокітник</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="socket_12v"> Розетка 12V</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="leather_steering"> Оздоблення керма шкірою</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="lighter_ashtray"> Підкурник і попільничка</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="fold_rear_seats"> Складання заднє сидіння</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="mirror_folding"> Електроскладання дзеркал</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="leather_gear_shift"> Оздоблення шкірою важеля КПП</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="glove_fridge"> Бардачок з охолодженням</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="button_start"> Запуск двигуна з кнопки</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="adaptive_cruise"> Адаптивний круїз</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="ambient_lighting"> Декоративне підсвічування салону</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="rear_headrest_third"> Третій задній підголівник</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="windshield_heating"> Обігрів лобового скла</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="start_stop"> Система «старт-стоп»</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="drive_mode"> Вибір режиму руху</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="keyless"> Система доступу без ключа</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="sunroof"> Люк</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="digital_dash"> Електронна приладова панель</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="trunk_power"> Електропривід кришки багажника</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="steering_heating"> Обігрів керма</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="steering_power_reg"> Електрорегулювання керма</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="paddle_shifters"> Підрульові пелюстки перемикання передач</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="panoramic_roof"> Панорамний дах / Лобове скло</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="hands_free_trunk"> Відкриття багажника без допомоги рук</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="pedal_pads"> Декоративні накладки на педалі</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="fold_passenger_seat"> Функція складання спинки сидіння пасажира</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="steering_memory"> Кермо з пам'яттю положення</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="black_ceiling"> Оздоблення стелі чорного кольору</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="third_row_seats"> Третій ряд сидінь</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="wireless_charging"> Бездротова зарядка для смартфону</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="remote_start"> Дистанційний запуск двигуна</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="sunblinds_rear_doors"> Сонцезахисні шторки в задніх дверях</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="socket_220v"> Розетка 220V</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="sunblind_rear_window"> Сонцезахисна шторка на задньому склі</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="hud"> Проєкційний дисплей</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="folding_table"> Складний столик на спинках передніх сидінь</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="door_closer"> Доводчик дверей</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="fridge"> Холодильник</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="massage_seats"> Сидіння з масажем</label>
+                        <label class="feature-item"><input type="checkbox" name="comfort" value="adjustable_pedals"> Регульований педальний вузол</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+
+                <div class="col">
+                    <h3>Система допомоги при паркуванні</h3>
+                    <label class="feature-item"><input type="checkbox" name="parking" value="parktronic_rear"> Парктронік задній</label>
+                    <label class="feature-item"><input type="checkbox" name="parking" value="rear_camera"> Задня камера</label>
+                    <label class="feature-item"><input type="checkbox" name="parking" value="parktronic_front"> Парктронік передній</label>
+                    <label class="feature-item"><input type="checkbox" name="parking" value="front_camera"> Передня камера</label>
+                    <label class="feature-item"><input type="checkbox" name="parking" value="camera_360"> Камера 360</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="parking" value="auto_parking"> Система автоматичного паркування</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+
+                <div class="col">
+                    <h3>Мультимедіа</h3>
+                    <label class="feature-item"><input type="checkbox" name="multimedia" value="aux"> AUX</label>
+                    <label class="feature-item"><input type="checkbox" name="multimedia" value="usb"> USB</label>
+                    <label class="feature-item"><input type="checkbox" name="multimedia" value="bluetooth"> Bluetooth</label>
+                    <label class="feature-item"><input type="checkbox" name="multimedia" value="audio_system"> Акустика</label>
+                    <label class="feature-item"><input type="checkbox" name="multimedia" value="navigation"> Навігаційна система</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="multimedia" value="lcd_screen"> Мультимедіа система з LCD-екраном</label>
+                        <label class="feature-item"><input type="checkbox" name="multimedia" value="voice_control"> Голосове керування</label>
+                        <label class="feature-item"><input type="checkbox" name="multimedia" value="audio_prep"> Аудіопідготовка</label>
+                        <label class="feature-item"><input type="checkbox" name="multimedia" value="android_auto"> Android Auto</label>
+                        <label class="feature-item"><input type="checkbox" name="multimedia" value="carplay"> CarPlay</label>
+                        <label class="feature-item"><input type="checkbox" name="multimedia" value="rear_multimedia"> Система мультимедіа для задніх пасажирів</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+            </div>
+
+            <!-- Группа чекбоксов: Оптика, Безопасность, Состояние -->
+            <div class="grid-container">
+                <div class="col">
+                    <h3>Оптика</h3>
+                    <label class="feature-item"><input type="checkbox" name="optics" value="fog_lights"> Протитуманні фари</label>
+                    <label class="feature-item"><input type="checkbox" name="optics" value="light_sensor"> Датчик світла</label>
+                    <label class="feature-item"><input type="checkbox" name="optics" value="drl"> Денні ходові вогні</label>
+                    <label class="feature-item"><input type="checkbox" name="optics" value="headlight_washers"> Омивач фар</label>
+                    <label class="feature-item"><input type="checkbox" name="optics" value="adaptive_lighting"> Система адаптивного освітлення</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="optics" value="high_beam_assist"> Система управління дальнім світлом</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+
+                <div class="col">
+                    <h3>Безпека</h3>
+                    <label class="feature-item"><input type="checkbox" name="safety" value="abs"> Антиблокувальна система (ABS)</label>
+                    <label class="feature-item"><input type="checkbox" name="safety" value="central_lock"> Центральний замок</label>
+                    <label class="feature-item"><input type="checkbox" name="safety" value="rear_door_locks"> Блокування замків задніх дверей</label>
+                    <label class="feature-item"><input type="checkbox" name="safety" value="asr"> Антипробуксовочна система (ASR)</label>
+                    <label class="feature-item"><input type="checkbox" name="safety" value="esp"> Система стабілізації (ESP)</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="safety" value="immobilizer"> Імобілайзер</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="alarm"> Сигналізація</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="tire_pressure"> Датчик тиску в шинах</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="isofix"> Система кріплення IsoFix</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="bas_ebd"> Розподіл гальмівних зусиль (BAS, EBD)</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="hill_start"> Допомога при старті в гору</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="hill_descent"> Допомога при спуску</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="vsm"> Стабілізація рульового управління (VSM)</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="interior_sensor"> Датчик проникнення в салон</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="collision_mitigation"> Запобігання зіткненню</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="blind_spot"> Контроль сліпих зон</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="driver_fatigue"> Датчик втоми водія</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="lane_keep"> Контроль за смугою руху</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="traffic_sign"> Розпізнавання дорожніх знаків</label>
+                        <label class="feature-item"><input type="checkbox" name="safety" value="night_view"> Нічне бачення</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+
+                <div class="col">
+                    <h3>Стан</h3>
+                    <label class="feature-item"><input type="checkbox" name="status" value="garage_storage"> Гаражне зберігання</label>
+                    <label class="feature-item"><input type="checkbox" name="status" value="service_book"> Сервісна книжка</label>
+                    <label class="feature-item"><input type="checkbox" name="status" value="first_owner"> Перший власник</label>
+                    <label class="feature-item"><input type="checkbox" name="status" value="first_reg"> Перша реєстрація</label>
+                    <label class="feature-item"><input type="checkbox" name="status" value="car_loan"> Авто в кредит</label>
+                </div>
+            </div>
+
+            <!-- Группа чекбоксов: Кузов, Подушки безопасности, Доп. оборудование -->
+            <div class="grid-container">
+                <div class="col">
+                    <h3>Кузов</h3>
+                    <label class="feature-item"><input type="checkbox" name="body" value="crankcase_defense"> Захист картера</label>
+                    <label class="feature-item"><input type="checkbox" name="body" value="towbar"> Фаркоп</label>
+                    <label class="feature-item"><input type="checkbox" name="body" value="gearbox_defense"> Захист коробки</label>
+                    <label class="feature-item"><input type="checkbox" name="body" value="sill_pads"> Накладки на пороги</label>
+                    <label class="feature-item"><input type="checkbox" name="body" value="long_base"> Довга база</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="body" value="maxi_body"> Кузов MAXI</label>
+                        <label class="feature-item"><input type="checkbox" name="body" value="armored"> Броньований кузов</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+
+                <div class="col">
+                    <h3>Подушки безпеки</h3>
+                    <label class="feature-item"><input type="checkbox" name="airbags" value="driver"> Водія</label>
+                    <label class="feature-item"><input type="checkbox" name="airbags" value="passenger"> Пасажира</label>
+                    <label class="feature-item"><input type="checkbox" name="airbags" value="side_front"> Бічні передні</label>
+                    <label class="feature-item"><input type="checkbox" name="airbags" value="side_rear"> Бічні задні</label>
+                    <label class="feature-item"><input type="checkbox" name="airbags" value="curtains"> Віконні (шторки)</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="airbags" value="driver_knee"> Колін водія</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+
+                <div class="col">
+                    <h3>Додаткове обладнання</h3>
+                    <label class="feature-item"><input type="checkbox" name="extra_equipment" value="lpg"> Газобалонне обладнання (ГБО)</label>
+                    <label class="feature-item"><input type="checkbox" name="extra_equipment" value="webasto"> Автономний обігрівач webasto</label>
+                    <label class="feature-item"><input type="checkbox" name="extra_equipment" value="adaptive_suspension"> Адаптивна підвіска</label>
+                    <label class="feature-item"><input type="checkbox" name="extra_equipment" value="air_suspension"> Пневмопідвіска</label>
+                    <label class="feature-item"><input type="checkbox" name="extra_equipment" value="manual_control"> Ручне керування</label>
+                    <div class="hidden-content">
+                        <label class="feature-item"><input type="checkbox" name="extra_equipment" value="wheelchair_ramp"> Пандус для інвалідів</label>
+                    </div>
+                    <div class="toggle-btn" onclick="toggle(this)">Показати ▼</div>
+                </div>
+            </div>
+
+            <script>
+                function toggle(btn) {
+                    const col = btn.parentElement;
+                    const hidden = col.querySelector('.hidden-content');
+                    if (hidden.style.display === 'block') {
+                        hidden.style.display = 'none';
+                        btn.innerHTML = 'Показати ▼';
+                    } else {
+                        hidden.style.display = 'block';
+                        btn.innerHTML = 'Сховати ▼';
+                    }
+                }
+            </script>
         </section>
 
+        <!-- БЛОК 6: ВАРТІСТЬ -->
         <section class="form-section price-section">
             <div class="section-header">
                 <div class="section-title-wrapper">
@@ -828,6 +801,7 @@
             </div>
         </section>
 
+        <!-- БЛОК 7: ТЕЛЕФОН ПРОДАВЦЯ -->
         <section class="form-section phone-section">
             <div class="section-header">
                 <div class="section-title">
@@ -848,6 +822,7 @@
             </div>
         </section>
 
+        <!-- ОФОРМЛЕНИЕ И КНОПКА ОТПРАВКИ -->
         <div class="agreement-section">
             <div class="submit-grid-row">
                 <div class="grid-space-label"></div>
@@ -874,10 +849,8 @@
                         </span>
                     </div>
                 </div>
-             </div>
-               </div>
+            </div>
         </div>
-        </section>
     </form>
 </div>
 

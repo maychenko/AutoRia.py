@@ -10,4 +10,5 @@ urlpatterns = [
     path('api/get-models/', views.get_models, name='get_models_api'),
     path('api/get-cities/', views.get_cities, name='get_cities'),
     path('api/get-generations/', views.get_generations_api, name='get_generations'),
+    
 ]

@@ -1,10 +1,13 @@
-from django.shortcuts import render
-from django.http import Http404
-from .models import Region, City
-from django.http import JsonResponse
-from .models import TransportType, Brand, CarModel
-from .models import Generation, UserProfile
 import json
+import requests
+from django.db import connection
+from django.http import Http404, JsonResponse
+from django.shortcuts import render, redirect
+
+from .models import (
+    Brand, CarModel, City, Generation,
+    Region, TransportType, UserProfile
+)
 
 
 CARS = {
@@ -152,46 +155,169 @@ def car_detail(request, pk):
 def login_view(request):
     return render(request, 'cars/login.html')
 
+
 def profile_view(request):
     return render(request, 'cars/profile.html')
 
-def sell_car_view(request):
-    return render(request, 'cars/sell_car.html')
 
+# Вспомогательная функция для Cloudflare
+def upload_to_cloudflare(file_object):
+    account_id = "твой_cloudflare_account_id"
+    api_token = "твой_cloudflare_api_token"
+
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/images/v1"
+    headers = {"Authorization": f"Bearer {api_token}"}
+    files = {"file": file_object}
+
+    try:
+        response = requests.post(url, headers=headers, files=files, timeout=10)
+        if response.status_code == 200:
+            return response.json()["result"]["variants"][0]
+    except Exception as e:
+        print(f"Ошибка загрузки в Cloudflare: {e}")
+    return None
+
+
+# ОБ'ЄДНАНА ФУНКЦІЯ: Відображення форми + Збереження оголошення
 def sell_car_view(request):
+    if request.method == 'POST':
+        # 1. Збір основних текстових полів і селекторів
+        transport_type = request.POST.get('transport_type', '')
+        brand = request.POST.get('brand', '')
+        model = request.POST.get('model', '')
+
+        # Захист від порожніх рядків при приведенні до типів
+        year_produced = int(request.POST.get('year_produced', 0)) if request.POST.get('year_produced') else 0
+        mileage = int(request.POST.get('mileage', 0)) if request.POST.get('mileage') else None
+
+        body_type = request.POST.get('body_type', '')
+        region = request.POST.get('region', '')
+        city = request.POST.get('city', '')
+        vin_code = request.POST.get('vin_code', '')
+        is_owner = request.POST.get('is_owner') == 'on'
+        description = request.POST.get('description', '')
+        no_autobusiness = request.POST.get('no_autobusiness') == 'on'
+
+        color = request.POST.get('color', '')
+        is_metallic = request.POST.get('is_metallic') == 'on'
+        imported_from = request.POST.get('imported_from', '')
+        accident_history = request.POST.get('accident_history', '')
+        paint_condition = request.POST.get('paint_condition', '')
+        technical_condition = request.POST.get('technical_condition', '')
+
+        # 2. Додаткові селектори опцій комфорту (НАЗВИ СИНХРОНІЗОВАНІ З ТВОЇМ HTML)
+        opt_conditioner = request.POST.get('air_conditioning', '')
+        opt_window_lifters = request.POST.get('electric_windows', '')
+        opt_interior_materials = request.POST.get('interior_material', '')
+        opt_interior_color = request.POST.get('interior_color', '')
+        opt_power_steering = request.POST.get('steering_amplifier', '')
+        opt_steering_adjustment = request.POST.get('steering_adjustment', '')
+        opt_spare_wheel = request.POST.get('spare_wheel', '')
+        opt_headlights = request.POST.get('headlights', '')
+        opt_seat_height_adj = request.POST.get('seat_height_adjustment', '')
+        opt_seat_memory = request.POST.get('seat_memory', '')
+        opt_seat_heating = request.POST.get('seat_heating', '')
+        opt_seat_ventilation = request.POST.get('seat_ventilation', '')
+
+        # 3. Ціна та чекбокси умов продажу (НАЗВИ СИНХРОНІЗОВАНІ З ТВОЇМ HTML)
+        price = float(request.POST.get('price', 0)) if request.POST.get('price') else 0.0
+        currency = request.POST.get('currency', '$')
+        price_not_cleared = request.POST.get('not_cleared') == 'on'
+        price_bargain = request.POST.get('possible_bargain') == 'on'
+        price_exchange = request.POST.get('possible_exchange') == 'on'
+        price_parts = request.POST.get('installment') == 'on'
+
+        seller_phone = request.POST.get('phone', '')
+        youtube_link = request.POST.get('youtube_link', '')
+
+        # Групуємо списки чекбоксів (Мультимедіа, Безпека тощо) в один JSON
+        checkboxes_data = {
+            "comfort": request.POST.getlist('comfort'),
+            "parking": request.POST.getlist('parking'),
+            "multimedia": request.POST.getlist('multimedia'),
+            "optics": request.POST.getlist('optics'),
+            "safety": request.POST.getlist('safety'),
+            "status": request.POST.getlist('status'),
+            "body": request.POST.getlist('body'),
+            "airbags": request.POST.getlist('airbags'),
+            "extra_equipment": request.POST.getlist('extra_equipment'),
+        }
+
+        # 4. Запис у базу даних Supabase
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO cars (
+                    transport_type, brand, model, year_produced, mileage, body_type, region, city, vin_code, is_owner,
+                    description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition, technical_condition,
+                    opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color, opt_power_steering, opt_steering_adjustment,
+                    opt_spare_wheel, opt_headlights, opt_seat_height_adj, opt_seat_memory, opt_seat_heating, opt_seat_ventilation,
+                    features_checkboxes, price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
+                    seller_phone, youtube_link
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id;
+            """, [
+                transport_type, brand, model, year_produced, mileage, body_type, region, city, vin_code, is_owner,
+                description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition,
+                technical_condition,
+                opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color, opt_power_steering,
+                opt_steering_adjustment,
+                opt_spare_wheel, opt_headlights, opt_seat_height_adj, opt_seat_memory, opt_seat_heating,
+                opt_seat_ventilation,
+                json.dumps(checkboxes_data),
+                price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
+                seller_phone, youtube_link
+            ])
+            new_car_id = cursor.fetchone()[0]
+
+        # 5. Обробка та завантаження зображень
+        images = request.FILES.getlist('images')
+        for index, image_file in enumerate(images):
+            cloudflare_url = upload_to_cloudflare(image_file)
+            if cloudflare_url:
+                is_main = (index == 0)  # Перша картинка стане головною
+                with connection.cursor() as cursor:
+                    cursor.execute("""
+                        INSERT INTO car_images (car_id, image_url, is_main)
+                        VALUES (%s, %s, %s);
+                    """, [new_car_id, cloudflare_url, is_main])
+
+        return redirect('profile')
+
     context = {
         'transport_types': TransportType.objects.all(),
         'regions': Region.objects.all(),
+        'years': range(2026, 1899, -1),
     }
     return render(request, 'cars/sell_car.html', context)
 
 
+
+
 def get_brands(request):
     transport_type_id = request.GET.get('transport_type_id')
-    # Берем бренды. Если в базе id склеенный, Джанго отдаст его как есть.
     brands = Brand.objects.filter(transport_type_id=transport_type_id).values('id', 'name')
     return JsonResponse(list(brands), safe=False)
 
 
 def get_models(request):
     brand_id = request.GET.get('brand_id')
-
     if brand_id:
         try:
-            clean_id = int(brand_id)
-            models = CarModel.objects.filter(brand__id=clean_id).values('id', 'name', 'image_url')
+            models = CarModel.objects.filter(brand__id=int(brand_id)).values('id', 'name', 'image_url')
             models_list = list(models)
             for m in models_list:
                 if m['image_url'] is None:
                     m['image_url'] = ""
-
             return JsonResponse(models_list, safe=False)
-        except (ValueError, TypeError, Exception):
+        except (ValueError, TypeError):
             return JsonResponse([], safe=False)
-
     return JsonResponse([], safe=False)
 
 
+def get_generations_api(request):
+    model_id = request.GET.get('model_id')
+    gens = Generation.objects.filter(model_id=model_id).values('id', 'name', 'years', 'image_url')
+    return JsonResponse(list(gens), safe=False)
 
 
 def get_cities(request):
@@ -200,28 +326,13 @@ def get_cities(request):
     return JsonResponse(list(cities), safe=False)
 
 
-from django.shortcuts import render, redirect
-from .models import UserProfile
-
+# --- Профиль пользователя ---
 
 def upload_avatar(request):
-    if request.method == 'POST':
-        avatar_file = request.FILES.get('avatar')
-
-        if avatar_file:
-            profile, created = UserProfile.objects.get_or_create(user=request.user)
-
-
-            profile.avatar = avatar_file
-
-            profile.save()
-
-            return redirect('some_success_page')
-
+    if request.method == 'POST' and request.FILES.get('avatar'):
+        profile, created = UserProfile.objects.get_or_create(user=request.user)
+        profile.avatar = request.FILES.get('avatar')
+        profile.save()
+        return redirect('profile')
     return render(request, 'upload_form.html')
 
-
-def get_generations_api(request):
-    model_id = request.GET.get('model_id')
-    gens = Generation.objects.filter(model_id=model_id).values('id', 'name', 'years', 'image_url')
-    return JsonResponse(list(gens), safe=False)
