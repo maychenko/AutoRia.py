@@ -1,4 +1,3 @@
-from django.urls import path
 from . import views
 from django.urls import path, include
 urlpatterns = [
@@ -7,4 +6,8 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('profile/', views.profile_view, name='profile'),
     path('sell/', views.sell_car_view, name='sell_car'),
+    path('api/get-brands/', views.get_brands, name='get_brands_api'),
+    path('api/get-models/', views.get_models, name='get_models_api'),
+    path('api/get-cities/', views.get_cities, name='get_cities'),
+    path('api/get-generations/', views.get_generations_api, name='get_generations'),
 ]

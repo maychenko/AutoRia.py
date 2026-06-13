@@ -1,6 +1,11 @@
 from django.shortcuts import render
 from django.http import Http404
+from .models import Region, City
+from django.http import JsonResponse
+from .models import TransportType, Brand, CarModel
+from .models import Generation, UserProfile
 import json
+
 
 CARS = {
     1: {
@@ -152,3 +157,71 @@ def profile_view(request):
 
 def sell_car_view(request):
     return render(request, 'cars/sell_car.html')
+
+def sell_car_view(request):
+    context = {
+        'transport_types': TransportType.objects.all(),
+        'regions': Region.objects.all(),
+    }
+    return render(request, 'cars/sell_car.html', context)
+
+
+def get_brands(request):
+    transport_type_id = request.GET.get('transport_type_id')
+    # Берем бренды. Если в базе id склеенный, Джанго отдаст его как есть.
+    brands = Brand.objects.filter(transport_type_id=transport_type_id).values('id', 'name')
+    return JsonResponse(list(brands), safe=False)
+
+
+def get_models(request):
+    brand_id = request.GET.get('brand_id')
+
+    if brand_id:
+        try:
+            clean_id = int(brand_id)
+            models = CarModel.objects.filter(brand__id=clean_id).values('id', 'name', 'image_url')
+            models_list = list(models)
+            for m in models_list:
+                if m['image_url'] is None:
+                    m['image_url'] = ""
+
+            return JsonResponse(models_list, safe=False)
+        except (ValueError, TypeError, Exception):
+            return JsonResponse([], safe=False)
+
+    return JsonResponse([], safe=False)
+
+
+
+
+def get_cities(request):
+    region_id = request.GET.get('region_id')
+    cities = City.objects.filter(region_id=region_id).values('id', 'name')
+    return JsonResponse(list(cities), safe=False)
+
+
+from django.shortcuts import render, redirect
+from .models import UserProfile
+
+
+def upload_avatar(request):
+    if request.method == 'POST':
+        avatar_file = request.FILES.get('avatar')
+
+        if avatar_file:
+            profile, created = UserProfile.objects.get_or_create(user=request.user)
+
+
+            profile.avatar = avatar_file
+
+            profile.save()
+
+            return redirect('some_success_page')
+
+    return render(request, 'upload_form.html')
+
+
+def get_generations_api(request):
+    model_id = request.GET.get('model_id')
+    gens = Generation.objects.filter(model_id=model_id).values('id', 'name', 'years', 'image_url')
+    return JsonResponse(list(gens), safe=False)

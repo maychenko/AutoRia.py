@@ -9,7 +9,6 @@
 </head>
 <body>
 
-<!-- TOP BAR -->
 <div class="top-bar">
     <div class="top-bar-inner">
         <div class="top-bar-left">
@@ -32,7 +31,7 @@
         </div>
     </div>
 </div>
-<!-- MAIN HEADER -->
+
 <div class="main-header">
     <div class="main-header-inner">
         <a href="#" class="site-logo">
@@ -49,7 +48,6 @@
     </div>
 </div>
 
-<!-- DONATION BAR -->
 <div class="donation-bar-h">
     <div class="donation-bar-inner">
         <a href="#">🇺🇦 Донатьте на авто для ЗСУ, AUTO.RIA подвоїть будь-яку суму</a>
@@ -76,589 +74,793 @@
                 <input type="file" name="photo" style="display: none;" accept="image/*">
             </label>
 
+            <br><br>
             <a href="#" class="link-blue">Додати відео з YouTube</a>
         </div>
 
-        <section class="form-section">
-    <div class="section-header">
-        <div class="section-title">
-            <span class="section-number">2</span>
-            Основна інформація
-        </div>
-        <span class="section-subtitle">* Поля обов'язкові для заповнення</span>
-    </div>
-
-    <div class="form-grid">
-        <div class="form-row">
-            <label class="field-label">Тип транспорту</label>
-            <span class="required-star">*</span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom">
-                    <option selected disabled>Оберіть</option>
-                    <option value="1">Легкові</option>
-                    <option value="2">Мото</option>
-                    <option value="3">Вантажівки</option>
-                </select>
+      <section class="form-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span class="section-number">2</span>
+                    Основна інформація
+                </div>
+                <span class="section-subtitle">* Поля обов'язкові для заповнення</span>
             </div>
-        </div>
 
-        <div class="form-row">
-            <label class="field-label">Марка авто</label>
-            <span class="required-star">*</span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" disabled>
-                    <option selected disabled>Оберіть</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Модель авто</label>
-            <span class="required-star">*</span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" disabled>
-                    <option selected disabled>Оберіть</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Рік випуску</label>
-            <span class="required-star">*</span>
-            <div class="field-input-wrapper compact-select">
-                <select class="form-control select-custom">
-                    <option selected disabled>Оберіть</option>
-                    <option>2026</option>
-                    <option>2025</option>
-                    <option>2024</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Пробіг</label>
-            <span class="required-star"></span> <div class="field-input-wrapper">
-                <input type="text" class="form-control input-custom" placeholder="тис.км">
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Тип кузова</label>
-            <span class="required-star">*</span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom">
-                    <option selected disabled>Оберіть</option>
-                    <option>Седан</option>
-                    <option>Позашляховик</option>
-                    <option>Хетчбек</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Модифікація</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <input type="text" class="form-control input-custom" placeholder="Модифікація">
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Регіон</label>
-            <span class="required-star">*</span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom">
-                    <option selected disabled>Оберіть</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Місто</label>
-            <span class="required-star">*</span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" disabled>
-                    <option selected disabled>Оберіть</option>
-                </select>
-            </div>
-        </div>
-    </div>
-</section>
-
-        <div class="vin-check-box">
-        <h4 class="vin-title">Авто з перевіреним VIN-кодом продаються швидше</h4>
-        <p class="vin-text">Ми безкоштовно перевіримо авто за офіційними відкритими державними даними, порталом відкритих даних і дилерськими базами, а ви отримаєте вищі місця в пошуку</p>
-
-        <div class="vin-input-row">
-            <label class="vin-label">VIN-код</label>
-            <div class="vin-field-wrapper">
-                <input type="text" class="form-control vin-input" placeholder="VIN" maxlength="17">
-                <i class="fa-solid fa-camera vin-camera-icon"></i>
-            </div>
-            <a href="#" class="vin-help-link">
-                <i class="fa-regular fa-circle-question"></i> Де знайти VIN-код авто?
-            </a>
-        </div>
-
-        <div class="owner-checkbox-wrapper">
-            <h4 class="owner-title">Ви власник авто?</h4>
-            <p class="owner-text">Розкажіть про це - покупці активно шукають авто від власників</p>
-            <label class="custom-checkbox">
-                <input type="checkbox" name="is_owner">
-                <span class="checkbox-text">Я власник цього авто</span>
-            </label>
-        </div>
-    </div>
-
-        <section class="form-section">
-    <div class="section-header">
-        <div class="section-title">
-            <span class="section-number">3</span>
-            Опис автомобіля
-        </div>
-    </div>
-
-    <div class="description-block">
-        <div class="warning-box">
-            <h5 class="warning-title">В даному полі забороняється:</h5>
-            <div class="warning-item">
-                <i class="fa-solid fa-circle-exclamation warning-icon"></i>
-                <span>Залишати посилання або контактні дані</span>
-            </div>
-            <div class="warning-item">
-                <i class="fa-solid fa-circle-exclamation warning-icon"></i>
-                <span>Пропонувати послуги (прижену під замовлення, є інші авто, допоможу вибрати)</span>
-            </div>
-        </div>
-
-        <div class="textarea-wrapper">
-            <textarea class="form-control description-textarea" placeholder="Опис українською" maxlength="2000"></textarea>
-            <span class="char-count">Доступно 2000 символів</span>
-        </div>
-
-        <div class="biz-checkbox-wrapper">
-            <label class="custom-checkbox">
-                <input type="checkbox" name="no_dealers">
-                <span class="checkbox-text">Не зацікавлений у дзвінках від автобізнесменів</span>
-            </label>
-        </div>
-    </div>
-</section>
-
-
-    <section class="form-section">
-    <div class="section-header">
-        <div class="section-title">
-            <span class="section-number">4</span>
-            Характеристики авто
-        </div>
-    </div>
-
-    <div class="form-grid">
-        <div class="form-row">
-            <label class="field-label">Колір</label>
-            <span class="required-star"></span> <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="color">
-                    <option selected>Оберіть</option>
-                    <option value="black">Чорний</option>
-                    <option value="white">Білий</option>
-                    <option value="grey">Сірий</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row checkbox-row">
-            <div></div>
-            <div></div>
-            <div class="checkbox-subrow">
-                <label class="custom-checkbox">
-                    <input type="checkbox" name="is_metallic">
-                    <span class="checkbox-text">Металік</span>
-                </label>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Пригнаний з</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="imported_from">
-                    <option selected>Оберіть</option>
-                    <option value="de">Німеччина</option>
-                    <option value="us">США</option>
-                    <option value="pl">Польща</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Участь в ДТП</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="accident_history">
-                    <option selected>Оберіть</option>
-                    <option value="none">Не була в ДТП</option>
-                    <option value="repaired">Була в ДТП, відновлена</option>
-                    <option value="not_repaired">Була в ДТП, не відновлена</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Лакофарбове покриття</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="paint_condition">
-                    <option selected>Оберіть</option>
-                    <option value="factory">Як нове (заводське)</option>
-                    <option value="minor_scratches">Професійно відремонтовані сліди використання</option>
-                    <option value="needs_repair">Потребує ремонту</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Технічний стан</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="technical_condition">
-                    <option selected>Оберіть</option>
-                    <option value="perfect">Повністю непошкоджене</option>
-                    <option value="needs_work">Потребує ремонту ходової/двигуна</option>
-                    <option value="not_running">Не на ходу</option>
-                </select>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<section class="form-section">
-    <div class="section-header">
-        <div class="section-title">
-            <span class="section-number">5</span>
-            Додаткові опції
-        </div>
-    </div>
-
-    <div class="form-grid">
-        <div class="form-row">
-            <label class="field-label">Кондиціонер</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="air_conditioning">
-                    <option selected>Оберіть</option>
-                    <option value="manual">Кондиціонер</option>
-                    <option value="climate_1">Клімат-контроль 1-зонний</option>
-                    <option value="climate_2">Клімат-контроль 2-зонний</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Електросклопідйомники</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="electric_windows">
-                    <option selected>Оберіть</option>
-                    <option value="front">Тільки передні</option>
-                    <option value="all">Передні та задні</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Матеріали салону</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="interior_material">
-                    <option selected>Оберіть</option>
-                    <option value="fabric">Тканина</option>
-                    <option value="leather">Шкіра</option>
-                    <option value="velour">Велюр</option>
-                    <option value="combined">Комбінований</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Колір салону</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="interior_color">
-                    <option selected>Оберіть</option>
-                    <option value="dark">Темний</option>
-                    <option value="light">Світлий</option>
-                    <option value="grey">Сірий</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Підсилювач керма</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="steering_amplifier">
-                    <option selected>Оберіть</option>
-                    <option value="gidro">Гідро</option>
-                    <option value="electro">Електро</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Регулювання керма</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="steering_adjustment">
-                    <option selected>Оберіть</option>
-                    <option value="height">По висоті</option>
-                    <option value="reach">По вильоту</option>
-                    <option value="all">По висоті та по вильоту</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Запасне колесо</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="spare_wheel">
-                    <option selected>Оберіть</option>
-                    <option value="full">Повнорозмірне</option>
-                    <option value="dokatka">Докатка</option>
-                    <option value="repair_kit">Ремкомплект</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Фари</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="headlights">
-                    <option selected>Оберіть</option>
-                    <option value="halogen">Галогенні</option>
-                    <option value="xenon">Ксенонові / Біксенонові</option>
-                    <option value="led">Світлодіодні</option>
-                    <option value="laser">Лазерні</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Регулювання сидінь салону по висоті</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="seat_height_adjustment">
-                    <option selected>Оберіть</option>
-                    <option value="driver">Сидіння водія</option>
-                    <option value="front">Передні сидіння</option>
-                    <option value="all">Всі сидіння</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Пам'ять положення сидіння</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="seat_memory">
-                    <option selected>Оберіть</option>
-                    <option value="driver">Сидіння водія</option>
-                    <option value="front">Передні сидіння</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Підігрів сидінь</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="seat_heating">
-                    <option selected>Оберіть</option>
-                    <option value="front">Передні сидіння</option>
-                    <option value="back">Задні сидіння</option>
-                    <option value="all">Всі сидіння</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <label class="field-label">Вентиляція сидінь</label>
-            <span class="required-star"></span>
-            <div class="field-input-wrapper">
-                <select class="form-control select-custom" name="seat_ventilation">
-                    <option selected>Оберіть</option>
-                    <option value="front">Передні сидіння</option>
-                    <option value="all">Всі сидіння</option>
-                </select>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<section class="form-section price-section">
-    <div class="section-header">
-        <div class="section-title-wrapper">
-            <div class="section-title">
-                <span class="section-number">6</span>
-                Вартість
-                <span class="title-help-icon">?</span>
-            </div>
-            <div class="section-subtitle">ціна, валюта, торг, обмін</div>
-        </div>
-
-    </div>
-
-    <div class="form-grid">
-        <div class="form-row price-main-row">
-            <label class="field-label">Ціна</label>
-            <span class="required-star">*</span>
-
-            <div class="price-elements-wrapper">
-                <div class="price-inputs-line">
-                    <input type="number" class="price-input-field" name="price" autocomplete="off">
-
-                    <div class="currency-select-wrapper">
-                        <select class="currency-select-field" name="currency">
-                            <option value="USD" selected>$</option>
-                            <option value="EUR">€</option>
-                            <option value="UAH">грн</option>
+            <div class="form-grid">
+                <div class="form-row">
+                    <label class="field-label">Тип транспорту</label>
+                    <span class="required-star">*</span>
+                    <div class="field-input-wrapper">
+                        <select id="transport-type-select" name="transport_type" class="form-control select-custom">
+                            <option selected disabled value="">Оберіть</option>
+                            {% for t in transport_types %}
+                                <option value="{{ t.id }}">{{ t.name }}</option>
+                            {% endfor %}
                         </select>
                     </div>
                 </div>
 
-                <div class="price-checkboxes-block">
-
-                    <div class="js-field">
-                        <div class="indent change-bl">
-                            <input type="checkbox" name="not_cleared" id="post.not_cleared" class="js-form-element">
-                            <label for="post.not_cleared">Нерозмитнений</label>
-                        </div>
+                <div class="form-row">
+                    <label class="field-label">Марка авто</label>
+                    <span class="required-star">*</span>
+                    <div class="field-input-wrapper">
+                        <select id="brand-select" name="brand" class="form-control select-custom" disabled>
+                            <option selected disabled value="">Оберіть</option>
+                        </select>
                     </div>
-
-                    <div class="js-field">
-                        <div class="indent change-bl">
-                            <input type="checkbox" name="post.auctions" id="post.auction-checkbox" class="js-form-element">
-                            <label for="post.auction-checkbox">
-                                Можливий торг
-                                <span class="label-hot red-icon">
-                                    <i class="icon-auction-white"></i>
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="js-field">
-                        <div class="indent change-bl">
-                            <input type="checkbox" name="exchange_filter" id="post.exchange" class="js-form-element">
-                            <label for="post.exchange">
-                                Можливий обмін на автомобіль
-                                <span class="label-hot green-icon">
-                                    <i class="icon-exchange-white"></i>
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="js-field">
-                        <div class="indent change-bl">
-                            <input type="checkbox" name="installment" id="post.installment" class="js-form-element">
-                            <label for="post.installment">Можлива оплата частинами</label>
-                        </div>
-                    </div>
-
                 </div>
+
+                <div class="form-row">
+                    <label class="field-label">Модель авто</label>
+                    <span class="required-star">*</span>
+                    <div class="field-input-wrapper">
+                        <select id="model-select" name="model_name" class="form-control select-custom" disabled>
+                            <option selected disabled value="">Оберіть</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Рік випуску</label>
+                    <span class="required-star">*</span>
+                    <div class="field-input-wrapper compact-select">
+                        <select class="form-control select-custom" name="year" id="year-select">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Пробіг</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <input type="text" class="form-control input-custom" name="mileage" placeholder="тис.км">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Тип кузова</label>
+                    <span class="required-star">*</span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="body_type" id="body-type-select">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="sedan">Седан</option>
+                            <option value="suv">Позашляховик</option>
+                            <option value="hatchback">Хетчбек</option>
+                        </select>
+                    </div>
+                </div>
+
+
+
+            <div id="generation-container" style="display: none; align-items: center; margin-bottom: 10px;">
+    <div style="width: 80px; ">Покоління</div>
+    <div id="generation-dynamic-list" style="display: flex; flex-direction: column; gap: 10px; width: 320px;"></div>
+</div>
+
+
+
+<div id="modification-row" class="form-row" style="display: none; align-items: center; margin-bottom: 10px;">
+    <label class="field-label" style="width: 200px; font-weight: normal;">
+        Модифікація
+    </label>
+    <span class="required-star" style="width: 1px; display: inline-block;"></span>
+
+
+
+    <div class="field-input-wrapper" style="width: 315px;">
+        <select class="form-control" name="modification" id="modification-select" style="width: 100%;">
+            <option selected disabled value="">Оберіть</option>
+            <option value="f90_600">4.4 M Steptronic (600 к.с.) xDrive</option>
+            <option value="f90_625">Competition 4.4 M Steptronic (625 к.с.) xDrive</option>
+        </select>
+    </div>
+</div>
+
+
+
+<div id="equipment-row" class="form-row" style="display: none; align-items: center; margin-bottom: 20px;">
+    <label class="field-label" style="width: 200px; font-weight: normal;">
+        Комплектація
+    </label>
+    <span class="required-star" style="width: 1px; display: inline-block;"></span>
+    <div class="field-input-wrapper" style="width: 315px;">
+        <select class="form-control" name="equipment" id="equipment-select" style="width: 100%;">
+            <option selected disabled value="">Оберіть</option>
+            <option value="first_edition">First Edition</option>
+            <option value="base">Base</option>
+        </select>
+    </div>
+</div>
+
+
+
+                <div class="form-row">
+                    <label class="field-label">Регіон</label>
+                    <span class="required-star">*</span>
+                    <div class="field-input-wrapper">
+                        <select id="region-select" class="form-control select-custom" name="region">
+                            <option selected disabled value="">Оберіть</option>
+                            {% for r in regions %}
+                                <option value="{{ r.id }}">{{ r.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Місто</label>
+                    <span class="required-star">*</span>
+                    <div class="field-input-wrapper">
+                        <select id="city-select" class="form-control select-custom" name="city" disabled>
+                            <option selected disabled value="">Оберіть</option>
+                        </select>
+                    </div>
+                </div>
+
+        <div class="vin-check-box">
+            <h4 class="vin-title">Авто з перевіреним VIN-кодом продаються швидше</h4>
+            <p class="vin-text">Ми безкоштовно перевіримо авто за офіційними відкритими державними даними, порталом відкритих даних і дилерськими базами, а ви отримаєте вищі місця в пошуку</p>
+
+            <div class="vin-input-row">
+                <label class="vin-label">VIN-код</label>
+                <div class="vin-field-wrapper">
+                    <input type="text" class="form-control vin-input" name="vin_code" placeholder="VIN" maxlength="17">
+                    <i class="fa-solid fa-camera vin-camera-icon"></i>
+                </div>
+                <a href="#" class="vin-help-link">
+                    <i class="fa-regular fa-circle-question"></i> Де знайти VIN-код авто?
+                </a>
             </div>
-        </div>
-    </div>
-</section>
 
-<section class="form-section phone-section">
-    <div class="section-header">
-        <div class="section-title">
-            <span class="section-number">7</span>
-            Телефон продавця
-        </div>
-    </div>
-
-    <div class="form-grid">
-        <div class="form-row phone-main-row">
-            <label class="field-label">Телефон</label>
-            <span class="required-star">*</span>
-
-            <div class="phone-input-wrapper">
-                <input type="text"
-                       class="phone-input-field"
-                       id="user-phone-mask"
-                       name="phone"
-                       placeholder="(0_ _) _ _ _  _ _  _ _"
-                       autocomplete="off">
-            </div>
-        </div>
-    </div>
-</section>
-
-<div class="agreement-section">
-
-    <div class="submit-grid-row">
-        <div class="grid-space-label"></div>
-        <div class="grid-space-star"></div>
-        <div class="grid-space-content">
-            <div class="agreement-flex-box">
-                <input type="checkbox" id="agreementCheckbox" name="terms_agreement" checked required>
-                <label for="agreementCheckbox">
-                    Я згоден з умовами <a href="#" class="link-blue">Угода про надання послуг</a>.<br>
-                    Ваші персональные дані будуть оброблені та захищені згідно з <a href="#" class="link-blue">Політикою приватності</a>.
+            <div class="owner-checkbox-wrapper">
+                <h4 class="owner-title">Ви власник авто?</h4>
+                <p class="owner-text">Розкажіть про це - покупці активно шукають авто від власників</p>
+                <label class="custom-checkbox">
+                    <input type="checkbox" name="is_owner">
+                    <span class="checkbox-text">Я власник цього авто</span>
                 </label>
             </div>
         </div>
-    </div>
 
-    <div class="submit-grid-row button-row-margin">
-        <div class="grid-space-label"></div>
-        <div class="grid-space-star"></div>
-        <div class="grid-space-content">
-            <div class="submit-action-flex">
-                <button type="submit" class="btn-submit" id="submitBtn">Розмістити оголошення</button>
-                <span class="submit-hint-text">
-                    При кліці на кнопку "Розмістити оголошення"<br>Ви перейдете до публікації свого оголошення
-                </span>
+        <section class="form-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span class="section-number">3</span>
+                    Опис автомобіля
+                </div>
             </div>
-        </div>
-    </div>
 
-<div>
+            <div class="description-block">
+                <div class="warning-box">
+                    <h5 class="warning-title">В даному полі забороняється:</h5>
+                    <div class="warning-item">
+                        <i class="fa-solid fa-circle-exclamation warning-icon"></i>
+                        <span>Залишати посилання або контактні дані</span>
+                    </div>
+                    <div class="warning-item">
+                        <i class="fa-solid fa-circle-exclamation warning-icon"></i>
+                        <span>Пропонувати послуги (прижену під замовлення, є інші авто, допоможу вибрати)</span>
+                    </div>
+                </div>
 
-    <footer class="mini-footer">
-        <div class="footer-left">
-            <img src="https://cdn.riastatic.com/docs/pictures/common/0/84/8454/8454.svg" alt="RIA.com" class="footer-logo">
-            <span>© 2014-2026 RIA.com</span>
-        </div>
+                <div class="textarea-wrapper">
+                    <textarea class="form-control description-textarea" name="description" placeholder="Опис українською" maxlength="2000"></textarea>
+                    <span class="char-count">Доступно 2000 символів</span>
+                </div>
 
-        <div class="footer-links">
-            <a href="#">Політика приватності</a>
-            <a href="#">Угода про надання послуг</a>
-            <a href="#">Допомога по сайту AUTO.RIA</a>
-        </div>
+                <div class="biz-checkbox-wrapper">
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="no_dealers">
+                        <span class="checkbox-text">Не зацікавлений у дзвінках від автобізнесменів</span>
+                    </label>
+                </div>
+            </div>
+        </section>
 
-        <div class="lang-switcher">
-            <span class="active-lang">Укр</span>
-            <a href="#">Рус</a>
+        <section class="form-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span class="section-number">4</span>
+                    Характеристики авто
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-row">
+                    <label class="field-label">Колір</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="color">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="black">Чорний</option>
+                            <option value="white">Білий</option>
+                            <option value="grey">Сірий</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row checkbox-row">
+                    <div></div>
+                    <div></div>
+                    <div class="checkbox-subrow">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" name="is_metallic">
+                            <span class="checkbox-text">Металік</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Пригнаний з</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="imported_from">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="de">Німеччина</option>
+                            <option value="us">США</option>
+                            <option value="pl">Польща</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Участь в ДТП</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="accident_history">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="none">Не була в ДТП</option>
+                            <option value="repaired">Була в ДТП, відновлена</option>
+                            <option value="not_repaired">Була в ДТП, не відновлена</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Лакофарбове покриття</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="paint_condition">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="factory">Як нове (заводське)</option>
+                            <option value="minor_scratches">Професійно відремонтовані сліди використання</option>
+                            <option value="needs_repair">Потребує ремонту</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Технічний стан</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="technical_condition">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="perfect">Повністю непошкоджене</option>
+                            <option value="needs_work">Потребує ремонту ходової/двигуна</option>
+                            <option value="not_running">Не на ходу</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span class="section-number">5</span>
+                    Додаткові опції
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-row">
+                    <label class="field-label">Кондиціонер</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="air_conditioning">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="manual">Кондиціонер</option>
+                            <option value="climate_1">Клімат-контроль 1-зонний</option>
+                            <option value="climate_2">Клімат-контроль 2-зонний</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Електросклопідйомники</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="electric_windows">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="front">Тільки передні</option>
+                            <option value="all">Передні та задні</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Матеріали салону</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="interior_material">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="fabric">Тканина</option>
+                            <option value="leather">Шкіра</option>
+                            <option value="velour">Велюр</option>
+                            <option value="combined">Комбінований</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Колір салону</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="interior_color">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="dark">Темний</option>
+                            <option value="light">Світлий</option>
+                            <option value="grey">Сірий</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Підсилювач керма</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="steering_amplifier">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="gidro">Гідро</option>
+                            <option value="electro">Електро</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Регулювання керма</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="steering_adjustment">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="height">По висоті</option>
+                            <option value="reach">По вильоту</option>
+                            <option value="all">По висоті та по вильоту</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Запасне колесо</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="spare_wheel">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="full">Повнорозмірне</option>
+                            <option value="dokatka">Докатка</option>
+                            <option value="repair_kit">Ремкомплект</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Фари</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="headlights">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="halogen">Галогенні</option>
+                            <option value="xenon">Ксенонові / Біксенонові</option>
+                            <option value="led">Світлодіодні</option>
+                            <option value="laser">Лазерні</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Регулювання сидінь салону по висоті</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="seat_height_adjustment">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="driver">Сидіння водія</option>
+                            <option value="front">Передні сидіння</option>
+                            <option value="all">Всі сидіння</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Пам'ять положення сидіння</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="seat_memory">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="driver">Сидіння водія</option>
+                            <option value="front">Передні сидіння</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Підігрів сидінь</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="seat_heating">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="front">Передні сидіння</option>
+                            <option value="back">Задні сидіння</option>
+                            <option value="all">Всі сидіння</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="field-label">Вентиляція сидінь</label>
+                    <span class="required-star"></span>
+                    <div class="field-input-wrapper">
+                        <select class="form-control select-custom" name="seat_ventilation">
+                            <option selected disabled value="">Оберіть</option>
+                            <option value="front">Передні сидіння</option>
+                            <option value="all">Всі сидіння</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section price-section">
+            <div class="section-header">
+                <div class="section-title-wrapper">
+                    <div class="section-title">
+                        <span class="section-number">6</span>
+                        Вартість
+                        <span class="title-help-icon">?</span>
+                    </div>
+                    <div class="section-subtitle">ціна, валюта, торг, обмін</div>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-row price-main-row">
+                    <label class="field-label">Ціна</label>
+                    <span class="required-star">*</span>
+
+                    <div class="price-elements-wrapper">
+                        <div class="price-inputs-line">
+                            <input type="number" class="price-input-field" name="price" autocomplete="off">
+
+                            <div class="currency-select-wrapper">
+                                <select class="currency-select-field" name="currency">
+                                    <option value="USD" selected>$</option>
+                                    <option value="EUR">€</option>
+                                    <option value="UAH">грн</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="price-checkboxes-block">
+                            <div class="js-field">
+                                <div class="indent change-bl">
+                                    <input type="checkbox" name="not_cleared" id="post.not_cleared" class="js-form-element">
+                                    <label for="post.not_cleared">Нерозмитнений</label>
+                                </div>
+                            </div>
+
+                            <div class="js-field">
+                                <div class="indent change-bl">
+                                    <input type="checkbox" name="possible_bargain" id="post.auction-checkbox" class="js-form-element">
+                                    <label for="post.auction-checkbox">Можливий торг</label>
+                                </div>
+                            </div>
+
+                            <div class="js-field">
+                                <div class="indent change-bl">
+                                    <input type="checkbox" name="possible_exchange" id="post.exchange" class="js-form-element">
+                                    <label for="post.exchange">Можливий обмін на автомобіль</label>
+                                </div>
+                            </div>
+
+                            <div class="js-field">
+                                <div class="indent change-bl">
+                                    <input type="checkbox" name="installment" id="post.installment" class="js-form-element">
+                                    <label for="post.installment">Можлива оплата частинами</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section phone-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span class="section-number">7</span>
+                    Телефон продавця
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-row phone-main-row">
+                    <label class="field-label">Телефон</label>
+                    <span class="required-star">*</span>
+
+                    <div class="phone-input-wrapper">
+                        <input type="text" class="phone-input-field" id="user-phone-mask" name="phone" placeholder="(0_ _) _ _ _  _ _  _ _" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="agreement-section">
+            <div class="submit-grid-row">
+                <div class="grid-space-label"></div>
+                <div class="grid-space-star"></div>
+                <div class="grid-space-content">
+                    <div class="agreement-flex-box">
+                        <input type="checkbox" id="agreementCheckbox" name="terms_agreement" checked required>
+                        <label for="agreementCheckbox">
+                            Я згоден з умовами <a href="#" class="link-blue">Угода про надання послуг</a>.<br>
+                            Ваші персональні дані будуть оброблені та захищені згідно з <a href="#" class="link-blue">Політикою приватності</a>.
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-grid-row button-row-margin">
+                <div class="grid-space-label"></div>
+                <div class="grid-space-star"></div>
+                <div class="grid-space-content">
+                    <div class="submit-action-flex">
+                        <button type="submit" class="btn-submit" id="submitBtn">Розмістити оголошення</button>
+                        <span class="submit-hint-text">
+                            При кліці на кнопку "Розмістити оголошення"<br>Ви перейдете до публікації свого оголошення
+                        </span>
+                    </div>
+                </div>
+             </div>
+               </div>
         </div>
-    </footer>
+        </section>
+    </form>
 </div>
 
+<footer class="mini-footer">
+    <div class="footer-left">
+        <img src="https://cdn.riastatic.com/docs/pictures/common/0/84/8454/8454.svg" alt="RIA.com" class="footer-logo">
+        <span>© 2014-2026 RIA.com</span>
+    </div>
+
+    <div class="footer-links">
+        <a href="#">Політика приватності</a>
+        <a href="#">Угода про надання послуг</a>
+        <a href="#">Допомога по сайту AUTO.RIA</a>
+    </div>
+
+    <div class="lang-switcher">
+        <span class="active-lang">Укр</span>
+        <a href="#">Рус</a>
+    </div>
+</footer>
+
+
+
 <script>
-    const checkbox = document.getElementById('agreementCheckbox');
-    const submitBtn = document.getElementById('submitBtn');
+document.addEventListener('DOMContentLoaded', function() {
+    const transportSelect = document.getElementById('transport-type-select');
+    const brandSelect = document.getElementById('brand-select');
+    const modelSelect = document.getElementById('model-select');
+    const yearSelect = document.querySelector('select[name="year"]') || document.getElementById('year-select');
+    const bodyTypeSelect = document.querySelector('select[name="body_type"]') || document.getElementById('body-type-select');
 
-    checkbox.addEventListener('change', function() {
-        submitBtn.disabled = !this.checked;
-    });
+    const genContainer = document.getElementById('generation-container');
+    const genDynamicList = document.getElementById('generation-dynamic-list');
+    const modRow = document.getElementById('modification-row');
+
+    const modificationSelect = document.getElementById('modification-select');
+    const equipmentRow = document.getElementById('equipment-row');
+    const equipmentSelect = document.getElementById('equipment-select');
+
+    const regionSelect = document.getElementById('region-select') || document.querySelector('select[name="region"]');
+    const citySelect = document.getElementById('city-select') || document.querySelector('select[name="city"]');
+
+   const generationsData = {
+    'm5': [
+        { id: 'f90', name: 'F90', years: '2017 - 2020', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1011040-135x90x60.webp' },
+        { id: 'f90_fl', name: 'F90 (FL)', years: '2020 - 2024', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1076011-135x90x60.webp' },
+        { id: 'g90', name: 'G90', years: '2024 - ...', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1090870-135x90x60.webp' }
+    ]
+};
+
+    if (transportSelect) {
+        transportSelect.addEventListener('change', function() {
+            const typeId = this.value;
+            if (brandSelect) { brandSelect.innerHTML = '<option selected disabled value="">Оберіть</option>'; brandSelect.disabled = true; }
+            if (modelSelect) { modelSelect.innerHTML = '<option selected disabled value="">Оберіть</option>'; modelSelect.disabled = true; }
+            hideGenerationAndMod();
+
+            if (!typeId) return;
+
+            fetch(`/api/get-brands/?transport_type_id=${typeId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length > 0 && brandSelect) {
+                        brandSelect.disabled = false;
+                        data.forEach(brand => {
+                            const opt = document.createElement('option');
+                            opt.value = brand.id;
+                            opt.textContent = brand.name;
+                            brandSelect.appendChild(opt);
+                        });
+                    }
+                }).catch(err => console.error('Ошибка брендов:', err));
+        });
+    }
+
+    if (brandSelect) {
+        brandSelect.addEventListener('change', function() {
+            const brandId = this.value;
+            if (modelSelect) { modelSelect.innerHTML = '<option selected disabled value="">Оберіть</option>'; modelSelect.disabled = true; }
+            hideGenerationAndMod();
+
+            if (!brandId) return;
+
+            fetch(`/api/get-models/?brand_id=${brandId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length > 0 && modelSelect) {
+                        modelSelect.carModelsData = data;
+                        modelSelect.disabled = false;
+                        data.forEach(model => {
+                            const opt = document.createElement('option');
+                            opt.value = model.id;
+                            opt.textContent = model.name;
+                            modelSelect.appendChild(opt);
+                        });
+                    }
+                }).catch(err => console.error('Ошибка моделей:', err));
+        });
+    }
+
+    function checkAndRenderGenerations() {
+        const isAllFilled = transportSelect && transportSelect.value &&
+                            brandSelect && brandSelect.value &&
+                            modelSelect && modelSelect.value &&
+                            yearSelect && yearSelect.value &&
+                            bodyTypeSelect && bodyTypeSelect.value;
+
+        if (isAllFilled) {
+            renderGenerationsList();
+        } else {
+            hideGenerationAndMod();
+        }
+    }
+
+    if (modelSelect) modelSelect.addEventListener('change', checkAndRenderGenerations);
+    if (yearSelect) yearSelect.addEventListener('change', checkAndRenderGenerations);
+    if (bodyTypeSelect) bodyTypeSelect.addEventListener('change', checkAndRenderGenerations);
+
+    function hideGenerationAndMod() {
+        if (genContainer) genContainer.style.display = 'none';
+        if (modRow) modRow.style.display = 'none';
+        if (equipmentRow) equipmentRow.style.display = 'none';
+        if (modificationSelect) modificationSelect.value = '';
+        if (equipmentSelect) equipmentSelect.value = '';
+    }
+
+   function renderGenerationsList() {
+        if (!modelSelect || !modelSelect.value) return;
+        const selectedModelText = modelSelect.options[modelSelect.selectedIndex].text.toLowerCase();
+        genDynamicList.innerHTML = '';
+
+        let foundKey = Object.keys(generationsData).find(key => selectedModelText.includes(key));
+
+        if (foundKey) {
+            const gens = generationsData[foundKey];
+
+            genDynamicList.style.cssText = 'display: flex; flex-direction: column; gap: 10px; width: 100%; margin-left: 130px;';
+
+            gens.forEach(gen => {
+                const card = document.createElement('label');
+                card.htmlFor = `gen-${gen.id}`;
+                card.style.cssText = 'display: flex; align-items: center; gap: 12px; padding: 4px 0; cursor: pointer; background: transparent; width: 100%; margin: 0;';
+
+                card.innerHTML = `
+                    <input type="radio" name="generation" value="${gen.id}" id="gen-${gen.id}" style="width: 17px; height: 17px; cursor: pointer; accent-color: #28a745; margin: 0; flex-shrink: 0;">
+                    <img src="${gen.img}" alt="${gen.name}" style="width: 50px; height: 32px; object-fit: contain; border-radius: 4px; background: transparent; flex-shrink: 0;">
+                    <div style="display: flex; align-items: center; gap: 6px; user-select: none;">
+                        <span style="font-size: 14px; font-weight: 700; color: #1e2022;">${gen.name}</span>
+                        <span style="font-size: 13px; color: #6c757d;">(${gen.years})</span>
+                    </div>
+                `;
+
+                genDynamicList.appendChild(card);
+            });
+
+            if (genContainer) {
+                genContainer.style.display = 'flex';
+                genContainer.style.alignItems = 'flex-start';
+            }
+
+            const radios = genDynamicList.querySelectorAll('input[name="generation"]');
+            radios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+
+                        if (modificationSelect) modificationSelect.value = '';
+                        if (equipmentSelect) equipmentSelect.value = '';
+                        if (equipmentRow) equipmentRow.style.display = 'none';
+                        if (modRow) modRow.style.display = 'flex';
+                    }
+                });
+            });
+        } else {
+            if (genContainer) genContainer.style.display = 'none';
+            if (modRow) modRow.style.display = 'flex';
+        }
+
+    }
+
+    if (modificationSelect) {
+        modificationSelect.addEventListener('change', function() {
+            if (this.value === 'f90_600') {
+                if (equipmentRow) equipmentRow.style.display = 'flex';
+            } else {
+                if (equipmentRow) equipmentRow.style.display = 'none';
+                if (equipmentSelect) equipmentSelect.value = '';
+            }
+        });
+    }
+
+    if (regionSelect) {
+        regionSelect.addEventListener('change', function() {
+            const regionId = this.value;
+            if (citySelect) { citySelect.innerHTML = '<option selected disabled value="">Оберіть</option>'; citySelect.disabled = true; }
+
+            if (!regionId) return;
+
+            fetch(`/api/get-cities/?region_id=${regionId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length > 0 && citySelect) {
+                        citySelect.disabled = false;
+                        data.forEach(city => {
+                            const opt = document.createElement('option');
+                            opt.value = city.id;
+                            opt.textContent = city.name;
+                            citySelect.appendChild(opt);
+                        });
+                    }
+                }).catch(err => console.error('Ошибка городов:', err));
+        });
+    }
+});
 </script>
-
 </body>
 </html>
