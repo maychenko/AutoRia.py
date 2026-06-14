@@ -1,8 +1,12 @@
 import json
 import requests
-from django.db import connection
+from botocore.config import Config
 from django.http import Http404, JsonResponse
 from django.shortcuts import render, redirect
+from django.db import connection
+import os
+import uuid
+import boto3
 
 from .models import (
     Brand, CarModel, City, Generation,
@@ -10,6 +14,7 @@ from .models import (
 )
 
 
+# ─── Тимчасові дані (можна видалити пізніше) ────────────────────────────────
 CARS = {
     1: {
         'id': 1,
@@ -27,131 +32,85 @@ CARS = {
         'plate': 'КА 3906 АТ',
         'date': '21 день тому',
         'photo': 'https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg',
-        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430592fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430593fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430595fx.jpg","https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430596fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_911__628430597fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/porsche_911__628430598fx.jpg","https://cdn0.riastatic.com/photosnew/auto/photo/porsche_911__628430599fx.jpg"]',
-    },
-    2: {
-        'id': 2,
-        'brand': 'Honda',
-        'model': 'CR-V',
-        'year': 2021,
-        'price_usd': '37 900',
-        'price_uah': '1 677 075',
-        'mileage': '29 тис. км',
-        'fuel': 'Гібрид, 1.99 л',
-        'transmission': 'Варіатор',
-        'city': 'Дніпро',
-        'color': 'Білий',
-        'vin': 'JHMRE3H50ES000001',
-        'plate': 'КА 4753 НМ',
-        'date': '2 дні тому',
-        'photo': 'https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__644974066fx.jpg',
-        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__644974066fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/honda_cr-v__644974067fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/honda_cr-v__644974068fx.jpg"]',
-    },
-    3: {
-        'id': 3,
-        'brand': 'Porsche',
-        'model': 'Cayman',
-        'year': 2020,
-        'price_usd': '69 000',
-        'price_uah': '3 053 250',
-        'mileage': '17 тис. км',
-        'fuel': 'Бензин, 1.99 л',
-        'transmission': 'Автомат',
-        'city': 'Львів',
-        'color': 'Сірий',
-        'vin': 'WP0ZZZ98ZLS270001',
-        'plate': '',
-        'date': '19 днів тому',
-        'photo': 'https://cdn0.riastatic.com/photosnew/auto/photo/porsche_cayman__642845100fx.jpg',
-        'images': '["https://cdn0.riastatic.com/photosnew/auto/photo/porsche_cayman__642845100fx.jpg","https://cdn1.riastatic.com/photosnew/auto/photo/porsche_cayman__642845101fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/porsche_cayman__642845102fx.jpg"]',
-    },
-    4: {
-        'id': 4,
-        'brand': 'Honda',
-        'model': 'CR-V',
-        'year': 2023,
-        'price_usd': '37 000',
-        'price_uah': '1 637 250',
-        'mileage': '84 тис. км',
-        'fuel': 'Гібрид, 1.99 л',
-        'transmission': 'Варіатор',
-        'city': 'Київ',
-        'color': 'Синій',
-        'vin': 'JHMRE3H50ES000002',
-        'plate': '',
-        'date': '5 днів тому',
-        'photo': 'https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__601234501fx.jpg',
-        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/honda_cr-v__601234501fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/honda_cr-v__601234502fx.jpg"]',
-    },
-    5: {
-        'id': 5,
-        'brand': 'Volvo',
-        'model': 'XC60',
-        'year': 2025,
-        'price_usd': '66 318',
-        'price_uah': '2 751 328',
-        'mileage': 'Без пробігу',
-        'fuel': 'Гібрид, 2 л',
-        'transmission': 'Автомат',
-        'city': 'Київ',
-        'color': 'Чорний',
-        'vin': 'YV1DZAN68P2000001',
-        'plate': '',
-        'date': '2 дні тому',
-        'photo': 'https://cdn1.riastatic.com/photosnew/auto/photo/volvo_xc60__645001001fx.jpg',
-        'images': '["https://cdn1.riastatic.com/photosnew/auto/photo/volvo_xc60__645001001fx.jpg","https://cdn2.riastatic.com/photosnew/auto/photo/volvo_xc60__645001002fx.jpg"]',
-    },
-    6: {
-        'id': 6,
-        'brand': 'Audi',
-        'model': 'RS6',
-        'year': 2010,
-        'price_usd': '65 000',
-        'price_uah': '2 876 250',
-        'mileage': '55 тис. км',
-        'fuel': 'Бензин, 4.99 л',
-        'transmission': 'Автомат',
-        'city': 'Дніпро',
-        'color': 'Сірий',
-        'vin': 'WAUZZZ4G0AN000001',
-        'plate': 'КЕ 9999 ВС',
-        'date': '23 дні тому',
-        'photo': 'https://cdn2.riastatic.com/photosnew/auto/photo/audi_rs6__587204762fx.jpg',
-        'images': '["https://cdn2.riastatic.com/photosnew/auto/photo/audi_rs6__587204762fx.jpg","https://cdn3.riastatic.com/photosnew/auto/photo/audi_rs6__587204763fx.jpg"]',
     },
 }
 
 
+# ─── Головна сторінка ────────────────────────────────────────────────────────
 def home_view(request):
-    cars = []
-    for c in CARS.values():
-        car = dict(c)
-        car['images_list'] = json.loads(car['images'])
-        cars.append(car)
-    return render(request, 'cars/holovna.html', {'cars': cars})
+    cars_list = []
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                c.id,
+                c.brand,
+                c.model,
+                c.year_produced AS year,
+                c.price AS price_usd,
+                c.mileage,
+                c.city,
+                (SELECT image_url FROM car_images WHERE car_id = c.id ORDER BY is_main DESC, id ASC LIMIT 1) AS photo
+            FROM cars c
+            ORDER BY c.id DESC;
+        """)
+
+        columns = [col[0] for col in cursor.description]
+        for row in cursor.fetchall():
+            car_dict = dict(zip(columns, row))
+            if car_dict.get('mileage'):
+                car_dict['mileage'] = f"{car_dict['mileage']} тыс. км"
+            if car_dict.get('price_usd'):
+                car_dict['price_uah'] = int(car_dict['price_usd']) * 41
+            cars_list.append(car_dict)
+
+    return render(request, 'cars/holovna.html', {'cars': cars_list})
 
 
+# ─── Деталі авто ─────────────────────────────────────────────────────────────
 def car_detail(request, pk):
-    car_data = CARS.get(pk)
-    if car_data is None:
-        raise Http404("Машина не знайдена")
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM cars WHERE id = %s;", [pk])
+        row = cursor.fetchone()
 
-    car = dict(car_data)
-    car['images_list'] = json.loads(car['images'])
+        if not row:
+            raise Http404("Машина не знайдена")
 
-    similar_cars = []
-    for c in CARS.values():
-        if c['id'] != pk:
-            sc = dict(c)
-            sc['images_list'] = json.loads(sc['images'])
-            similar_cars.append(sc)
+        columns = [col[0] for col in cursor.description]
+        car = dict(zip(columns, row))
 
-    return render(request, 'cars/car_detail.html', {
-        'car': car,
-        'cars': similar_cars[:3],
-    })
+        car['year'] = car.get('year_produced')
+        car['price_usd'] = car.get('price', 0)
+        car['price_uah'] = int(car['price_usd']) * 45 if car['price_usd'] else 0
+
+        if car.get('mileage') and 'км' not in str(car['mileage']):
+            car['mileage'] = f"{car['mileage']} тис. км"
+
+        car['vin'] = car.get('vin_code') or 'Не вказано'
+        car['plate'] = car.get('plate') or ''
+        car['description'] = car.get('description') or 'Опис відсутній'
+        car['color'] = car.get('color') or 'Не вказано'
+        car['body_type'] = car.get('body_type') or 'Не вказано'
+        car['imported_from'] = car.get('imported_from') or 'Не вказано'
+        car['accident_history'] = car.get('accident_history') or 'Не вказано'
+        car['paint_condition'] = car.get('paint_condition') or 'Не вказано'
+        car['technical_condition'] = car.get('technical_condition') or 'Не вказано'
+        car['fuel'] = car.get('fuel') or 'Не вказано'
+        car['transmission'] = car.get('transmission') or 'Не вказано'
+
+        cursor.execute("""
+            SELECT image_url FROM car_images
+            WHERE car_id = %s
+            ORDER BY is_main DESC, id ASC;
+        """, [pk])
+        images_rows = cursor.fetchall()
+        car['images_list'] = [img[0] for img in images_rows]
+        car['photo'] = car['images_list'][0] if car['images_list'] else '/static/cars/images/no-photo.png'
+
+    return render(request, 'cars/car_detail.html', {'car': car})
 
 
+# ─── Логін / Профіль ─────────────────────────────────────────────────────────
 def login_view(request):
     return render(request, 'cars/login.html')
 
@@ -160,33 +119,52 @@ def profile_view(request):
     return render(request, 'cars/profile.html')
 
 
-# Вспомогательная функция для Cloudflare
+# ─── Завантаження фото в Cloudflare R2 ───────────────────────────────────────
 def upload_to_cloudflare(file_object):
-    account_id = "твой_cloudflare_account_id"
-    api_token = "твой_cloudflare_api_token"
+    bucket_name = 'pic'
+    public_custom_domain = "https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev"
+    account_id = "91f1858c8369743dd14d3d019808380b"
+    endpoint_url = f"https://{account_id}.r2.cloudflarestorage.com"
 
-    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/images/v1"
-    headers = {"Authorization": f"Bearer {api_token}"}
-    files = {"file": file_object}
+    s3 = boto3.client(
+        's3',
+        endpoint_url=endpoint_url,
+        aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
+        aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
+        config=Config(signature_version='s3v4')
+    )
 
     try:
-        response = requests.post(url, headers=headers, files=files, timeout=10)
-        if response.status_code == 200:
-            return response.json()["result"]["variants"][0]
+        file_ext = os.path.splitext(file_object.name)[1]
+        unique_filename = f"Image/{uuid.uuid4()}{file_ext}"
+        file_object.seek(0)
+
+        s3.upload_fileobj(
+            file_object,
+            bucket_name,
+            unique_filename,
+            ExtraArgs={'ContentType': file_object.content_type}
+        )
+
+        url = f"{public_custom_domain}/{unique_filename}"
+        print(f"Фото завантажено: {url}")
+        return url
+
     except Exception as e:
-        print(f"Ошибка загрузки в Cloudflare: {e}")
-    return None
+        print(f" Upload Error: {e}")
+        return None
 
 
-# ОБ'ЄДНАНА ФУНКЦІЯ: Відображення форми + Збереження оголошення
+# ─── Форма продажу авто ───────────────────────────────────────────────────────
 def sell_car_view(request):
     if request.method == 'POST':
-        # 1. Збір основних текстових полів і селекторів
+        images = request.FILES.getlist('images')
+        print(f"DEBUG: Знайдено файлів: {len(images)}")
+
         transport_type = request.POST.get('transport_type', '')
         brand = request.POST.get('brand', '')
         model = request.POST.get('model', '')
 
-        # Захист від порожніх рядків при приведенні до типів
         year_produced = int(request.POST.get('year_produced', 0)) if request.POST.get('year_produced') else 0
         mileage = int(request.POST.get('mileage', 0)) if request.POST.get('mileage') else None
 
@@ -205,7 +183,6 @@ def sell_car_view(request):
         paint_condition = request.POST.get('paint_condition', '')
         technical_condition = request.POST.get('technical_condition', '')
 
-        # 2. Додаткові селектори опцій комфорту (НАЗВИ СИНХРОНІЗОВАНІ З ТВОЇМ HTML)
         opt_conditioner = request.POST.get('air_conditioning', '')
         opt_window_lifters = request.POST.get('electric_windows', '')
         opt_interior_materials = request.POST.get('interior_material', '')
@@ -219,7 +196,6 @@ def sell_car_view(request):
         opt_seat_heating = request.POST.get('seat_heating', '')
         opt_seat_ventilation = request.POST.get('seat_ventilation', '')
 
-        # 3. Ціна та чекбокси умов продажу (НАЗВИ СИНХРОНІЗОВАНІ З ТВОЇМ HTML)
         price = float(request.POST.get('price', 0)) if request.POST.get('price') else 0.0
         currency = request.POST.get('currency', '$')
         price_not_cleared = request.POST.get('not_cleared') == 'on'
@@ -230,7 +206,6 @@ def sell_car_view(request):
         seller_phone = request.POST.get('phone', '')
         youtube_link = request.POST.get('youtube_link', '')
 
-        # Групуємо списки чекбоксів (Мультимедіа, Безпека тощо) в один JSON
         checkboxes_data = {
             "comfort": request.POST.getlist('comfort'),
             "parking": request.POST.getlist('parking'),
@@ -243,46 +218,51 @@ def sell_car_view(request):
             "extra_equipment": request.POST.getlist('extra_equipment'),
         }
 
-        # 4. Запис у базу даних Supabase
+        # ── Зберігаємо авто в БД ──────────────────────────────────────────────
         with connection.cursor() as cursor:
             cursor.execute("""
                 INSERT INTO cars (
                     transport_type, brand, model, year_produced, mileage, body_type, region, city, vin_code, is_owner,
-                    description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition, technical_condition,
-                    opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color, opt_power_steering, opt_steering_adjustment,
-                    opt_spare_wheel, opt_headlights, opt_seat_height_adj, opt_seat_memory, opt_seat_heating, opt_seat_ventilation,
-                    features_checkboxes, price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
+                    description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition,
+                    technical_condition, opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color,
+                    opt_power_steering, opt_steering_adjustment, opt_spare_wheel, opt_headlights, opt_seat_height_adj,
+                    opt_seat_memory, opt_seat_heating, opt_seat_ventilation, features_checkboxes,
+                    price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
                     seller_phone, youtube_link
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                RETURNING id;
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s
+                ) RETURNING id;
             """, [
                 transport_type, brand, model, year_produced, mileage, body_type, region, city, vin_code, is_owner,
                 description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition,
-                technical_condition,
-                opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color, opt_power_steering,
-                opt_steering_adjustment,
-                opt_spare_wheel, opt_headlights, opt_seat_height_adj, opt_seat_memory, opt_seat_heating,
-                opt_seat_ventilation,
-                json.dumps(checkboxes_data),
+                technical_condition, opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color,
+                opt_power_steering, opt_steering_adjustment, opt_spare_wheel, opt_headlights, opt_seat_height_adj,
+                opt_seat_memory, opt_seat_heating, opt_seat_ventilation, json.dumps(checkboxes_data),
                 price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
                 seller_phone, youtube_link
             ])
             new_car_id = cursor.fetchone()[0]
+            print(f"Авто збережено з id={new_car_id}")
 
-        # 5. Обробка та завантаження зображень
-        images = request.FILES.getlist('images')
+        # ── Завантажуємо фото в R2 і зберігаємо URL в БД ─────────────────────
         for index, image_file in enumerate(images):
-            cloudflare_url = upload_to_cloudflare(image_file)
-            if cloudflare_url:
-                is_main = (index == 0)  # Перша картинка стане головною
+            url = upload_to_cloudflare(image_file)
+            if url:
                 with connection.cursor() as cursor:
-                    cursor.execute("""
-                        INSERT INTO car_images (car_id, image_url, is_main)
-                        VALUES (%s, %s, %s);
-                    """, [new_car_id, cloudflare_url, is_main])
+                    cursor.execute(
+                        "INSERT INTO car_images (car_id, image_url, is_main) VALUES (%s, %s, %s);",
+                        [new_car_id, url, (index == 0)]
+                    )
+                    print(f"Фото {index + 1} збережено в БД")
+            else:
+                print(f" Фото {index + 1} не завантажилось")
 
         return redirect('profile')
 
+    # ── GET запит — показуємо форму ───────────────────────────────────────────
     context = {
         'transport_types': TransportType.objects.all(),
         'regions': Region.objects.all(),
@@ -291,8 +271,7 @@ def sell_car_view(request):
     return render(request, 'cars/sell_car.html', context)
 
 
-
-
+# ─── API endpoints ────────────────────────────────────────────────────────────
 def get_brands(request):
     transport_type_id = request.GET.get('transport_type_id')
     brands = Brand.objects.filter(transport_type_id=transport_type_id).values('id', 'name')
@@ -326,8 +305,7 @@ def get_cities(request):
     return JsonResponse(list(cities), safe=False)
 
 
-# --- Профиль пользователя ---
-
+# ─── Аватар ──────────────────────────────────────────────────────────────────
 def upload_avatar(request):
     if request.method == 'POST' and request.FILES.get('avatar'):
         profile, created = UserProfile.objects.get_or_create(user=request.user)
@@ -335,4 +313,3 @@ def upload_avatar(request):
         profile.save()
         return redirect('profile')
     return render(request, 'upload_form.html')
-

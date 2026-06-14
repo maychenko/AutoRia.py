@@ -60,27 +60,348 @@
     <form method="POST" enctype="multipart/form-data" id="carForm">
         {% csrf_token %}
 
-        <!-- БЛОК 1: МЕДІА -->
         <div class="form-section">
-            <div class="section-title">
-                <span class="section-number">1</span>
-                Додайте фото вашого авто
+    <div class="section-title">
+        <span class="section-number">1</span>
+        Додайте фото вашого авто
+    </div>
+
+    <a href="#" class="link-blue">Ви можете редагувати фото</a>
+    <br><br>
+
+    <!-- Превью сітка -->
+    <div id="photoGrid" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;"></div>
+
+    <!-- Кнопка додати -->
+    <label id="photoAddBtn" style="cursor:pointer; border:2px dashed #ccc; border-radius:6px; padding:18px 24px; display:inline-flex; align-items:center; gap:8px; color:#1a50a0; font-size:15px;">
+        <i class="fa-regular fa-image" style="font-size:22px;"></i>
+        Додати фото
+        <input type="file" name="images" id="photoInput" multiple style="display:none;" accept="image/*">
+    </label>
+    <span id="photoLimitMsg" style="display:none; color:#e53935; font-size:13px; margin-left:10px;">Максимум 20 фото</span>
+
+    <!-- НОВАЯ ПЛАШКА (Вид как на скриншоте image_38b725.png. Видна изначально, пока нет фоток) -->
+    <div id="photoTextLinkBlock" style="display: flex; align-items: center; gap: 8px; background: #f4f9fc; border-radius: 8px; padding: 14px 18px; margin-top: 16px;">
+        <i class="fa-regular fa-circle-info" style="color: #1a50a0; font-size: 18px;"></i>
+        <a href="javascript:void(0)" id="photoTextLinkBtn" style="color: #1a50a0; text-decoration: underline; font-size: 15px; font-weight: 500;">
+            Як фотографувати автомобіль
+        </a>
+    </div>
+
+    <!-- Підказка — прихована до першого фото (Здесь остался кружочек ⓘ) -->
+    <div id="photoHint" style="display:none; background:#f0f5ff; border-radius:8px; padding:12px 16px; margin-top:16px; align-items:flex-start; gap:10px;">
+        <i class="fa-regular fa-image" style="color:#1a50a0; font-size:18px; margin-top:2px; flex-shrink:0;"></i>
+        <div style="flex:1; font-size:14px; color:#333;">
+            Ми перевірили фото, рекомендуємо додати яких не вистачає (позначені сірим):
+            <div style="margin-top:8px; color:#555; font-size:13px; line-height:2;">
+                ✓ Вид спереду &nbsp;•&nbsp; ✓ Вид ззаду &nbsp;•&nbsp; ✓ Вид збоку &nbsp;•&nbsp; ✓ Кермо &nbsp;•&nbsp; ✓ Коробка передач &nbsp;•&nbsp; ✓ Приборна панель &nbsp;•&nbsp; ✓ Одометр &nbsp;•&nbsp; ✓ Передні фари &nbsp;•&nbsp; ✓ Задні фари &nbsp;•&nbsp; ✓ Документи
+            </div>
+        </div>
+        <button type="button" id="photoInfoBtn" style="cursor:pointer; color:#1a50a0; font-size:20px; background:none; border:none; flex-shrink:0; padding:0;" title="Як фотографувати авто">ⓘ</button>
+    </div>
+
+    <!-- Модальне вікно -->
+    <div id="photoInfoModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+        <div style="background:#fff; border-radius:10px; width:680px; max-width:95vw; max-height:90vh; overflow-y:auto; padding:28px 32px; position:relative;">
+            <button type="button" id="photoModalClose" style="position:absolute; top:14px; right:18px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
+            <h3 style="margin:0 0 20px; font-size:20px;">Як фотографувати автомобіль</h3>
+
+            <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+                <button type="button" class="ptab active" onclick="switchPhotoTab(this,'main')">Головне фото</button>
+                <button type="button" class="ptab" onclick="switchPhotoTab(this,'exterior')">Екстер'єр</button>
+                <button type="button" class="ptab" onclick="switchPhotoTab(this,'interior')">Інтер'єр</button>
+                <button type="button" class="ptab" onclick="switchPhotoTab(this,'details')">Важливі деталі</button>
+                <button type="button" class="ptab" onclick="switchPhotoTab(this,'extra')">Додатково</button>
+            </div>
+            <!-- Тут дальше твой контент вкладок (не менялся) -->
+
+
+                    <style>
+                        .ptab { padding:7px 16px; border-radius:20px; border:1px solid #ccc; background:#fff; cursor:pointer; font-size:14px; color:#333; }
+                        .ptab.active { background:#1a50a0; color:#fff; border-color:#1a50a0; }
+                        .ptab-content { display:none; gap:16px; align-items:flex-start; }
+                        .ptab-content.active { display:flex; }
+                        .ptab-imgs { display:grid; grid-template-columns:1fr 1fr; gap:8px; flex-shrink:0; }
+                        .ptab-imgs img { width:150px; height:110px; object-fit:cover; border-radius:6px; display:block; }
+                        .ptab-imgs .img-wrap { position:relative; }
+                        .ptab-imgs .img-label { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.45); color:#fff; font-size:11px; text-align:center; padding:3px 0; border-radius:0 0 6px 6px; }
+                        .ptab-add-btn { margin-top:16px; display:inline-flex; align-items:center; gap:8px; border:2px solid #1a50a0; color:#1a50a0; border-radius:6px; padding:10px 20px; cursor:pointer; font-size:15px; font-weight:600; background:#fff; width:100%; justify-content:center; box-sizing:border-box; }
+                    </style>
+
+                    <!-- Головне фото -->
+                    <div id="ptab-main" class="ptab-content active">
+                        <div class="ptab-imgs">
+                            <div class="img-wrap">
+                                <img src="https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif" alt="">
+                                <div class="img-label">Приклад фото</div>
+                            </div>
+                        </div>
+                        <div style="flex:1;">
+                            <h4 style="margin:0 0 10px; font-size:17px;">Головне фото</h4>
+                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Зробіть головну фотографію. Вона при перегляді йде першою й стане обкладинкою вашої пропозиції. Зазвичай такі фото роблять спереду, трохи з кута і з нижньої точки</p>
+                            <label class="ptab-add-btn">
+                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                                Додати фото
+                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Екстер'єр -->
+                    <div id="ptab-exterior" class="ptab-content">
+                        <div class="ptab-imgs">
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-3.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-4.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                        </div>
+                        <div style="flex:1;">
+                            <h4 style="margin:0 0 10px; font-size:17px;">Екстер'єр</h4>
+                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Обійдіть навколо авто. Можете зробити кілька варіантів: з закритими та відкритими дверима й багажником. Окремо сфотографуйте шини та диски</p>
+                            <label class="ptab-add-btn">
+                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                                Додати фото
+                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Інтер'єр -->
+                    <div id="ptab-interior" class="ptab-content">
+                        <div class="ptab-imgs">
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-3.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-4.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                        </div>
+                        <div style="flex:1;">
+                            <h4 style="margin:0 0 10px; font-size:17px;">Інтер'єр</h4>
+                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Зробіть фото передніх і задніх сидінь та все, що вважаєте важливим — підлокітники, ящики для дрібʼязку, люк тощо</p>
+                            <label class="ptab-add-btn">
+                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                                Додати фото
+                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Важливі деталі -->
+                    <div id="ptab-details" class="ptab-content">
+                        <div class="ptab-imgs">
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-3.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-4.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                        </div>
+                        <div style="flex:1;">
+                            <h4 style="margin:0 0 10px; font-size:17px;">Важливі деталі</h4>
+                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Обовʼязково покажіть панель приладів. Також варто додати фото моторного відділення та багажника</p>
+                            <label class="ptab-add-btn">
+                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                                Додати фото
+                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Додатково -->
+                    <div id="ptab-extra" class="ptab-content">
+                        <div class="ptab-imgs">
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/extra-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/extra-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                        </div>
+                        <div style="flex:1;">
+                            <h4 style="margin:0 0 10px; font-size:17px;">Додатково</h4>
+                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Щоб розказати через фото все, можете зробити також кілька знімків сервісної книжки, інструкції, брелока сигналізації</p>
+                            <label class="ptab-add-btn">
+                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                                Додати фото
+                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <a href="#" class="link-blue">Ви можете редагувати фото</a>
-            <br><br>
-
-            <label class="photo-upload-placeholder">
-                <span>Додати фото</span>
-                <input type="file" name="photo" style="display: none;" accept="image/*">
-            </label>
-
-            <br><br>
-            <!-- Добавлено необязательное поле для YouTube ссылки -->
+            <br>
             <div class="youtube-input-wrapper" style="margin-top: 10px;">
                 <label class="field-label" style="display: block; margin-bottom: 5px;">Посилання на відео з YouTube (необов'язково)</label>
                 <input type="text" class="form-control input-custom" name="youtube_link" placeholder="https://www.youtube.com/watch?v=..." style="max-width: 400px;">
             </div>
+
+
+
+
+
+
+<script>
+(function() {
+    const MAX = 20;
+    let files = []; // Глобальный массив файлов в памяти
+
+    const input = document.getElementById('photoInput');
+    const grid = document.getElementById('photoGrid');
+    const addBtn = document.getElementById('photoAddBtn');
+    const limitMsg = document.getElementById('photoLimitMsg');
+    const hint = document.getElementById('photoHint');
+    const textLinkBlock = document.getElementById('photoTextLinkBlock');
+
+    if (!input) {
+        console.error("Критическая ошибка: Элемент #photoInput не найден в HTML!");
+        return;
+    }
+
+    input.addEventListener('change', function() {
+        if (this.files && this.files.length > 0) {
+            addFiles(Array.from(this.files));
+        }
+        this.value = '';
+    });
+
+    window.addFromModal = function(modalInput) {
+        if (modalInput.files && modalInput.files.length > 0) {
+            addFiles(Array.from(modalInput.files));
+        }
+        modalInput.value = '';
+        const modal = document.getElementById('photoInfoModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    function addFiles(newFiles) {
+        const toAdd = newFiles.filter(f => f.type.startsWith('image/')).slice(0, MAX - files.length);
+        files = files.concat(toAdd);
+        syncInput();
+        render();
+    }
+
+    function removeFile(i) {
+        files.splice(i, 1);
+        syncInput();
+        render();
+    }
+
+    function syncInput() {
+        try {
+            const dt = new DataTransfer();
+            files.forEach(f => {
+                if (f instanceof File) {
+                    dt.items.add(f);
+                }
+            });
+            input.files = dt.files;
+            console.log("Успешная синхронизация файлов для Supabase/Cloudflare. Файлов в инпуте:", input.files.length);
+        } catch (e) {
+            console.error("Ошибка при работе с DataTransfer:", e);
+        }
+    }
+
+    function render() {
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (files.length > 0) {
+            if (hint) hint.style.display = 'flex';
+            if (textLinkBlock) textLinkBlock.style.display = 'none';
+        } else {
+            if (hint) hint.style.display = 'none';
+            if (textLinkBlock) textLinkBlock.style.display = 'flex';
+        }
+
+        files.forEach(function(file, i) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const wrap = document.createElement('div');
+                wrap.style.cssText = 'position:relative; width:110px; height:80px; border-radius:6px; overflow:hidden; border:2px solid ' + (i === 0 ? '#1a50a0' : '#ddd') + '; flex-shrink:0;';
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.innerHTML = '✕';
+                btn.style.styleOpacity = '1';
+                btn.style.cssText = 'position:absolute; top:3px; right:3px; background:rgba(0,0,0,0.55); color:#fff; border:none; border-radius:50%; width:20px; height:20px; font-size:12px; cursor:pointer; line-height:20px; text-align:center; padding:0; z-index:10;';
+                btn.onclick = function() { removeFile(i); };
+
+                wrap.appendChild(img);
+                wrap.appendChild(btn);
+
+                if (i === 0) {
+                    const badge = document.createElement('div');
+                    badge.textContent = 'Головне';
+                    badge.style.cssText = 'position:absolute; bottom:0; left:0; right:0; background:rgba(26,80,160,0.8); color:#fff; font-size:10px; text-align:center; padding:2px 0; z-index:5;';
+                    wrap.appendChild(badge);
+                }
+
+                grid.appendChild(wrap);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        if (files.length >= MAX) {
+            if (addBtn) addBtn.style.display = 'none';
+            if (limitMsg) limitMsg.style.display = 'inline';
+        } else {
+            if (addBtn) addBtn.style.display = 'inline-flex';
+            if (limitMsg) limitMsg.style.display = 'none';
+        }
+    }
+
+    function openPhotoInfoModal(e) {
+        if (e) e.preventDefault();
+        const modal = document.getElementById('photoInfoModal');
+        if (modal) modal.style.display = 'flex';
+    }
+
+    const infoBtn = document.getElementById('photoInfoBtn');
+    if (infoBtn) infoBtn.addEventListener('click', openPhotoInfoModal);
+
+    const textLinkBtn = document.getElementById('photoTextLinkBtn');
+    if (textLinkBtn) textLinkBtn.addEventListener('click', openPhotoInfoModal);
+
+    const closeBtn = document.getElementById('photoModalClose');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function() {
+            document.getElementById('photoInfoModal').style.display = 'none';
+        });
+    }
+
+    const modalWindow = document.getElementById('photoInfoModal');
+    if (modalWindow) {
+        modalWindow.addEventListener('click', function(e) {
+            if (e.target === this) this.style.display = 'none';
+        });
+    }
+
+    // ЖЕЛЕЗОБЕТОННЫЙ ПЕРЕХВАТЧИК ДЛЯ ОТПРАВКИ В БАЗУ ДАННЫХ
+    document.addEventListener('DOMContentLoaded', function() {
+        const mainForm = document.querySelector('form');
+        if (mainForm) {
+            mainForm.addEventListener('submit', function() {
+                if (!mainForm.hasAttribute('enctype')) {
+                    mainForm.setAttribute('enctype', 'multipart/form-data');
+                }
+                if (input && !input.hasAttribute('name')) {
+                    input.setAttribute('name', 'images'); // Убедись, что твой бэкенд ждет ключ 'images'
+                }
+                syncInput(); // Финальная привязка прямо в момент клика по кнопке отправки
+            });
+        }
+    });
+})();
+
+function switchPhotoTab(btn, tab) {
+    document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.ptab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ptab-' + tab).classList.add('active');
+}
+</script>
+
+
+
+
         </div>
 
         <!-- БЛОК 2: ОСНОВНА ІНФОРМАЦІЯ -->
@@ -874,6 +1195,8 @@
 
 
 
+
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const transportSelect = document.getElementById('transport-type-select');
@@ -893,13 +1216,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const regionSelect = document.getElementById('region-select') || document.querySelector('select[name="region"]');
     const citySelect = document.getElementById('city-select') || document.querySelector('select[name="city"]');
 
-   const generationsData = {
-    'm5': [
-        { id: 'f90', name: 'F90', years: '2017 - 2020', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1011040-135x90x60.webp' },
-        { id: 'f90_fl', name: 'F90 (FL)', years: '2020 - 2024', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1076011-135x90x60.webp' },
-        { id: 'g90', name: 'G90', years: '2024 - ...', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1090870-135x90x60.webp' }
-    ]
-};
+    const generationsData = {
+        'm5': [
+            { id: 'f90', name: 'F90', years: '2017 - 2020', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1011040-135x90x60.webp' },
+            { id: 'f90_fl', name: 'F90 (FL)', years: '2020 - 2024', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1076011-135x90x60.webp' },
+            { id: 'g90', name: 'G90', years: '2024 - ...', img: 'https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev/Image/marka_model__1090870-135x90x60.webp' }
+        ],
+        'octavia': [
+            { id: 'a5_facelift', name: 'A5 (Рестайлінг)', years: '2004 - 2013', img: 'https://css.riastatic.com/images/demo/addForm/generation/skoda_octavia_v1.jpg' },
+            { id: 'a5_prefacelift', name: 'A5 (Дорестайлінг)', years: '2004 - 2010', img: 'https://css.riastatic.com/images/demo/addForm/generation/skoda_octavia_v2.jpg' },
+            { id: 'a6_new', name: 'A6 (Нове покоління)', years: '2012 - 2020', img: 'https://css.riastatic.com/images/demo/addForm/generation/skoda_octavia_v3.jpg' }
+        ]
+    };
 
     if (transportSelect) {
         transportSelect.addEventListener('change', function() {
@@ -952,13 +1280,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function checkAndRenderGenerations() {
-        const isAllFilled = transportSelect && transportSelect.value &&
-                            brandSelect && brandSelect.value &&
-                            modelSelect && modelSelect.value &&
-                            yearSelect && yearSelect.value &&
-                            bodyTypeSelect && bodyTypeSelect.value;
+        const isRequiredFieldsFilled = transportSelect && transportSelect.value &&
+                                      brandSelect && brandSelect.value &&
+                                      modelSelect && modelSelect.value &&
+                                      bodyTypeSelect && bodyTypeSelect.value;
 
-        if (isAllFilled) {
+        if (isRequiredFieldsFilled) {
             renderGenerationsList();
         } else {
             hideGenerationAndMod();
@@ -966,8 +1293,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (modelSelect) modelSelect.addEventListener('change', checkAndRenderGenerations);
-    if (yearSelect) yearSelect.addEventListener('change', checkAndRenderGenerations);
     if (bodyTypeSelect) bodyTypeSelect.addEventListener('change', checkAndRenderGenerations);
+    if (yearSelect) yearSelect.addEventListener('change', checkAndRenderGenerations);
+
+    function refreshAccordionHeight(element) {
+        if (!element) return;
+        const accordionBody = element.closest('.accordion-body');
+        if (accordionBody) {
+            accordionBody.style.maxHeight = 'none';
+            accordionBody.style.opacity = '1';
+            accordionBody.style.overflow = 'visible';
+        }
+    }
 
     function hideGenerationAndMod() {
         if (genContainer) genContainer.style.display = 'none';
@@ -975,9 +1312,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (equipmentRow) equipmentRow.style.display = 'none';
         if (modificationSelect) modificationSelect.value = '';
         if (equipmentSelect) equipmentSelect.value = '';
+
+        if (genContainer) refreshAccordionHeight(genContainer);
     }
 
-   function renderGenerationsList() {
+    function renderGenerationsList() {
         if (!modelSelect || !modelSelect.value) return;
         const selectedModelText = modelSelect.options[modelSelect.selectedIndex].text.toLowerCase();
         genDynamicList.innerHTML = '';
@@ -986,7 +1325,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (foundKey) {
             const gens = generationsData[foundKey];
-
             genDynamicList.style.cssText = 'display: flex; flex-direction: column; gap: 10px; width: 100%; margin-left: 130px;';
 
             gens.forEach(gen => {
@@ -1002,7 +1340,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         <span style="font-size: 13px; color: #6c757d;">(${gen.years})</span>
                     </div>
                 `;
-
                 genDynamicList.appendChild(card);
             });
 
@@ -1011,33 +1348,52 @@ document.addEventListener('DOMContentLoaded', function() {
                 genContainer.style.alignItems = 'flex-start';
             }
 
+            const accordionBody = genContainer.closest('.accordion-body');
+            if (accordionBody) {
+                accordionBody.classList.remove('closed');
+                const section = accordionBody.closest('section.form-section');
+                if (section) {
+                    const arrow = section.querySelector('.accordion-arrow');
+                    if (arrow) {
+                        arrow.classList.remove('closed-arrow');
+                        arrow.classList.add('open');
+                        arrow.innerHTML = '&#8679;';
+                    }
+                }
+            }
+
+            refreshAccordionHeight(genContainer);
+
             const radios = genDynamicList.querySelectorAll('input[name="generation"]');
             radios.forEach(radio => {
                 radio.addEventListener('change', function() {
                     if (this.checked) {
-
                         if (modificationSelect) modificationSelect.value = '';
                         if (equipmentSelect) equipmentSelect.value = '';
                         if (equipmentRow) equipmentRow.style.display = 'none';
                         if (modRow) modRow.style.display = 'flex';
+                        refreshAccordionHeight(genContainer);
                     }
                 });
             });
         } else {
             if (genContainer) genContainer.style.display = 'none';
             if (modRow) modRow.style.display = 'flex';
+            if (genContainer) refreshAccordionHeight(genContainer);
         }
-
     }
 
     if (modificationSelect) {
         modificationSelect.addEventListener('change', function() {
             if (this.value === 'f90_600') {
-                if (equipmentRow) equipmentRow.style.display = 'flex';
+                if (equipmentRow) {
+                    equipmentRow.style.display = 'flex';
+                }
             } else {
                 if (equipmentRow) equipmentRow.style.display = 'none';
                 if (equipmentSelect) equipmentSelect.value = '';
             }
+            refreshAccordionHeight(modificationSelect);
         });
     }
 
@@ -1064,8 +1420,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
-
 </script>
+
+
+
+
 
 <script>
 function toggleList(contentId, btn) {
@@ -1080,6 +1439,100 @@ function toggleList(contentId, btn) {
 }
 </script>
 
+
+
+<style>
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    padding: 12px 0;
+    position: relative;
+}
+
+
+.accordion-arrow {
+    font-size: 16px;
+    color: #9b9b9b;
+    transition: transform 0.3s ease;
+    margin-left: auto;
+    padding-right: 5px;
+}
+
+
+.accordion-arrow.open {
+    transform: rotate(0deg);
+}
+
+.accordion-arrow.closed-arrow {
+    transform: rotate(180deg);
+}
+
+.accordion-body {
+    overflow: hidden;
+    transition: max-height 0.3s ease-out, opacity 0.2s ease-out;
+    max-height: 5000px;
+    opacity: 1;
+}
+
+.accordion-body.closed {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    padding-top: 0 !important;
+    pointer-events: none;
+}
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+    const allSections = document.querySelectorAll('section.form-section');
+
+    allSections.forEach(function(section, index) {
+        const header = section.querySelector('.section-header');
+        if (!header) return;
+
+        const arrow = document.createElement('i');
+        arrow.className = 'fa-solid fa-chevron-up accordion-arrow open';
+        header.appendChild(arrow);
+
+        const body = document.createElement('div');
+        body.className = 'accordion-body';
+
+        const children = Array.from(section.children);
+        children.forEach(function(child) {
+            if (child !== header) {
+                body.appendChild(child);
+            }
+        });
+        section.appendChild(body);
+
+        if (index > 0) {
+            body.classList.add('closed');
+            arrow.classList.remove('open');
+            arrow.classList.add('closed-arrow');
+        }
+
+        header.addEventListener('click', function(e) {
+            if (e.target.tagName.toLowerCase() === 'a') return;
+
+            const isCurrentlyOpen = !body.classList.contains('closed');
+
+            if (isCurrentlyOpen) {
+                body.classList.add('closed');
+                arrow.classList.remove('open');
+                arrow.classList.add('closed-arrow');
+            } else {
+                body.classList.remove('closed');
+                arrow.classList.remove('closed-arrow');
+                arrow.classList.add('open');
+            }
+        });
+    });
+});
+</script>
 
 </body>
 </html>
