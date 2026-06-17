@@ -1,16 +1,17 @@
 import json
-import requests
+import os
+import uuid
+import boto3
 from botocore.config import Config
 from django.http import Http404, JsonResponse
 from django.shortcuts import render, redirect
 from django.db import connection
-import os
-import uuid
-import boto3
 from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib.auth import authenticate
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from django.views.decorators.csrf import csrf_exempt
 from .models import (
     Brand, CarModel, City, Generation,
     Region, TransportType, UserProfile,
@@ -18,7 +19,7 @@ from .models import (
 )
 
 
-# ─── Тимчасові дані (можна видалити пізніше) ────────────────────────────────
+# ─── Тимчасові дані ────────────────────────────────
 CARS = {
     1: {
         'id': 1,
@@ -370,4 +371,89 @@ def upload_avatar(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def example_view(request):
-    return Response({"message": "Ти авторизований"})
+    user_data = {
+        "username": request.user.username,
+        "email": request.user.email,
+        "message": "Ти авторизований через JWT"
+    }
+    return Response(user_data)
+
+
+from django.contrib.auth import authenticate
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])  # Разрешаем доступ всем, чтобы получить токен
+def api_login(request):
+    email = request.data.get('email')
+    password = request.data.get('password')
+
+    # Django authenticate использует поле 'username'.
+    # Если ты используешь email как логин, убедись, что модель User настроена правильно
+    user = authenticate(username=email, password=password)
+
+    if user:
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            'refresh': str(refresh),
+            'access': str(refresh.access_token),
+        })
+    return Response({'error': 'Невірні дані'}, status=401)
+
+
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def my_profile_data(request):
+    # Тут Django сам берет юзера из JWT-токена
+    user = request.user
+    return Response({
+        "username": user.username,
+        "email": user.email,
+        "message": "Данные успешно получены!"
+    })
+
+
+
+from django.contrib.auth.models import User
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def api_register(request):
+    first_name = request.data.get('first_name')
+    last_name = request.data.get('last_name')
+    email = request.data.get('email')
+    password = request.data.get('password') # В идеале передавай его тоже
+
+    if User.objects.filter(email=email).exists():
+        return Response({'error': 'Цей email вже зайнятий'}, status=400)
+
+    user = User.objects.create_user(
+        username=email, # Используем email как логин
+        email=email,
+        password=password,
+        first_name=first_name,
+        last_name=last_name
+    )
+    return Response({'message': 'Користувача успішно створено!'})
+
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+
+@api_view(['POST'])
+def api_send_code(request):
+    email = request.data.get('email')
+    print(f"Код відправлений на {email}") 
+    return Response({"status": "code_sent"})

@@ -153,34 +153,80 @@
                     <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
                 </div>
 
-                <!-- ШАГ 3: реєстрація -->
-                <div id="step-3" style="display:none;">
-                    <h2>Реєстрація на сайті <span style="color:#e02020;">AUTO.RIA</span></h2>
-                    <div class="reg-field"><input class="login-input" type="text" placeholder="Ім'я"></div>
-                    <div class="reg-field"><input class="login-input" type="text" placeholder="Прізвище"></div>
-                    <div class="reg-field">
-                        <div class="login-input-wrap" style="margin-bottom:0;">
-                            <input class="login-input" type="text" placeholder="Телефон або e-mail">
-                            <i class="fa-solid fa-circle-question login-input-icon"></i>
-                        </div>
-                    </div>
-                    <label class="check-row"><input type="checkbox"><span>Я приймаю умови <a href="#">"Правочин про надання рекламних послуг"</a></span></label>
-                    <p class="privacy-note">Ваші персональні дані будуть оброблені та захищені згідно до <a href="#">Політики приватності</a></p>
-                    <button class="btn-login" style="background:#d0d0d0;cursor:not-allowed;" disabled>Продовжити</button>
-                    <a href="#" class="oauth-btn" style="margin-top:8px;"><img src="https://www.google.com/favicon.ico" width="20" alt="Google"> Увійти через Google</a>
-                    <a href="#" class="oauth-btn"><i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i> Увійти через Telegram</a>
-                    <a href="#" class="oauth-btn"><span class="dia-icon">Дія</span> Увійти через Дію</a>
-                    <a href="#" class="already-registered" onclick="event.preventDefault(); goStep1()">Вже зареєстровані?</a>
-                    <p class="privacy-note" style="margin-bottom:8px;">Зареєструвавшись, Ви зможете користуватися послугами сайтів:</p>
-                    <div class="ria-logos">
-                        <span class="ria-logo-item"><span class="part1 logo-ria-plain" style="font-style:italic;">RIA</span><span class="part2">.com</span></span>
-                        <span class="ria-logo-item logo-auto-ria"><span class="part1">auto</span><span class="part2">RIA</span></span>
-                        <span class="ria-logo-item logo-dim"><span class="part1">dim</span><span class="part2">RIA</span></span>
-                        <span class="ria-logo-item logo-agro"><span class="part1">agro</span><span class="part2">RIA</span></span>
-                    </div>
-                    <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
-                    <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
-                </div>
+               <div id="step-3" style="display:none;">
+    <h2>Реєстрація на сайті <span style="color:#e02020;">AUTO.RIA</span></h2>
+
+    <div class="reg-field"><input class="login-input" id="reg-name" type="text" placeholder="Ім'я"></div>
+    <div class="reg-field"><input class="login-input" id="reg-surname" type="text" placeholder="Прізвище"></div>
+    <div class="reg-field">
+        <div class="login-input-wrap" style="margin-bottom:0;">
+            <input class="login-input" id="reg-email" type="text" placeholder="Телефон або e-mail">
+            <i class="fa-solid fa-circle-question login-input-icon"></i>
+        </div>
+    </div>
+
+    <label class="check-row">
+        <input type="checkbox" id="reg-checkbox">
+        <span>Я приймаю умови <a href="#">"Правочин про надання рекламних послуг"</a></span>
+    </label>
+
+    <p class="privacy-note">Ваші персональні дані будуть оброблені та захищені згідно до <a href="#">Політики приватності</a></p>
+
+    <button class="btn-login" id="reg-submit-btn" onclick="handleRegisterNext()" style="background:#79a900; cursor:pointer;">Продовжити</button>
+
+    <a href="#" class="oauth-btn"><img src="https://www.google.com/favicon.ico" width="20" alt="Google"> Увійти через Google</a>
+    <a href="#" class="oauth-btn"><i class="fa-brands fa-telegram" style="color:#229ed9;font-size:20px;"></i> Увійти через Telegram</a>
+    <a href="#" class="oauth-btn"><span class="dia-icon">Дія</span> Увійти через Дію</a>
+    <a href="#" class="already-registered" onclick="event.preventDefault(); goStep1()">Вже зареєстровані?</a>
+
+    <div class="step-footer">
+        <p class="privacy-note">Зареєструвавшись, Ви зможете користуватися послугами сайтів:</p>
+        <div class="ria-logos">
+            <span class="ria-logo-item"><span class="part1 logo-ria-plain" style="font-style:italic;">RIA</span><span class="part2">.com</span></span>
+            <span class="ria-logo-item logo-auto-ria"><span class="part1">auto</span><span class="part2">RIA</span></span>
+            <span class="ria-logo-item logo-dim"><span class="part1">dim</span><span class="part2">RIA</span></span>
+            <span class="ria-logo-item logo-agro"><span class="part1">agro</span><span class="part2">RIA</span></span>
+        </div>
+        <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
+        <div class="login-help">
+            <strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a>
+            <p style="margin-top:8px; color:#555;">(067) 431-82-29, (093) 170-77-40, (050) 416-86-88, 0-800-21-00-12, (0432) 503-100</p>
+        </div>
+    </div>
+</div>
+
+<div id="step-confirm" style="display:none;">
+    <h2>Реєстрація на сайті <span style="color:#e02020;">AUTO.RIA</span></h2>
+    <p style="font-size: 14px; margin-bottom: 20px; color: #555;">
+        На ваш емейл <strong id="display-email"></strong><br>
+        протягом хвилини прийде лист з <strong>паролем</strong>
+    </p>
+
+    <div class="login-input-wrap"><input class="login-input" type="text" placeholder="Введіть код з листа"></div>
+    <div class="login-input-wrap"><input class="login-input" type="password" placeholder="Введіть новий пароль"></div>
+    <div class="login-input-wrap"><input class="login-input" type="password" placeholder="Повторіть новий пароль"></div>
+
+    <button class="btn-login" style="background: #79a900;">Продовжити</button>
+
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <a href="#" style="color: #1a50a0; text-decoration: none; font-size: 14px;">Вказати інший номер або емейл</a><br>
+        <a href="#" style="color: #1a50a0; text-decoration: none; font-size: 14px;">Вже зареєстровані?</a>
+    </div>
+
+    <div class="step-footer">
+        <p class="privacy-note">Зареєструвавшись, Ви зможете користуватися послугами сайтів:</p>
+        <div class="ria-logos">
+            <span class="ria-logo-item"><span class="part1 logo-ria-plain" style="font-style:italic;">RIA</span><span class="part2">.com</span></span>
+            <span class="ria-logo-item logo-auto-ria"><span class="part1">auto</span><span class="part2">RIA</span></span>
+            <span class="ria-logo-item logo-dim"><span class="part1">dim</span><span class="part2">RIA</span></span>
+            <span class="ria-logo-item logo-agro"><span class="part1">agro</span><span class="part2">RIA</span></span>
+        </div>
+        <div class="login-help">
+            <strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a>
+            <p style="margin-top:8px; color:#555;">(067) 431-82-29, (093) 170-77-40, (050) 416-86-88, 0-800-21-00-12, (0432) 503-100</p>
+        </div>
+    </div>
+</div>
 
                 <!-- ШАГ забули пароль -->
                 <div id="step-forgot" style="display:none;">
@@ -202,35 +248,84 @@
 </div>
 
 <script>
-var steps = ['step-1','step-2','step-password','step-3','step-forgot'];
-function hideAll() { steps.forEach(function(id){ document.getElementById(id).style.display='none'; }); }
-function goStep1()      { hideAll(); document.getElementById('step-1').style.display='block'; }
-function goStep2()      { hideAll(); document.getElementById('step-2').style.display='block'; }
-function goStep3()      { hideAll(); document.getElementById('step-3').style.display='block'; }
-function goStepForgot() { hideAll(); document.getElementById('step-forgot').style.display='block'; }
+// 1. Массив всех шагов (без дублей)
+var steps = ['step-1', 'step-2', 'step-password', 'step-3', 'step-forgot', 'step-confirm'];
+
+// 2. Функция скрытия всех блоков
+function hideAll() {
+    steps.forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+}
+
+// 3. Функции навигации
+function goStep1() { hideAll(); document.getElementById('step-1').style.display = 'block'; }
+function goStep2() { hideAll(); document.getElementById('step-2').style.display = 'block'; }
+function goStep3() { hideAll(); document.getElementById('step-3').style.display = 'block'; }
+function goStepForgot() { hideAll(); document.getElementById('step-forgot').style.display = 'block'; }
+
+function goStepConfirm() {
+    hideAll();
+    // Берем email из инпута в step-3
+    var email = document.getElementById('reg-email-input').value;
+    document.getElementById('display-email').innerText = email;
+    document.getElementById('step-confirm').style.display = 'block';
+}
+
 function goStepPassword() {
     hideAll();
     var email = document.getElementById('email-input').value || 'user@example.com';
     document.getElementById('shown-email').value = email;
     document.getElementById('step-password').style.display = 'block';
 }
+
+function hideAllSteps() {
+    document.getElementById('step-3').style.display = 'none';
+    document.getElementById('step-confirm').style.display = 'none';
+}
+
+function handleRegisterNext() {
+    const name = document.getElementById('reg-name').value;
+    const surname = document.getElementById('reg-surname').value;
+    const email = document.getElementById('reg-email').value;
+    const agreed = document.getElementById('reg-checkbox').checked;
+
+    // Простая проверка
+    if (!name || !surname || !email.includes('@') || !agreed) {
+        alert("Будь ласка, заповніть усі поля та прийміть умови користування.");
+        return;
+    }
+
+    // Показываем email в следующем шаге
+    document.getElementById('display-email').innerText = email;
+
+    // Скрываем форму регистрации и показываем окно подтверждения
+    hideAllSteps();
+    document.getElementById('step-confirm').style.display = 'block';
+}
+
+// 5. Остальные функции
 function goStepCheck() {
     var val = document.getElementById('email-input').value.trim();
     if (!val) { goStep2(); return; }
-    goProfile();
+    goStepPassword(); // Обычно после ввода email идет пароль
 }
+
 function goProfile() { window.location.href = "{% url 'profile' %}"; }
+
 function togglePwd() {
     var input = document.getElementById('pwd-input');
     var icon  = document.getElementById('eye-icon');
-    if (input.type === 'password') { input.type = 'text'; icon.className = 'fa-regular fa-eye-slash login-input-icon'; }
-    else { input.type = 'password'; icon.className = 'fa-regular fa-eye login-input-icon'; }
+    input.type = (input.type === 'password') ? 'text' : 'password';
+    icon.className = (input.type === 'password') ? 'fa-regular fa-eye login-input-icon' : 'fa-regular fa-eye-slash login-input-icon';
 }
+
 function togglePwd1() {
     var input = document.getElementById('pwd-input-1');
     var icon  = document.getElementById('eye-icon-1');
-    if (input.type === 'password') { input.type = 'text'; icon.className = 'fa-regular fa-eye-slash login-input-icon'; }
-    else { input.type = 'password'; icon.className = 'fa-regular fa-eye login-input-icon'; }
+    input.type = (input.type === 'password') ? 'text' : 'password';
+    icon.className = (input.type === 'password') ? 'fa-regular fa-eye login-input-icon' : 'fa-regular fa-eye-slash login-input-icon';
 }
 </script>
 
@@ -365,6 +460,33 @@ function togglePwd1() {
         </div>
     </div>
 </footer>
+
+<script>
+async function goProfile() {
+    // ВАЖНО: убедись, что ID совпадают с тем, что в твоем HTML!
+    const email = document.getElementById('email-input').value;
+    const password = document.getElementById('pwd-input-1').value; // Проверь ID тут!
+
+    console.log("Отправляю email:", email); // Посмотри в консоль F12, что тут выводится
+
+    const response = await fetch('/api/login/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email: email, password: password })
+    });
+
+    if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem('access', data.access);
+        localStorage.setItem('refresh', data.refresh);
+        window.location.href = "{% url 'profile' %}";
+    } else {
+        alert('Помилка входу! Перевірте логін та пароль.');
+    }
+}
+</script>
 
 </body>
 </html>

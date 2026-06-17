@@ -566,5 +566,24 @@ startTimer();
     </div>
 </footer>
 
+
+
+<script>
+fetch('/api/my-profile-data/', {
+    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access') }
+})
+.then(res => res.json())
+.then(data => {
+    console.log("Данные юзера:", data);
+    
+    const nameEl = document.getElementById('username');
+    if (nameEl) nameEl.innerText = data.username;
+
+    const emailEl = document.getElementById('email');
+    if (emailEl) emailEl.innerText = data.email;
+});
+</script>
+
+
 </body>
 </html>

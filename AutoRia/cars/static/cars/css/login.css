@@ -694,3 +694,43 @@
 .car-thumb-1 { width: 56px; height: 20px; top: 82px;  left: 215px; }
 .car-thumb-2 { width: 66px; height: 20px; top: 370px; left: 80px; }
 .car-thumb-3 { width: 66px; height: 20px; top: 280px; left: 460px; }
+
+
+/* Настройка блока ввода кода/пароля */
+#step-confirm h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111;
+    margin: 0 0 20px;
+}
+
+/* Выравнивание текста и ссылок в блоке подтверждения */
+#step-confirm .login-input-wrap {
+    margin-bottom: 12px;
+}
+
+#step-confirm .btn-login {
+    margin-top: 20px;
+}
+
+#step-confirm a {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 14px;
+    color: #1a50a0;
+    text-decoration: none;
+}
+
+#step-confirm a:hover {
+    text-decoration: underline;
+}
+
+.step-footer {
+    border-top: 1px solid #e8eaed;
+    margin-top: 20px;
+    padding-top: 20px;
+}
+.login-help p {
+    font-size: 12px;
+    margin: 5px 0;
+}
