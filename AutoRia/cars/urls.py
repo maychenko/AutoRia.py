@@ -1,5 +1,10 @@
 from . import views
-from django.urls import path, include
+
+from django.urls import path
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 urlpatterns = [
     path('', views.home_view, name='home'),
     path('car/<int:pk>/', views.car_detail, name='car_detail'),
@@ -10,5 +15,6 @@ urlpatterns = [
     path('api/get-models/', views.get_models, name='get_models_api'),
     path('api/get-cities/', views.get_cities, name='get_cities'),
     path('api/get-generations/', views.get_generations_api, name='get_generations'),
-    
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 ]

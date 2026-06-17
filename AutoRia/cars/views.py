@@ -7,6 +7,9 @@ from django.db import connection
 import os
 import uuid
 import boto3
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import api_view, permission_classes
 
 from .models import (
     Brand, CarModel, City, Generation,
@@ -355,7 +358,6 @@ def get_cities(request):
     return JsonResponse(list(cities), safe=False)
 
 
-# ─── Аватар ──────────────────────────────────────────────────────────────────
 def upload_avatar(request):
     if request.method == 'POST' and request.FILES.get('avatar'):
         profile, created = UserProfile.objects.get_or_create(user=request.user)
@@ -363,3 +365,9 @@ def upload_avatar(request):
         profile.save()
         return redirect('profile')
     return render(request, 'upload_form.html')
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def example_view(request):
+    return Response({"message": "Ти авторизований"})
