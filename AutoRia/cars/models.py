@@ -61,3 +61,17 @@ class Generation(models.Model):
         class Meta:
             db_table = 'cars_generation'
             managed = False
+
+class Modification(models.Model):
+    generation = models.ForeignKey(Generation, on_delete=models.CASCADE, related_name='modifications')
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.name
+
+class TrimLevel(models.Model):
+    generation = models.ForeignKey(Generation, on_delete=models.CASCADE, related_name='trim_levels')
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.name

@@ -10,7 +10,8 @@ import boto3
 
 from .models import (
     Brand, CarModel, City, Generation,
-    Region, TransportType, UserProfile
+    Region, TransportType, UserProfile,
+
 )
 
 
@@ -39,29 +40,36 @@ CARS = {
 # ─── Головна сторінка ────────────────────────────────────────────────────────
 def home_view(request):
     cars_list = []
-
     with connection.cursor() as cursor:
         cursor.execute("""
-            SELECT
-                c.id,
-                c.brand,
-                c.model,
-                c.year_produced AS year,
-                c.price AS price_usd,
-                c.mileage,
-                c.city,
-                (SELECT image_url FROM car_images WHERE car_id = c.id ORDER BY is_main DESC, id ASC LIMIT 1) AS photo
-            FROM cars c
-            ORDER BY c.id DESC;
-        """)
-
+                    SELECT 
+                        c.id,
+                        cb.name  AS brand,
+                        cm.name  AS model,
+                        c.year_produced AS year,
+                        c.price,
+                        c.mileage,
+                        cc.name  AS city,
+                        COALESCE(f.name, 'Не вказано') AS fuel_name,
+                        COALESCE(t.name, 'Не вказано') AS trans_name,
+                        (SELECT image_url FROM car_images
+                         WHERE car_id = c.id
+                         ORDER BY is_main DESC, id ASC LIMIT 1) AS photo
+                    FROM cars c
+                    LEFT JOIN cars_brand    cb ON cb.id::text = c.brand
+                    LEFT JOIN cars_carmodel cm ON cm.id::text = c.model
+                    LEFT JOIN cars_city     cc ON cc.id::text = c.city
+                    LEFT JOIN car_specifications cs ON cs.model_id::text = c.model
+                    LEFT JOIN fuel_types         f  ON f.id = cs.fuel_id
+                    LEFT JOIN transmission_types t  ON t.id = cs.transmission_id
+                    ORDER BY c.id DESC;
+                """)
         columns = [col[0] for col in cursor.description]
         for row in cursor.fetchall():
             car_dict = dict(zip(columns, row))
-            if car_dict.get('mileage'):
-                car_dict['mileage'] = f"{car_dict['mileage']} тыс. км"
-            if car_dict.get('price_usd'):
-                car_dict['price_uah'] = int(car_dict['price_usd']) * 41
+            car_dict['mileage'] = f"{car_dict['mileage']} тис. км" if car_dict.get('mileage') else "Без пробігу"
+            car_dict['price_uah'] = int(car_dict['price']) * 45 if car_dict.get('price') else 0
+            car_dict['date'] = "Нещодавно"
             cars_list.append(car_dict)
 
     return render(request, 'cars/holovna.html', {'cars': cars_list})
@@ -70,33 +78,65 @@ def home_view(request):
 # ─── Деталі авто ─────────────────────────────────────────────────────────────
 def car_detail(request, pk):
     with connection.cursor() as cursor:
-        cursor.execute("SELECT * FROM cars WHERE id = %s;", [pk])
-        row = cursor.fetchone()
+        cursor.execute("""
+            SELECT 
+                c.*,
+                cb.name  AS brand_name,
+                cm.name  AS model_name,
+                cc.name  AS city_name,
+                cr.name  AS region_name,
+                f.name   AS fuel_name,
+                t.name   AS transmission_name
+            FROM cars c
+            LEFT JOIN cars_brand    cb ON cb.id::text = c.brand
+            LEFT JOIN cars_carmodel cm ON cm.id::text = c.model
+            LEFT JOIN cars_city     cc ON cc.id::text = c.city
+            LEFT JOIN cars_region   cr ON cr.id::text = c.region
+            LEFT JOIN car_specifications cs ON cs.model_id::text = c.model
+            LEFT JOIN fuel_types         f  ON f.id = cs.fuel_id
+            LEFT JOIN transmission_types t  ON t.id = cs.transmission_id
+            WHERE c.id = %s;
+        """, [pk])
 
+        row = cursor.fetchone()
         if not row:
             raise Http404("Машина не знайдена")
 
         columns = [col[0] for col in cursor.description]
         car = dict(zip(columns, row))
 
-        car['year'] = car.get('year_produced')
+        # Теперь данные о топливе и коробке доступны здесь:
+        # car['fuel_name']
+        # car['transmission_name']
+        row = cursor.fetchone()
+        if not row:
+            raise Http404("Машина не знайдена")
+
+        columns = [col[0] for col in cursor.description]
+        car = dict(zip(columns, row))
+
+        car['year']     = car.get('year_produced')
         car['price_usd'] = car.get('price', 0)
         car['price_uah'] = int(car['price_usd']) * 45 if car['price_usd'] else 0
 
         if car.get('mileage') and 'км' not in str(car['mileage']):
             car['mileage'] = f"{car['mileage']} тис. км"
+        elif not car.get('mileage'):
+            car['mileage'] = 'Без пробігу'
 
-        car['vin'] = car.get('vin_code') or 'Не вказано'
-        car['plate'] = car.get('plate') or ''
-        car['description'] = car.get('description') or 'Опис відсутній'
-        car['color'] = car.get('color') or 'Не вказано'
-        car['body_type'] = car.get('body_type') or 'Не вказано'
-        car['imported_from'] = car.get('imported_from') or 'Не вказано'
-        car['accident_history'] = car.get('accident_history') or 'Не вказано'
-        car['paint_condition'] = car.get('paint_condition') or 'Не вказано'
-        car['technical_condition'] = car.get('technical_condition') or 'Не вказано'
-        car['fuel'] = car.get('fuel') or 'Не вказано'
-        car['transmission'] = car.get('transmission') or 'Не вказано'
+        car['brand']        = car.get('brand_name')        or 'Не вказано'
+        car['model']        = car.get('model_name')        or 'Не вказано'
+        car['city']         = car.get('city_name')         or 'Не вказано'
+        car['region']       = car.get('region_name')       or 'Не вказано'
+
+        car['vin']                 = car.get('vin_code')           or 'Не вказано'
+        car['description']         = car.get('description')        or 'Опис відсутній'
+        car['color']               = car.get('color')              or 'Не вказано'
+        car['body_type']           = car.get('body_type')          or 'Не вказано'
+        car['imported_from']       = car.get('imported_from')      or 'Не вказано'
+        car['accident_history']    = car.get('accident_history')   or 'Не вказано'
+        car['paint_condition']     = car.get('paint_condition')    or 'Не вказано'
+        car['technical_condition'] = car.get('technical_condition')or 'Не вказано'
 
         cursor.execute("""
             SELECT image_url FROM car_images
@@ -155,11 +195,9 @@ def upload_to_cloudflare(file_object):
         return None
 
 
-# ─── Форма продажу авто ───────────────────────────────────────────────────────
 def sell_car_view(request):
     if request.method == 'POST':
         images = request.FILES.getlist('images')
-        print(f"DEBUG: Знайдено файлів: {len(images)}")
 
         transport_type = request.POST.get('transport_type', '')
         brand = request.POST.get('brand', '')
@@ -168,8 +206,10 @@ def sell_car_view(request):
         year_produced = int(request.POST.get('year_produced', 0)) if request.POST.get('year_produced') else 0
         mileage = int(request.POST.get('mileage', 0)) if request.POST.get('mileage') else None
 
+
         body_type = request.POST.get('body_type', '')
         region = request.POST.get('region', '')
+
         city = request.POST.get('city', '')
         vin_code = request.POST.get('vin_code', '')
         is_owner = request.POST.get('is_owner') == 'on'
@@ -236,7 +276,7 @@ def sell_car_view(request):
                     %s, %s, %s, %s, %s, %s, %s, %s, %s
                 ) RETURNING id;
             """, [
-                transport_type, brand, model, year_produced, mileage, body_type, region, city, vin_code, is_owner,
+                transport_type, brand, model, year_produced, mileage,body_type, region, city, vin_code, is_owner,
                 description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition,
                 technical_condition, opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color,
                 opt_power_steering, opt_steering_adjustment, opt_spare_wheel, opt_headlights, opt_seat_height_adj,
@@ -282,11 +322,22 @@ def get_models(request):
     brand_id = request.GET.get('brand_id')
     if brand_id:
         try:
-            models = CarModel.objects.filter(brand__id=int(brand_id)).values('id', 'name', 'image_url')
+            models = CarModel.objects.filter(brand__id=int(brand_id)).values(
+                'id',
+                'name',
+                'image_url',
+
+            )
+
             models_list = list(models)
             for m in models_list:
+
                 if m['image_url'] is None:
                     m['image_url'] = ""
+
+                m['fuel_id'] = m.get('specifications__fuel_id') or 0
+                m['transmission_id'] = m.get('specifications__transmission_id') or 0
+
             return JsonResponse(models_list, safe=False)
         except (ValueError, TypeError):
             return JsonResponse([], safe=False)

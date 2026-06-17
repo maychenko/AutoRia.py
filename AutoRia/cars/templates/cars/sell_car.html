@@ -60,12 +60,13 @@
     <form method="POST" enctype="multipart/form-data" id="carForm">
         {% csrf_token %}
 
-        <div class="form-section">
-    <div class="section-title">
-        <span class="section-number">1</span>
-        Додайте фото вашого авто
+     <section class="form-section">
+    <div class="section-header">
+        <div class="section-title">
+            <span class="section-number">1</span>
+            Додайте фото вашого авто
+        </div>
     </div>
-
     <a href="#" class="link-blue">Ви можете редагувати фото</a>
     <br><br>
 
@@ -237,7 +238,7 @@
 <script>
 (function() {
     const MAX = 20;
-    let files = []; // Глобальный массив файлов в памяти
+    let files = [];
 
     const input = document.getElementById('photoInput');
     const grid = document.getElementById('photoGrid');
@@ -383,9 +384,9 @@
                     mainForm.setAttribute('enctype', 'multipart/form-data');
                 }
                 if (input && !input.hasAttribute('name')) {
-                    input.setAttribute('name', 'images'); // Убедись, что твой бэкенд ждет ключ 'images'
+                    input.setAttribute('name', 'images');
                 }
-                syncInput(); // Финальная привязка прямо в момент клика по кнопке отправки
+                syncInput();
             });
         }
     });
@@ -399,10 +400,6 @@ function switchPhotoTab(btn, tab) {
 }
 </script>
 
-
-
-
-        </div>
 
         <!-- БЛОК 2: ОСНОВНА ІНФОРМАЦІЯ -->
         <section class="form-section">
@@ -442,9 +439,11 @@ function switchPhotoTab(btn, tab) {
                     <label class="field-label">Модель авто</label>
                     <span class="required-star">*</span>
                     <div class="field-input-wrapper">
-                        <select id="model-select" name="model_name" class="form-control select-custom" disabled>
+                        <select id="model-select" name="model" class="form-control select-custom" disabled>
                             <option selected disabled value="">Оберіть</option>
                         </select>
+                        <input type="hidden" name="fuel_id" id="fuel-id-input" value="">
+                        <input type="hidden" name="transmission_id" id="transmission-id-input" value="">
                     </div>
                 </div>
 
@@ -1172,6 +1171,7 @@ function switchPhotoTab(btn, tab) {
                 </div>
             </div>
         </div>
+     </section>
     </form>
 </div>
 
@@ -1273,6 +1273,22 @@ document.addEventListener('DOMContentLoaded', function() {
                             opt.value = model.id;
                             opt.textContent = model.name;
                             modelSelect.appendChild(opt);
+                        });
+                        modelSelect.addEventListener('change', function() {
+                            const selectedModelId = parseInt(this.value);
+                            const modelData = modelSelect.carModelsData.find(m => m.id === selectedModelId);
+
+                                if (modelData) {
+                                    const fuelInput = document.getElementById('fuel-id-input');
+                                     const transInput = document.getElementById('transmission-id-input');
+                                     if (fuelInput) fuelInput.value = modelData.fuel_id;
+                                    if (transInput) transInput.value = modelData.transmission_id;
+
+                                if (fuelInput) fuelInput.value = modelData.fuel_id;
+                                if (transInput) transInput.value = modelData.transmission_id;
+
+                                console.log("Автозаполнение:", modelData.fuel_id, modelData.transmission_id);
+                            }
                         });
                     }
                 }).catch(err => console.error('Ошибка моделей:', err));
