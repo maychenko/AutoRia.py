@@ -81,21 +81,28 @@ def car_detail(request, pk):
         cursor.execute("""
             SELECT 
                 c.*,
-                cb.name  AS brand_name,
-                cm.name  AS model_name,
-                cc.name  AS city_name,
-                cr.name  AS region_name,
                 f.name   AS fuel_name,
-                t.name   AS transmission_name
+                t.name   AS transmission_name,
+                cg.name  AS generation_name,
+                m.name   AS modification_name,
+                tl.name  AS trim_name
             FROM cars c
-            LEFT JOIN cars_brand    cb ON cb.id::text = c.brand
-            LEFT JOIN cars_carmodel cm ON cm.id::text = c.model
-            LEFT JOIN cars_city     cc ON cc.id::text = c.city
-            LEFT JOIN cars_region   cr ON cr.id::text = c.region
-            LEFT JOIN car_specifications cs ON cs.model_id::text = c.model
+            -- 1. Находим ID модели по её текстовому названию из таблицы cars
+            LEFT JOIN cars_carmodel cm ON cm.name = c.model
+
+            -- 2. Через найденную модель выходим на её спецификации (топливо и коробка)
+            LEFT JOIN car_specifications cs ON cs.model_id = cm.id
             LEFT JOIN fuel_types         f  ON f.id = cs.fuel_id
             LEFT JOIN transmission_types t  ON t.id = cs.transmission_id
-            WHERE c.id = %s;
+
+            -- 3. Выходим на поколения, привязанные к этой модели
+            LEFT JOIN cars_generation    cg ON cg.model_id = cm.id
+
+            -- 4. Подтягиваем модификации и комплектации, если они связаны с этим поколением
+            LEFT JOIN cars_modification  m  ON m.generation_id = cg.id
+            LEFT JOIN cars_trimlevel     tl ON tl.generation_id = cg.id
+            WHERE c.id = %s
+            LIMIT 1;
         """, [pk])
 
         row = cursor.fetchone()
@@ -105,17 +112,8 @@ def car_detail(request, pk):
         columns = [col[0] for col in cursor.description]
         car = dict(zip(columns, row))
 
-        # Теперь данные о топливе и коробке доступны здесь:
-        # car['fuel_name']
-        # car['transmission_name']
-        row = cursor.fetchone()
-        if not row:
-            raise Http404("Машина не знайдена")
-
-        columns = [col[0] for col in cursor.description]
-        car = dict(zip(columns, row))
-
-        car['year']     = car.get('year_produced')
+        # Форматирование цен и пробега
+        car['year'] = car.get('year_produced')
         car['price_usd'] = car.get('price', 0)
         car['price_uah'] = int(car['price_usd']) * 45 if car['price_usd'] else 0
 
@@ -124,20 +122,21 @@ def car_detail(request, pk):
         elif not car.get('mileage'):
             car['mileage'] = 'Без пробігу'
 
-        car['brand']        = car.get('brand_name')        or 'Не вказано'
-        car['model']        = car.get('model_name')        or 'Не вказано'
-        car['city']         = car.get('city_name')         or 'Не вказано'
-        car['region']       = car.get('region_name')       or 'Не вказано'
+        # Мапинг имен (берем напрямую из c.brand/model/city/region, так как там уже текст)
+        car['brand'] = car.get('brand') or 'Не вказано'
+        car['model'] = car.get('model') or 'Не вказано'
+        car['city'] = car.get('city') or 'Не вказано'
+        car['region'] = car.get('region') or 'Не вказано'
 
-        car['vin']                 = car.get('vin_code')           or 'Не вказано'
-        car['description']         = car.get('description')        or 'Опис відсутній'
-        car['color']               = car.get('color')              or 'Не вказано'
-        car['body_type']           = car.get('body_type')          or 'Не вказано'
-        car['imported_from']       = car.get('imported_from')      or 'Не вказано'
-        car['accident_history']    = car.get('accident_history')   or 'Не вказано'
-        car['paint_condition']     = car.get('paint_condition')    or 'Не вказано'
-        car['technical_condition'] = car.get('technical_condition')or 'Не вказано'
+        # Если из спецификаций что-то пришло — берем, если нет — оставляем дефолт из c.fuel
+        car['fuel'] = car.get('fuel_name') or car.get('fuel') or 'Не вказано'
+        car['transmission'] = car.get('transmission_name') or car.get('transmission') or 'Не вказано'
 
+        car['generation'] = car.get('generation_name')
+        car['modification'] = car.get('modification_name')
+        car['trim_level'] = car.get('trim_name')
+
+        # Получаем картинки
         cursor.execute("""
             SELECT image_url FROM car_images
             WHERE car_id = %s

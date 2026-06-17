@@ -623,7 +623,8 @@ background: #c0251f;
 .car-name { font-size: 14px; font-weight: 700; color: #1a50a0; margin: 0 0 5px; }
 .car-name:hover { text-decoration: underline; }
 .price-row { display: flex; align-items: baseline; gap: 7px; margin-bottom: 10px; }
-.price-usd { font-size: 19px; font-weight: 700; color: #f07d3a; }
+.price-usd { font-size: 19px; font-weight: 700; color: #5cb942; }
+
 .price-uah { font-size: 12px; color: #888; }
 .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-bottom: 9px; }
 .tech-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #444; }

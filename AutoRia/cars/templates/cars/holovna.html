@@ -429,19 +429,33 @@
             </div>
         </div>
         <div class="car-details">
-            <a href="{% url 'car_detail' car.id %}" class="car-name">{{ car.brand }} {{ car.model }} {{ car.year }}</a>
-            <div class="price-row">
-                <span class="price-usd">{{ car.price_usd }} $</span>
+    <a href="{% url 'car_detail' car.id %}" class="car-name">
+        {{ car.brand }} {{ car.model }} {{ car.year }}
+    </a>
+
+    <div class="price-row">
+        {% if car.price and car.price > 0 %}
+            <span class="price-usd">{{ car.price }} {{ car.currency }}$</span>
+            {% if car.price_uah and car.currency != 'UAH' %}
                 <span class="price-uah">• {{ car.price_uah }} грн</span>
-            </div>
-            <div class="tech-grid">
-                <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> {{ car.mileage }}</div>
-                <div class="tech-item"><i class="fa-solid fa-gears"></i> {{ car.trans_name }}</div>
-                <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel_name }}</div>
-                <div class="tech-item"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
-            </div>
-            <div class="publish-date">{{ car.date }}</div>
-        </div>
+            {% endif %}
+        {% else %}
+            <span class="price-usd" style="color: #666;">Цена не указана</span>
+        {% endif %}
+    </div>
+
+    <div class="tech-grid">
+        <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> {{ car.mileage|default:"Без пробігу" }}</div>
+        <div class="tech-item"><i class="fa-solid fa-gears"></i> {{ car.trans_name|default:"Не вказано" }}</div>
+        <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel_name|default:"Не вказано" }}</div>
+
+        {% if car.city %}
+            <div class="tech-item"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
+        {% endif %}
+    </div>
+
+    <div class="publish-date">{{ car.date }}</div>
+</div>
     </div>
 {% endfor %}
 
