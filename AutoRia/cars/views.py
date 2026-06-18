@@ -455,5 +455,33 @@ from rest_framework.response import Response
 @api_view(['POST'])
 def api_send_code(request):
     email = request.data.get('email')
-    print(f"Код відправлений на {email}") 
+    print(f"Код відправлений на {email}")
     return Response({"status": "code_sent"})
+
+
+import random
+from django.core.cache import cache
+from django.core.mail import send_mail
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+
+
+@csrf_exempt
+def send_code_view(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        email = data.get('email')
+        code = str(random.randint(100000, 999999))
+
+        # Сохраняем код в кэш на 5 минут
+        cache.set(f'code_{email}', code, 300)
+
+        send_mail(
+            'Ваш код підтвердження',
+            f'Ваш код: {code}',
+            'noreply@autoria.com',
+            [email],
+        )
+        return JsonResponse({'status': 'ok'})
+    return JsonResponse({'error': 'invalid method'}, status=400)

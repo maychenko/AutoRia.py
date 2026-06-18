@@ -21,5 +21,6 @@ urlpatterns = [
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/login/', api_login, name='api_login'),
     path('api/my-profile-data/', views.my_profile_data, name='my_profile_data'),
-    path('api/register/', api_register, name='api_register')
+    path('api/register/', api_register, name='api_register'),
+    path('api/send-code/', views.send_code_view, name='send_code')
 ]

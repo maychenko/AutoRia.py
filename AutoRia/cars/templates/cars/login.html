@@ -327,6 +327,45 @@ function togglePwd1() {
     input.type = (input.type === 'password') ? 'text' : 'password';
     icon.className = (input.type === 'password') ? 'fa-regular fa-eye login-input-icon' : 'fa-regular fa-eye-slash login-input-icon';
 }
+
+
+
+async function handleRegisterNext() {
+    const email = document.getElementById('reg-email').value;
+
+    const response = await fetch('/api/send-code/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') // Нужно для Django
+        },
+        body: JSON.stringify({ email: email })
+    });
+
+    if (response.ok) {
+        document.getElementById('step-3').style.display = 'none';
+        document.getElementById('step-confirm').style.display = 'block';
+        document.getElementById('display-email').innerText = email;
+    } else {
+        alert("Помилка відправки!");
+    }
+}
+
+// Функция для получения CSRF токена Django
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
 </script>
 
 
