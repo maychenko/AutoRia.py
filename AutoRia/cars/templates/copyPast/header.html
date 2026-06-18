@@ -1,0 +1,44 @@
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<header class="site-header">
+    <div class="header-inner-wrap">
+        <div class="header-left">
+            <a href="/AutoRia/cars/static" class="logo-block">
+                <span class="logo-auto">auto</span><span class="logo-ria">RIA</span>
+            </a>
+            <nav class="main-nav">
+                <span>Вживані авто</span>
+                <span>Нові авто</span>
+                <span class="nav-arrow">Все для авто <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></span>
+                <span>GARAGE AUTO.RIA</span>
+                <span>Підтримка 24/7</span>
+            </nav>
+        </div>
+        <div class="header-right">
+    <a href="#" class="header-icon-btn" style="position:relative;">
+        <i class="fa-solid fa-magnifying-glass" style="font-size:18px;"></i>
+        <span style="position:absolute; top:-6px; right:-8px; background:#e02020; color:#fff; font-size:9px; font-weight:700; border-radius:4px; padding:1px 4px; line-height:1.4;">NEW</span>
+    </a>
+    <a href="#" class="header-icon-btn">
+        <i class="fa-regular fa-heart" style="font-size:18px;"></i>
+    </a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile' %}" class="header-icon-btn">
+        <span style="width:28px; height:28px; border-radius:50%; border:2px solid #6e7173; display:inline-flex; align-items:center; justify-content:center; color:#757f81;">
+            <i class="fa-solid fa-user" style="font-size:14px;"></i>
+        </span>
+    </a>
+{% else %}
+    <a href="{% url 'login' %}" class="header-icon-btn">
+        <span style="width:28px; height:28px; border-radius:50%; border:2px solid #aaa; display:inline-flex; align-items:center; justify-content:center;">
+            <i class="fa-regular fa-user" style="font-size:14px;"></i>
+        </span>
+    </a>
+{% endif %}
+    <button class="btn-add-auto" style="font-size:15px; padding:10px 20px;">+ Продати авто</button>
+</div>
+    </div>
+</header>
+
+<div class="donation-bar">
+    <a href="#">🇺🇦 Донат до донату – автівка на фронт! Подвоїмо кожну гривню!</a>
+</div>

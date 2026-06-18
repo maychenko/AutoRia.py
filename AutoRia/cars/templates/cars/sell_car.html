@@ -1,4 +1,7 @@
 {% load static %}
+
+
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -9,50 +12,8 @@
 </head>
 <body>
 
-<div class="top-bar">
-    <div class="top-bar-inner">
-        <div class="top-bar-left">
-            <a href="#">RIA.com</a>
-            <a href="#" class="active">Автомобілі</a>
-            <a href="#">Нерухомість</a>
-            <a href="#">Автозапчастини</a>
-            <a href="#" style="color:#1a50a0;font-weight:600;">🇺🇦 Збір на авто для ЗСУ</a>
-        </div>
-        <div class="top-bar-right">
-            <a href="#" class="top-bar-icon"><i class="fa-regular fa-heart"></i></a>
-            <a href="#" class="top-bar-icon" style="position:relative;">
-                <i class="fa-regular fa-bell"></i>
-                <span class="notif-badge">1</span>
-            </a>
-            <a href="{% url 'login' %}" class="top-bar-cabinet active">
-                <span class="cabinet-avatar"><i class="fa-regular fa-user"></i></span>
-                Особистий кабінет
-            </a>
-        </div>
-    </div>
-</div>
 
-<div class="main-header">
-    <div class="main-header-inner">
-        <a href="#" class="site-logo">
-            <span class="logo-auto">auto</span>
-            <span class="logo-ria-h"><span class="logo-flag"></span>RIA</span>
-        </a>
-        <nav class="main-nav-h">
-            <a href="#">Вживані авто</a>
-            <a href="#">Нові авто</a>
-            <a href="#">Новини</a>
-            <a href="#">Все для авто <i class="fa-solid fa-caret-down" style="font-size:10px;"></i></a>
-        </nav>
-        <a href="#" class="btn-sell-h">+ Продати авто</a>
-    </div>
-</div>
-
-<div class="donation-bar-h">
-    <div class="donation-bar-inner">
-        <a href="#">🇺🇦 Донатьте на авто для ЗСУ, AUTO.RIA подвоїть будь-яку суму</a>
-    </div>
-</div>
+{% include 'copyPast/header2.html' %}
 
 <div class="container">
     <h1>Додавання оголошення</h1>
@@ -1174,6 +1135,7 @@ function switchPhotoTab(btn, tab) {
      </section>
     </form>
 </div>
+
 
 <footer class="mini-footer">
     <div class="footer-left">

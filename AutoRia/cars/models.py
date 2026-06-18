@@ -1,6 +1,42 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+
+
+class Car(models.Model):
+    transport_type = models.CharField(max_length=255)
+    brand = models.CharField(max_length=255)
+    model = models.CharField(max_length=255)
+    year_produced = models.IntegerField()
+    mileage = models.IntegerField()
+    body_type = models.CharField(max_length=255)
+
+    region = models.CharField(max_length=255)
+    city = models.CharField(max_length=255)
+    is_owner = models.BooleanField()
+    seller_phone = models.CharField(max_length=255)
+
+    accident_history = models.CharField(max_length=255)
+    paint_condition = models.CharField(max_length=255)
+    technical_condition = models.CharField(max_length=255)
+
+    opt_conditioner = models.CharField(max_length=255)
+    opt_window_lifters = models.CharField(max_length=255)
+    opt_power_steering = models.CharField(max_length=255)
+    opt_headlights = models.CharField(max_length=255)
+
+    price = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=10)
+    price_not_cleared = models.BooleanField()
+    price_bargain = models.BooleanField()
+
+    class Meta:
+        db_table = 'cars'
+        managed = False
+
+
+
+
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
@@ -76,4 +112,44 @@ class TrimLevel(models.Model):
     def __str__(self):
         return self.name
 
+
+from django.db import models
+
+
+class CarImage(models.Model):
+
+    car = models.ForeignKey(Car, on_delete=models.CASCADE, db_column='car_id', related_name='images')
+    image_url = models.TextField()
+    is_main = models.BooleanField()
+
+    class Meta:
+        db_table = 'car_images'
+        managed = False
+
+    def __str__(self):
+        return self.image_url
+
+
+class FuelTypes(models.Model):
+    name = models.CharField(max_length=255)
+    class Meta:
+        db_table = 'fuel_types'
+        managed = False
+
+class TransmissionTypes(models.Model):
+    name = models.CharField(max_length=255)
+    class Meta:
+        db_table = 'transmission_types'
+        managed = False
+
+
+class CarSpecifications(models.Model):
+
+    car = models.OneToOneField(Car, on_delete=models.CASCADE, db_column='model_id', related_name='specifications')
+    fuel = models.ForeignKey('FuelTypes', on_delete=models.CASCADE, db_column='fuel_id')
+    transmission = models.ForeignKey('TransmissionTypes', on_delete=models.CASCADE, db_column='transmission_id')
+
+    class Meta:
+        db_table = 'car_specifications'
+        managed = False
 

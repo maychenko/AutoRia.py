@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <link rel="stylesheet" href="{% static 'cars/css/style2.css' %}">
+    <style>
+        .error-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 60vh;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        h1 { font-size: 80px; color: #e02020; margin: 0; }
+        p { font-size: 20px; color: #333; margin: 10px 0; }
+        a { color: #0972b5; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    {% include 'copyPast/header.html' %}
+
+    <div class="error-wrapper">
+        <h1>404</h1>
+        <p>{{ message|default:"Сторінку не знайдено" }}</p>
+        <a href="/">← Повернутися на головну</a>
+    </div>
+
+    {% include 'copyPast/footer.html' %}
+</body>
+</html>

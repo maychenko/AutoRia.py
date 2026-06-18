@@ -1,4 +1,6 @@
+
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -9,51 +11,8 @@
 </head>
 <body>
 
-<div class="top-bar">
-    <div class="top-bar-inner">
-        <div class="top-bar-left">
-            <a href="#">RIA.com</a>
-            <a href="#" class="active">Автомобілі</a>
-            <a href="#">Нерухомість</a>
-            <a href="#">Автозапчастини</a>
-            <a href="#" style="color:#1a50a0;font-weight:600;">🇺🇦 Збір на авто для ЗСУ</a>
-        </div>
-        <div class="top-bar-right">
-            <a href="#" class="top-bar-icon"><i class="fa-regular fa-heart"></i></a>
-            <a href="#" class="top-bar-icon" style="position:relative;">
-                <i class="fa-regular fa-bell"></i>
-                <span class="notif-badge">1</span>
-            </a>
-            <a href="{% url 'profile' %}" class="top-bar-cabinet active">
-                <span class="cabinet-avatar"><i class="fa-regular fa-user"></i></span>
-                Особистий кабінет
-            </a>
-        </div>
-    </div>
-</div>
 
-<div class="main-header">
-    <div class="main-header-inner">
-        <a href="#" class="site-logo">
-            <span class="logo-auto">auto</span>
-            <span class="logo-ria-h"><span class="logo-flag"></span>RIA</span>
-        </a>
-        <nav class="main-nav-h">
-            <a href="#">Вживані авто</a>
-            <a href="#">Нові авто</a>
-            <a href="#">Новини</a>
-            <a href="#">Все для авто <i class="fa-solid fa-caret-down" style="font-size:10px;"></i></a>
-        </nav>
-        <a href="#" class="btn-sell-h">+ Продати авто</a>
-    </div>
-</div>
-
-<div class="donation-bar-h">
-    <div class="donation-bar-inner">
-        <a href="#">🇺🇦 Донатьте на авто для ЗСУ, AUTO.RIA подвоїть будь-яку суму</a>
-    </div>
-</div>
-
+{% include 'copyPast/header2.html' %}
 
 <div class="profile-page">
     <div class="profile-inner">
@@ -159,10 +118,9 @@
                         <i class="fa-solid fa-gear"></i>
                         Налаштування
                     </a>
-                    <a href="{% url 'login' %}" class="sidebar-nav-item sidebar-logout">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                        Вихід
-                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="sidebar-nav-item sidebar-logout">Вихід</a>
+                    {% endif %}
                 </nav>
             </div>
 
@@ -426,145 +384,7 @@ startTimer();
     <span class="chat-fab-badge"></span>
 </button>
 
-
-
-<button class="chat-fab" onclick="alert('Чат-бот скоро!')">
-    <i class="fa-regular fa-message"></i>
-    <span class="chat-fab-badge"></span>
-</button>
-
-
-<div class="app-section">
-    <div class="app-section-inner">
-
-
-        <div class="app-top-row">
-            <div class="app-left">
-               <h2 class="app-title">AUTO.RIA<br>у вашому смартфоні</h2>
-                <p class="app-desc">Все для купівлі та продажу авто<br>в додатку AUTO.RIA</p>
-                <div class="app-buttons">
-    <a href="https://apps.apple.com/ua/app/auto-ria-cars-for-sale/id1083363297?l=uk" class="app-btn app-btn-black" target="_blank">
-        <i class="fa-brands fa-apple"></i>
-        <div><div class="app-btn-small">ЗАВАНТАЖИТИ З</div><div class="app-btn-big">App Store</div></div>
-    </a>
-    <a href="https://play.google.com/store/apps/details?id=com.ria.auto&hl=uk" class="app-btn app-btn-black" target="_blank">
-
-<svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-    <path d="M3 20.5v-17l11 8.5-11 8.5z" fill="#EA4335"/>
-    <path d="M3 3.5l9.5 5.5-9.5 5.5V3.5z" fill="#FBBC04"/>
-    <path d="M3 14.5l9.5-5.5L21 12l-8.5 2.5L3 20.5v-6z" fill="#34A853"/>
-    <path d="M21 12L12.5 9 3 3.5 14 12l-1.5 2.5L21 12z" fill="#4285F4"/>
-</svg>
-        <div><div class="app-btn-small">ЗАВАНТАЖИТИ З</div><div class="app-btn-big">Google Play</div></div>
-    </a>
-    <a href="https://appgallery.huawei.com/app/C101464449" class="app-btn app-btn-black" target="_blank">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" flex-shrink="0">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="#CF0A2C"/>
-            <path d="M12 5.5c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5 6.5-2.91 6.5-6.5S15.59 5.5 12 5.5z" fill="#fff"/>
-            <path d="M14.5 9.5h-5v5h5v-5z" fill="#CF0A2C"/>
-        </svg>
-        <div><div class="app-btn-small">ДОСЛІДЖУЙ</div><div class="app-btn-big">AppGallery</div></div>
-    </a>
-</div>
-            </div>
-
-
-            <div class="app-phones">
-                <img src="https://cdn.riastatic.com/docs/pictures/common/1/124/12402/12402.webp" alt="AUTO.RIA App">
-            </div>
-
-
-            <div class="app-social">
-                <p class="app-social-title">Приєднуйтесь до спільноти<br>автолюбителів AUTO.RIA</p>
-                <div class="app-social-icons">
-                    <a href="https://www.facebook.com/AUTORIAcom" class="social-icon social-fb" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/auto_ria_com/" class="social-icon social-ig" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="https://www.youtube.com/channel/UCNILl5ht9pjREG0sdwtV96w" class="social-icon social-yt" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-                    <a href="https://twitter.com/AUTO_RIA_com" class="social-icon social-tw" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="https://t.me/joinchat/AAAAAEwsRgG1JhYODmUWXA" class="social-icon social-tg" target="_blank"><i class="fa-brands fa-telegram"></i></a>
-                </div>
-            </div>
-        </div>
-
-       </div>
-</div>
-
-
-<div class="app-bottom-row-wrap">
-<div class="app-section-inner">
-<div class="app-divider"></div>
-<div class="app-bottom-row">
-
-            <div class="footer-links-col">
-                <h4><a href="#">Вживані авто</a></h4>
-                <p><a href="#">Автодилери</a> • <a href="#">Електромобілі</a> • <a href="#">Пригнані авто</a><br><a href="#">Нерозмитнені авто</a> • <a href="#">GARAGE AUTO.RIA</a></p>
-                <h4><a href="#">Нові авто</a></h4>
-                <p><a href="#">Автосалони</a> • <a href="#">Мотосалони</a> • <a href="#">Спецтехніка</a><br><a href="#">Нові Електромобілі</a> • <a href="#">Автоцентр AUTO.RIA</a></p>
-                <h4><a href="#">Сільгосптехніка</a></h4>
-                <p><a href="#">Нова</a> • <a href="#">Вживані</a> • <a href="#">Оренда</a> • <a href="#">Послуги</a></p>
-                <h4><a href="#">Всі послуги для авто</a></h4>
-                <p><a href="#">СТО</a></p>
-                <h4><a href="#">Сервіси</a></h4>
-                <p><a href="#">Калькулятор розмитнення</a> • <a href="#">Порівняння авто</a><br><a href="#">Ціни на пальне</a> • <a href="#">Автотерміни</a> • <a href="#">Фінансування авто</a></p>
-            </div>
-
-
-            <div class="footer-links-col">
-                <h4><a href="#">Новини</a></h4>
-                <p><a href="#">Тест-драйви</a> • <a href="#">Електромобілі</a> • <a href="#">Розмитнення</a><br><a href="#">Онлайн-журнал</a> • <a href="#">Як підготувати авто до зими</a></p>
-                <div class="footer-single-links">
-                    <a href="#">Відгуки про авто</a>
-                    <a href="#">Авто Лідер</a>
-                    <a href="#">RIA.com для бізнесу</a>
-                    <a href="#">RIA.com Marketplaces</a>
-                    <a href="#">API для розробників</a>
-                    <a href="#">Вікіпедія про AUTO.RIA</a>
-                    <a href="#">Банк ідей</a>
-                    <a href="#">Мапа сайту</a>
-                    <a href="#">Партнерська ініціатива - Біле світло</a>
-                </div>
-            </div>
-
-
-            <div class="footer-support-col">
-                <div class="support-managers">
-                    <img src="https://css.riastatic.com/images/demo/managers.webp" alt="Managers" class="managers-img">
-                    <a href="https://help.ria.com/" class="support-link" target="_blank">Допомога по сайту<br>AUTO.RIA.com →</a>
-                </div>
-                <div class="support-messengers">
-                    <a href="https://t.me/HelpRIA_bot" class="msg-btn msg-tg" target="_blank"><i class="fa-brands fa-telegram"></i></a>
-                    <a href="https://www.messenger.com/t/207201232627998/" class="msg-btn msg-fb" target="_blank"><i class="fa-brands fa-facebook-messenger"></i></a>
-                    <a href="viber://pa?chatURI=riacom" class="msg-btn msg-vb" target="_blank"><i class="fa-brands fa-viber"></i></a>
-                    <a href="https://help.ria.com/#contact_us" class="msg-btn msg-mail" target="_blank"><i class="fa-regular fa-envelope"></i></a>
-                    <a href="https://help.ria.com/#call_us" class="msg-btn msg-phone" target="_blank"><i class="fa-solid fa-phone"></i></a>
-                </div>
-                <a href="https://help.ria.com/" class="btn-write-us" target="_blank">Написати нам</a>
-                <div class="footer-legal-links">
-                    <a href="#">Безпечні угоди</a>
-                    <a href="#">Угода про надання послуг</a>
-                    <a href="#">Допомога по сайту AUTO.RIA.com</a>
-                    <a href="#">Політика приватності</a>
-                    <a href="#">Вакансії AUTO.RIA</a>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</div>
-
-
-<footer class="site-footer-bottom">
-    <div class="footer-bottom-inner">
-        <div class="footer-logo-small">
-            <img src="https://cdn.riastatic.com/docs/pictures/common/0/84/8454/8454.svg" alt="RIA" width="40">
-            <span>© 2014-2026 RIA.com</span>
-        </div>
-        <div class="footer-lang-switcher">
-            <a href="#" class="lang-active">Укр</a>
-            <a href="#">Рус</a>
-        </div>
-    </div>
-</footer>
+{% include 'copyPast/footerApp.html' %}
 
 
 
@@ -575,7 +395,7 @@ fetch('/api/my-profile-data/', {
 .then(res => res.json())
 .then(data => {
     console.log("Данные юзера:", data);
-    
+
     const nameEl = document.getElementById('username');
     if (nameEl) nameEl.innerText = data.username;
 

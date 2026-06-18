@@ -6,56 +6,11 @@
     <title>Вхід на сайт — AUTO.RIA</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'cars/css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'cars/css/style2.css' %}">
 </head>
 <body>
 
-<!-- TOP BAR -->
-<div class="top-bar">
-    <div class="top-bar-inner">
-        <div class="top-bar-left">
-            <a href="#">RIA.com</a>
-            <a href="#" class="active">Автомобілі</a>
-            <a href="#">Нерухомість</a>
-            <a href="#">Автозапчастини</a>
-            <a href="#" style="color:#1a50a0;font-weight:600;">🇺🇦 Збір на авто для ЗСУ</a>
-        </div>
-        <div class="top-bar-right">
-            <a href="#" class="top-bar-icon"><i class="fa-regular fa-heart"></i></a>
-            <a href="#" class="top-bar-icon" style="position:relative;">
-                <i class="fa-regular fa-bell"></i>
-                <span class="notif-badge">1</span>
-            </a>
-            <a href="{% url 'login' %}" class="top-bar-cabinet active">
-                <span class="cabinet-avatar"><i class="fa-regular fa-user"></i></span>
-                Особистий кабінет
-            </a>
-        </div>
-    </div>
-</div>
-
-<!-- MAIN HEADER -->
-<div class="main-header">
-    <div class="main-header-inner">
-        <a href="#" class="site-logo">
-            <span class="logo-auto">auto</span>
-            <span class="logo-ria-h"><span class="logo-flag"></span>RIA</span>
-        </a>
-        <nav class="main-nav-h">
-            <a href="#">Вживані авто</a>
-            <a href="#">Нові авто</a>
-            <a href="#">Новини</a>
-            <a href="#">Все для авто <i class="fa-solid fa-caret-down" style="font-size:10px;"></i></a>
-        </nav>
-        <a href="#" class="btn-sell-h">+ Продати авто</a>
-    </div>
-</div>
-
-<!-- DONATION BAR -->
-<div class="donation-bar-h">
-    <div class="donation-bar-inner">
-        <a href="#">🇺🇦 Донатьте на авто для ЗСУ, AUTO.RIA подвоїть будь-яку суму</a>
-    </div>
-</div>
+{% include 'copyPast/header.html' %}
 
 <!-- LOGIN PAGE -->
 <div class="login-page-outer">
@@ -199,18 +154,18 @@
     <h2>Реєстрація на сайті <span style="color:#e02020;">AUTO.RIA</span></h2>
     <p style="font-size: 14px; margin-bottom: 20px; color: #555;">
         На ваш емейл <strong id="display-email"></strong><br>
-        протягом хвилини прийде лист з <strong>паролем</strong>
+        протягом хвилини прийде лист з <strong>кодом</strong>
     </p>
 
-    <div class="login-input-wrap"><input class="login-input" type="text" placeholder="Введіть код з листа"></div>
-    <div class="login-input-wrap"><input class="login-input" type="password" placeholder="Введіть новий пароль"></div>
-    <div class="login-input-wrap"><input class="login-input" type="password" placeholder="Повторіть новий пароль"></div>
+    <div class="login-input-wrap"><input class="login-input" id="code-input" type="text" placeholder="Введіть код з листа"></div>
+    <div class="login-input-wrap"><input class="login-input" id="password-input" type="password" placeholder="Введіть новий пароль"></div>
+    <div class="login-input-wrap"><input class="login-input" id="confirm-password-input" type="password" placeholder="Повторіть новий пароль"></div>
 
-    <button class="btn-login" style="background: #79a900;">Продовжити</button>
+    <button class="btn-login" onclick="handleConfirm()" style="background: #79a900; cursor:pointer;">Продовжити</button>
 
     <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
-        <a href="#" style="color: #1a50a0; text-decoration: none; font-size: 14px;">Вказати інший номер або емейл</a><br>
-        <a href="#" style="color: #1a50a0; text-decoration: none; font-size: 14px;">Вже зареєстровані?</a>
+         <a href="#" class="already-registered" onclick="event.preventDefault(); goStep1()">Вказати інший номер або емейл</a>
+         <a href="#" class="already-registered" onclick="event.preventDefault(); goStep1()">Вже зареєстровані?</a>
     </div>
 
     <div class="step-footer">
@@ -228,18 +183,54 @@
     </div>
 </div>
 
-                <!-- ШАГ забули пароль -->
-                <div id="step-forgot" style="display:none;">
-                    <h2>Відновлення пароля <span style="color:#e02020;">AUTO.RIA</span></h2>
-                    <div class="forgot-icon-row">
-                        <div class="forgot-lock-icon"><i class="fa-solid fa-lock"></i></div>
-                        <p class="forgot-desc">Для відновлення пароля, введіть Ваш <strong>телефон</strong> чи <strong>e-mail</strong>, які Ви вказували при реєстрації.</p>
-                    </div>
-                    <div class="login-input-wrap"><input class="login-input" type="text" placeholder="Телефон або e-mail"></div>
-                    <button class="btn-login">Продовжити</button>
-                    <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
-                    <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
-                </div>
+              <!-- ШАГ забули пароль -->
+<div id="step-forgot" style="display:none;">
+    <h2>Відновлення пароля <span style="color:#e02020;">AUTO.RIA</span></h2>
+
+    <!-- Крок 1: Ввід email (як на image_e2a975) -->
+    <div id="forgot-step-1">
+        <div style="display: flex; align-items: flex-start; margin: 20px 0; gap: 15px;">
+            <i class="fa-solid fa-lock" style="font-size: 40px; color: #d1d1d1; margin-top: 5px;"></i>
+            <p class="forgot-desc" style="margin: 0; font-size: 14px; line-height: 1.4;">
+                Для відновлення пароля, введіть Ваш <strong>телефон</strong> чи <strong>e-mail</strong>, які Ви вказували при реєстрації.
+            </p>
+        </div>
+
+        <div class="login-input-wrap">
+            <input class="login-input" id="forgot-email" type="text" placeholder="Телефон або e-mail">
+        </div>
+        <button class="btn-login" onclick="handleForgotSendCode()" style="margin-bottom: 20px;">Продовжити</button>
+        <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
+    </div>
+
+    <!-- Крок 2: Повідомлення про успіх (як на image_e2a4de) -->
+    <div id="forgot-step-2" style="display:none; text-align: left;">
+        <div style="display: flex; align-items: flex-start; margin: 20px 0; gap: 15px;">
+            <i class="fa-solid fa-lock" style="font-size: 40px; color: #d1d1d1; margin-top: 5px;"></i>
+            <p class="forgot-desc" style="margin: 0; font-size: 15px; line-height: 1.4;">
+                На Ваш Email<br>
+                <strong id="sent-email-display" style="color: #333;"></strong><br>
+                протягом хвилини прийде лист з посиланням для відновлення паролю.<br>
+                <strong>Перейдіть по посиланню в листі.</strong>
+            </p>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        <div style="text-align: center;">
+            <a href="#" style="color: #0972b5; text-decoration: none; font-size: 14px;" onclick="event.preventDefault(); resetForgotForm()">Надіслати на інший email</a>
+        </div>
+    </div>
+
+    <!-- Блок підтримки (завжди видимий) -->
+    <div class="login-help" style="margin-top: 30px; font-size: 13px; text-align: left;">
+        <p style="margin: 0; font-weight: bold; color: #333;">Виникли питання?</p>
+        <p style="margin: 5px 0 10px 0; color: #0972b5;">Служба турботи про користувачів:</p>
+        <div style="display: flex; align-items: flex-start; gap: 8px; color: #666;">
+            <i class="fa-solid fa-mobile-screen"></i>
+            <span>(067) 431-82-29, (093) 170-77-40,<br>(050) 416-86-88, 0-800-21-00-12,<br>(0432) 503-100</span>
+        </div>
+    </div>
+</div>
 
             </div>
         </div>
@@ -253,7 +244,7 @@ var steps = ['step-1', 'step-2', 'step-password', 'step-3', 'step-forgot', 'step
 
 // 2. Функция скрытия всех блоков
 function hideAll() {
-    steps.forEach(function(id){
+    steps.forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
@@ -264,6 +255,7 @@ function goStep1() { hideAll(); document.getElementById('step-1').style.display 
 function goStep2() { hideAll(); document.getElementById('step-2').style.display = 'block'; }
 function goStep3() { hideAll(); document.getElementById('step-3').style.display = 'block'; }
 function goStepForgot() { hideAll(); document.getElementById('step-forgot').style.display = 'block'; }
+function showForgot() { hideAll(); document.getElementById('step-forgot').style.display = 'block'; }
 
 function goStepConfirm() {
     hideAll();
@@ -341,13 +333,15 @@ async function handleRegisterNext() {
         },
         body: JSON.stringify({ email: email })
     });
+    const result = await response.json();
 
     if (response.ok) {
         document.getElementById('step-3').style.display = 'none';
         document.getElementById('step-confirm').style.display = 'block';
         document.getElementById('display-email').innerText = email;
+        showStep(2);
     } else {
-        alert("Помилка відправки!");
+        alert(result.message || "Помилка: користувач вже зареєстрований!");
     }
 }
 
@@ -366,6 +360,132 @@ function getCookie(name) {
     }
     return cookieValue;
 }
+async function handleConfirm() {
+    // ВАЖНО: берем данные из полей 1-го шага, так как они уже есть в DOM
+    const email = document.getElementById('reg-email').value;
+    const firstName = document.getElementById('reg-name').value;
+    const lastName = document.getElementById('reg-surname').value;
+
+    // Данные из 2-го шага
+    const code = document.getElementById('code-input').value;
+    const password = document.getElementById('password-input').value;
+
+    const response = await fetch('/api/verify-code/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            email: email,
+            code: code,
+            password: password,
+            first_name: firstName,
+            last_name: lastName
+        })
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+        alert("Реєстрація успішна!");
+        window.location.href = "/profile/"; // Переход на главную
+    } else {
+        alert(result.message); // Показывает "Цей e-mail вже зареєстрований!"
+    }
+
+
+async function handleResetPassword() {
+    const email = document.getElementById('forgot-email').value;
+    const code = document.getElementById('forgot-code').value;
+    const password = document.getElementById('forgot-password').value;
+
+    const response = await fetch('/api/reset-password-verify/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({ email: email, code: code, password: password })
+    });
+
+    if (response.ok) {
+        alert("Пароль успішно змінено! Тепер ви можете увійти.");
+        goStep1(); // Возвращаемся на экран логина
+    } else {
+        alert("Невірний код або помилка.");
+    }
+}
+
+    // Переход на экран восстановления
+function showForgot() {
+    document.getElementById('step-1').style.display = 'none';
+    document.getElementById('step-forgot').style.display = 'block';
+}
+
+// Отправка кода восстановления
+async function handleForgotSubmit() {
+    const email = document.querySelector('#step-forgot .login-input').value;
+
+    const response = await fetch('/api/forgot-password-send/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({ email: email })
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+        alert("Код для відновлення надіслано на ваш email!");
+        // Здесь можно показать поле для ввода кода и нового пароля
+    } else {
+        alert(result.message);
+    }
+}
+
+}
+
+async function handleForgotSendCode() {
+    const email = document.getElementById('forgot-email').value;
+    const response = await fetch('/api/forgot-password-send/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({ email: email })
+    });
+    if (response.ok) {
+        document.getElementById('forgot-step-1').style.display = 'none';
+        document.getElementById('sent-email-display').innerText = email;
+        document.getElementById('forgot-step-2').style.display = 'block';
+    } else {
+        const result = await response.json();
+        alert(result.message || "Помилка: користувача не знайдено.");
+    }
+}
+
+function resetForgotForm() {
+    document.getElementById('forgot-step-2').style.display = 'none';
+    document.getElementById('forgot-email').value = '';
+    document.getElementById('forgot-step-1').style.display = 'block';
+}
+
+async function handleLogin() {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+
+    const response = await fetch('/api/login/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') // Обов'язково для Django
+        },
+        body: JSON.stringify({ email: email, password: password })
+    });
+
+    if (response.ok) {
+        window.location.href = "/profile/"; // Тепер перехід працюватиме, бо кука вже встановлена
+    } else {
+        alert("Помилка логіну");
+    }
+}
+
+
+
 </script>
 
 
@@ -375,138 +495,17 @@ function getCookie(name) {
 </button>
 
 
-<div class="app-section">
-    <div class="app-section-inner">
 
+{% include 'copyPast/footerApp.html' %}
 
-        <div class="app-top-row">
-
-            <div class="app-left">
-               <h2 class="app-title">AUTO.RIA<br>у вашому смартфоні</h2>
-                <p class="app-desc">Все для купівлі та продажу авто<br>в додатку AUTO.RIA</p>
-                <div class="app-buttons">
-    <a href="https://apps.apple.com/ua/app/auto-ria-cars-for-sale/id1083363297?l=uk" class="app-btn app-btn-black" target="_blank">
-        <i class="fa-brands fa-apple"></i>
-        <div><div class="app-btn-small">ЗАВАНТАЖИТИ З</div><div class="app-btn-big">App Store</div></div>
-    </a>
-    <a href="https://play.google.com/store/apps/details?id=com.ria.auto&hl=uk" class="app-btn app-btn-black" target="_blank">
-<svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-    <path d="M3 20.5v-17l11 8.5-11 8.5z" fill="#EA4335"/>
-    <path d="M3 3.5l9.5 5.5-9.5 5.5V3.5z" fill="#FBBC04"/>
-    <path d="M3 14.5l9.5-5.5L21 12l-8.5 2.5L3 20.5v-6z" fill="#34A853"/>
-    <path d="M21 12L12.5 9 3 3.5 14 12l-1.5 2.5L21 12z" fill="#4285F4"/>
-</svg>
-        <div><div class="app-btn-small">ЗАВАНТАЖИТИ З</div><div class="app-btn-big">Google Play</div></div>
-    </a>
-    <a href="https://appgallery.huawei.com/app/C101464449" class="app-btn app-btn-black" target="_blank">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" flex-shrink="0">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="#CF0A2C"/>
-            <path d="M12 5.5c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5 6.5-2.91 6.5-6.5S15.59 5.5 12 5.5z" fill="#fff"/>
-            <path d="M14.5 9.5h-5v5h5v-5z" fill="#CF0A2C"/>
-        </svg>
-        <div><div class="app-btn-small">ДОСЛІДЖУЙ</div><div class="app-btn-big">AppGallery</div></div>
-    </a>
-</div>
-            </div>
-
-
-            <div class="app-phones">
-                <img src="https://cdn.riastatic.com/docs/pictures/common/1/124/12402/12402.webp" alt="AUTO.RIA App">
-            </div>
-
-
-            <div class="app-social">
-                <p class="app-social-title">Приєднуйтесь до спільноти<br>автолюбителів AUTO.RIA</p>
-                <div class="app-social-icons">
-                    <a href="https://www.facebook.com/AUTORIAcom" class="social-icon social-fb" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/auto_ria_com/" class="social-icon social-ig" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="https://www.youtube.com/channel/UCNILl5ht9pjREG0sdwtV96w" class="social-icon social-yt" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-                    <a href="https://twitter.com/AUTO_RIA_com" class="social-icon social-tw" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="https://t.me/joinchat/AAAAAEwsRgG1JhYODmUWXA" class="social-icon social-tg" target="_blank"><i class="fa-brands fa-telegram"></i></a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="app-bottom-row-wrap">
-<div class="app-section-inner">
-<div class="app-divider"></div>
-<div class="app-bottom-row">
-            <div class="footer-links-col">
-                <h4><a href="#">Вживані авто</a></h4>
-                <p><a href="#">Автодилери</a> • <a href="#">Електромобілі</a> • <a href="#">Пригнані авто</a><br><a href="#">Нерозмитнені авто</a> • <a href="#">GARAGE AUTO.RIA</a></p>
-                <h4><a href="#">Нові авто</a></h4>
-                <p><a href="#">Автосалони</a> • <a href="#">Мотосалони</a> • <a href="#">Спецтехніка</a><br><a href="#">Нові Електромобілі</a> • <a href="#">Автоцентр AUTO.RIA</a></p>
-                <h4><a href="#">Сільгосптехніка</a></h4>
-                <p><a href="#">Нова</a> • <a href="#">Вживані</a> • <a href="#">Оренда</a> • <a href="#">Послуги</a></p>
-                <h4><a href="#">Всі послуги для авто</a></h4>
-                <p><a href="#">СТО</a></p>
-                <h4><a href="#">Сервіси</a></h4>
-                <p><a href="#">Калькулятор розмитнення</a> • <a href="#">Порівняння авто</a><br><a href="#">Ціни на пальне</a> • <a href="#">Автотерміни</a> • <a href="#">Фінансування авто</a></p>
-            </div>
-
-            <div class="footer-links-col">
-                <h4><a href="#">Новини</a></h4>
-                <p><a href="#">Тест-драйви</a> • <a href="#">Електромобілі</a> • <a href="#">Розмитнення</a><br><a href="#">Онлайн-журнал</a> • <a href="#">Як підготувати авто до зими</a></p>
-                <div class="footer-single-links">
-                    <a href="#">Відгуки про авто</a>
-                    <a href="#">Авто Лідер</a>
-                    <a href="#">RIA.com для бізнесу</a>
-                    <a href="#">RIA.com Marketplaces</a>
-                    <a href="#">API для розробників</a>
-                    <a href="#">Вікіпедія про AUTO.RIA</a>
-                    <a href="#">Банк ідей</a>
-                    <a href="#">Мапа сайту</a>
-                    <a href="#">Партнерська ініціатива - Біле світло</a>
-                </div>
-            </div>
-
-            <div class="footer-support-col">
-                <div class="support-managers">
-                    <img src="https://css.riastatic.com/images/demo/managers.webp" alt="Managers" class="managers-img">
-                    <a href="https://help.ria.com/" class="support-link" target="_blank">Допомога по сайту<br>AUTO.RIA.com →</a>
-                </div>
-                <div class="support-messengers">
-                    <a href="https://t.me/HelpRIA_bot" class="msg-btn msg-tg" target="_blank"><i class="fa-brands fa-telegram"></i></a>
-                    <a href="https://www.messenger.com/t/207201232627998/" class="msg-btn msg-fb" target="_blank"><i class="fa-brands fa-facebook-messenger"></i></a>
-                    <a href="viber://pa?chatURI=riacom" class="msg-btn msg-vb" target="_blank"><i class="fa-brands fa-viber"></i></a>
-                    <a href="https://help.ria.com/#contact_us" class="msg-btn msg-mail" target="_blank"><i class="fa-regular fa-envelope"></i></a>
-                    <a href="https://help.ria.com/#call_us" class="msg-btn msg-phone" target="_blank"><i class="fa-solid fa-phone"></i></a>
-                </div>
-                <a href="https://help.ria.com/" class="btn-write-us" target="_blank">Написати нам</a>
-                <div class="footer-legal-links">
-                    <a href="#">Безпечні угоди</a>
-                    <a href="#">Угода про надання послуг</a>
-                    <a href="#">Допомога по сайту AUTO.RIA.com</a>
-                    <a href="#">Політика приватності</a>
-                    <a href="#">Вакансії AUTO.RIA</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<footer class="site-footer-bottom">
-    <div class="footer-bottom-inner">
-        <div class="footer-logo-small">
-            <img src="https://cdn.riastatic.com/docs/pictures/common/0/84/8454/8454.svg" alt="RIA" width="40">
-            <span>© 2014-2026 RIA.com</span>
-        </div>
-        <div class="footer-lang-switcher">
-            <a href="#" class="lang-active">Укр</a>
-            <a href="#">Рус</a>
-        </div>
-    </div>
-</footer>
 
 <script>
 async function goProfile() {
-    // ВАЖНО: убедись, что ID совпадают с тем, что в твоем HTML!
+
     const email = document.getElementById('email-input').value;
     const password = document.getElementById('pwd-input-1').value; // Проверь ID тут!
 
-    console.log("Отправляю email:", email); // Посмотри в консоль F12, что тут выводится
+    console.log("Отправляю email:", email);
 
     const response = await fetch('/api/login/', {
         method: 'POST',

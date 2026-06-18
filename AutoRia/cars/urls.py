@@ -22,5 +22,13 @@ urlpatterns = [
     path('api/login/', api_login, name='api_login'),
     path('api/my-profile-data/', views.my_profile_data, name='my_profile_data'),
     path('api/register/', api_register, name='api_register'),
-    path('api/send-code/', views.send_code_view, name='send_code')
+    path('api/send-code/', views.send_code_view, name='send_code'),
+    path('api/verify-code/', views.verify_code_view, name='verify_code'),
+    path('api/forgot-password-send/', views.forgot_password_send_code, name='forgot_password_send'),
+    path('reset-password/<str:token>/', views.reset_password_page, name='reset_password_page'),
+    path('api/save-new-password/', views.save_new_password, name='save_new_password'),
+    path('logout/', views.logout_view, name='logout'),
+    path('error/', views.error_page_view, name='error'),
 ]
+
+handler404 = 'cars.views.custom_page_not_found_view'

@@ -1,21 +1,30 @@
 import json
-import os
 import uuid
+import os
 import boto3
+import random
 from botocore.config import Config
-from django.http import Http404, JsonResponse
-from django.shortcuts import render, redirect
+from django.http import Http404
 from django.db import connection
-from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, login
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import  permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from django.shortcuts import render
+from django.core.cache import cache
+from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.core.mail import send_mail
+from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout
+from django.shortcuts import redirect
 from .models import (
     Brand, CarModel, City, Generation,
     Region, TransportType, UserProfile,
-
+Car
 )
 
 
@@ -83,31 +92,30 @@ def home_view(request):
 def car_detail(request, pk):
     with connection.cursor() as cursor:
         cursor.execute("""
-            SELECT 
-                c.*,
-                f.name   AS fuel_name,
-                t.name   AS transmission_name,
-                cg.name  AS generation_name,
-                m.name   AS modification_name,
-                tl.name  AS trim_name
-            FROM cars c
-            -- 1. Находим ID модели по её текстовому названию из таблицы cars
-            LEFT JOIN cars_carmodel cm ON cm.name = c.model
+                    SELECT 
+                        c.*,
+                        f.name   AS fuel_name,
+                        t.name   AS transmission_name,
+                        cg.name  AS generation_name,
+                        m.name   AS modification_name,
+                        tl.name  AS trim_name
+                    FROM cars c
+                    -- Сравниваем ID из cars с ID из cars_carmodel
+                    LEFT JOIN cars_carmodel cm ON cm.id::text = c.model::text
 
-            -- 2. Через найденную модель выходим на её спецификации (топливо и коробка)
-            LEFT JOIN car_specifications cs ON cs.model_id = cm.id
-            LEFT JOIN fuel_types         f  ON f.id = cs.fuel_id
-            LEFT JOIN transmission_types t  ON t.id = cs.transmission_id
+                    -- Теперь, когда мы нашли модель по ID, ищем её спецификации
+                    LEFT JOIN car_specifications cs ON cs.model_id = cm.id
+                    LEFT JOIN fuel_types         f  ON f.id = cs.fuel_id
+                    LEFT JOIN transmission_types t  ON t.id = cs.transmission_id
 
-            -- 3. Выходим на поколения, привязанные к этой модели
-            LEFT JOIN cars_generation    cg ON cg.model_id = cm.id
+                    -- И так далее...
+                    LEFT JOIN cars_generation    cg ON cg.model_id = cm.id
+                    LEFT JOIN cars_modification  m  ON m.generation_id = cg.id
+                    LEFT JOIN cars_trimlevel     tl ON tl.generation_id = cg.id
+                    WHERE c.id = %s
+                    LIMIT 1;
+                """, [pk])
 
-            -- 4. Подтягиваем модификации и комплектации, если они связаны с этим поколением
-            LEFT JOIN cars_modification  m  ON m.generation_id = cg.id
-            LEFT JOIN cars_trimlevel     tl ON tl.generation_id = cg.id
-            WHERE c.id = %s
-            LIMIT 1;
-        """, [pk])
 
         row = cursor.fetchone()
         if not row:
@@ -116,7 +124,15 @@ def car_detail(request, pk):
         columns = [col[0] for col in cursor.description]
         car = dict(zip(columns, row))
 
-        # Форматирование цен и пробега
+        # --- ОТЛАДКА ---
+        print(f"DEBUG: Получено топливо: {car.get('fuel_name')}")
+        print(f"DEBUG: Получена коробка: {car.get('transmission_name')}")
+
+        # ----------------
+        # Логика подстановки
+        car['fuel'] = car.get('fuel_name') or 'Не вказано'
+        car['transmission'] = car.get('transmission_name') or 'Не вказано'
+
         car['year'] = car.get('year_produced')
         car['price_usd'] = car.get('price', 0)
         car['price_uah'] = int(car['price_usd']) * 45 if car['price_usd'] else 0
@@ -126,13 +142,12 @@ def car_detail(request, pk):
         elif not car.get('mileage'):
             car['mileage'] = 'Без пробігу'
 
-        # Мапинг имен (берем напрямую из c.brand/model/city/region, так как там уже текст)
+
         car['brand'] = car.get('brand') or 'Не вказано'
         car['model'] = car.get('model') or 'Не вказано'
         car['city'] = car.get('city') or 'Не вказано'
         car['region'] = car.get('region') or 'Не вказано'
 
-        # Если из спецификаций что-то пришло — берем, если нет — оставляем дефолт из c.fuel
         car['fuel'] = car.get('fuel_name') or car.get('fuel') or 'Не вказано'
         car['transmission'] = car.get('transmission_name') or car.get('transmission') or 'Не вказано'
 
@@ -140,7 +155,6 @@ def car_detail(request, pk):
         car['modification'] = car.get('modification_name')
         car['trim_level'] = car.get('trim_name')
 
-        # Получаем картинки
         cursor.execute("""
             SELECT image_url FROM car_images
             WHERE car_id = %s
@@ -149,7 +163,7 @@ def car_detail(request, pk):
         images_rows = cursor.fetchall()
         car['images_list'] = [img[0] for img in images_rows]
         car['photo'] = car['images_list'][0] if car['images_list'] else '/static/cars/images/no-photo.png'
-
+    print(f"DEBUG: Полный словарь car: {car}")
     return render(request, 'cars/car_detail.html', {'car': car})
 
 
@@ -261,7 +275,7 @@ def sell_car_view(request):
             "extra_equipment": request.POST.getlist('extra_equipment'),
         }
 
-        # ── Зберігаємо авто в БД ──────────────────────────────────────────────
+        # ── Зберігає авто в БД ──────────────────────────────────────────────
         with connection.cursor() as cursor:
             cursor.execute("""
                 INSERT INTO cars (
@@ -290,7 +304,7 @@ def sell_car_view(request):
             new_car_id = cursor.fetchone()[0]
             print(f"Авто збережено з id={new_car_id}")
 
-        # ── Завантажуємо фото в R2 і зберігаємо URL в БД ─────────────────────
+        # ── Завантажуємо фото в R2 і зберігає URL в БД ─────────────────────
         for index, image_file in enumerate(images):
             url = upload_to_cloudflare(image_file)
             if url:
@@ -305,7 +319,7 @@ def sell_car_view(request):
 
         return redirect('profile')
 
-    # ── GET запит — показуємо форму ───────────────────────────────────────────
+    # ── GET запит — показує форму ───────────────────────────────────────────
     context = {
         'transport_types': TransportType.objects.all(),
         'regions': Region.objects.all(),
@@ -314,11 +328,15 @@ def sell_car_view(request):
     return render(request, 'cars/sell_car.html', context)
 
 
+
+
 # ─── API endpoints ────────────────────────────────────────────────────────────
 def get_brands(request):
     transport_type_id = request.GET.get('transport_type_id')
     brands = Brand.objects.filter(transport_type_id=transport_type_id).values('id', 'name')
     return JsonResponse(list(brands), safe=False)
+
+
 
 
 def get_models(request):
@@ -347,16 +365,22 @@ def get_models(request):
     return JsonResponse([], safe=False)
 
 
+
+
 def get_generations_api(request):
     model_id = request.GET.get('model_id')
     gens = Generation.objects.filter(model_id=model_id).values('id', 'name', 'years', 'image_url')
     return JsonResponse(list(gens), safe=False)
 
 
+
+
 def get_cities(request):
     region_id = request.GET.get('region_id')
     cities = City.objects.filter(region_id=region_id).values('id', 'name')
     return JsonResponse(list(cities), safe=False)
+
+
 
 
 def upload_avatar(request):
@@ -366,6 +390,9 @@ def upload_avatar(request):
         profile.save()
         return redirect('profile')
     return render(request, 'upload_form.html')
+
+
+
 
 
 @api_view(['GET'])
@@ -379,35 +406,29 @@ def example_view(request):
     return Response(user_data)
 
 
-from django.contrib.auth import authenticate
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
 
 
-@api_view(['POST'])
-@permission_classes([AllowAny])  # Разрешаем доступ всем, чтобы получить токен
+
+
+@csrf_exempt
 def api_login(request):
-    email = request.data.get('email')
-    password = request.data.get('password')
+    data = json.loads(request.body)
+    email = data.get('email')
+    password = data.get('password')
 
-    # Django authenticate использует поле 'username'.
-    # Если ты используешь email как логин, убедись, что модель User настроена правильно
-    user = authenticate(username=email, password=password)
+    user = authenticate(request, username=email, password=password)
 
-    if user:
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'refresh': str(refresh),
-            'access': str(refresh.access_token),
-        })
-    return Response({'error': 'Невірні дані'}, status=401)
+    if user is not None:
+        login(request, user)  # ЦЕЙ РЯДОК створює куку сесії (sessionid)
+        return JsonResponse({'status': 'success'})
+    else:
+        return JsonResponse({'status': 'error', 'message': 'Невірні дані'}, status=401)
 
 
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
+
+
+
+
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -422,10 +443,11 @@ def my_profile_data(request):
 
 
 
-from django.contrib.auth.models import User
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
+
+
+
+
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -433,23 +455,32 @@ def api_register(request):
     first_name = request.data.get('first_name')
     last_name = request.data.get('last_name')
     email = request.data.get('email')
-    password = request.data.get('password') # В идеале передавай его тоже
+    password = request.data.get('password')
+
+    if not email or not password:
+        return Response({'error': 'Email та пароль є обов’язковими'}, status=400)
 
     if User.objects.filter(email=email).exists():
-        return Response({'error': 'Цей email вже зайнятий'}, status=400)
-
-    user = User.objects.create_user(
-        username=email, # Используем email как логин
-        email=email,
-        password=password,
-        first_name=first_name,
-        last_name=last_name
-    )
-    return Response({'message': 'Користувача успішно створено!'})
+        return Response({'error': 'Цей email вже зареєстрований'}, status=400)
 
 
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
+    try:
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name
+        )
+
+        return Response({'message': 'Користувача успішно створено!'}, status=201)
+    except Exception as e:
+        return Response({'error': str(e)}, status=500)
+
+
+
+
+
 
 
 @api_view(['POST'])
@@ -459,22 +490,22 @@ def api_send_code(request):
     return Response({"status": "code_sent"})
 
 
-import random
-from django.core.cache import cache
-from django.core.mail import send_mail
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-import json
+
+
 
 
 @csrf_exempt
 def send_code_view(request):
+    """Отправка кода на email"""
     if request.method == 'POST':
         data = json.loads(request.body)
         email = data.get('email')
-        code = str(random.randint(100000, 999999))
 
-        # Сохраняем код в кэш на 5 минут
+        # Проверка: если юзер уже есть, не шлем код
+        if User.objects.filter(email=email).exists():
+            return JsonResponse({'status': 'error', 'message': 'Користувач з таким e-mail вже зареєстрований!'},
+                                status=400)
+        code = str(random.randint(100000, 999999))
         cache.set(f'code_{email}', code, 300)
 
         send_mail(
@@ -485,3 +516,132 @@ def send_code_view(request):
         )
         return JsonResponse({'status': 'ok'})
     return JsonResponse({'error': 'invalid method'}, status=400)
+
+
+
+
+
+@csrf_exempt
+def verify_code_view(request):
+    """Проверка кода и создание юзера"""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        email = data.get('email')
+        user_code = data.get('code')
+        password = data.get('password')
+        first_name = data.get('first_name', '')
+        last_name = data.get('last_name', '')
+
+        if User.objects.filter(email=email).exists():
+            return JsonResponse({'status': 'error', 'message': 'Цей e-mail вже зареєстрований!'}, status=400)
+
+        cached_code = cache.get(f'code_{email}')
+        if cached_code and str(cached_code) == str(user_code):
+            user = User.objects.create_user(
+                username=email,
+                email=email,
+                password=password,
+                first_name=first_name,
+                last_name=last_name
+            )
+            login(request, user)
+            cache.delete(f'code_{email}')
+            return JsonResponse({'status': 'success'})
+
+        return JsonResponse({'status': 'error', 'message': 'Невірний код!'}, status=400)
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+
+
+
+@csrf_exempt
+def check_email_view(request):
+    """API для проверки email на лету"""
+    data = json.loads(request.body)
+    email = data.get('email')
+    exists = User.objects.filter(email=email).exists()
+    return JsonResponse({'exists': exists})
+
+
+
+
+
+
+@csrf_exempt
+def forgot_password_send_code(request):
+    """Відправка посилання для скидання пароля"""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        email = data.get('email')
+
+        if not User.objects.filter(email=email).exists():
+            return JsonResponse({'status': 'error', 'message': 'Користувача не знайдено.'}, status=404)
+
+        token = str(uuid.uuid4())
+        cache.set(f'reset_token_{token}', email, 900)
+        reset_link = f"http://127.0.0.1:8000/reset-password/{token}/"
+
+        send_mail(
+            'Відновлення пароля AUTO.RIA',
+            f'Для відновлення пароля перейдіть за цим посиланням: {reset_link}',
+            'noreply@autoria.com',
+            [email],
+        )
+        return JsonResponse({'status': 'ok'})
+    return JsonResponse({'error': 'invalid method'}, status=400)
+
+
+
+
+
+def reset_password_page(request, token):
+    """Сторінка зміни пароля"""
+    email = cache.get(f'reset_token_{token}')
+    if not email:
+        return render(request, 'cars/error.html', {
+            'message': 'Посилання недійсне або вже було використане.'
+        })
+    return render(request, 'cars/reset_password.html', {'token': token})
+
+
+
+
+
+@csrf_exempt
+def save_new_password(request):
+    data = json.loads(request.body)
+    token = data.get('token')
+    new_password = data.get('password')
+    email = cache.get(f'reset_token_{token}')
+
+    if email:
+        user = User.objects.get(email=email)
+        user.set_password(new_password)
+        user.save()
+        cache.delete(f'reset_token_{token}')
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'status': 'error', 'message': 'Токен недійсний'}, status=400)
+
+
+
+
+
+def logout_view(request):
+    logout(request)
+    return redirect('login')
+
+
+
+
+@login_required(login_url='login')
+def profile_view(request):
+    return render(request, 'cars/profile.html')
+
+def custom_page_not_found_view(request, exception):
+    return render(request, 'cars/error.html', {'message': 'Сторінку не знайдено!'}, status=404)
+
+
+def error_page_view(request):
+    return render(request, 'cars/error.html', )
+
