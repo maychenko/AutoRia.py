@@ -588,7 +588,6 @@ function toggleDropdown(id) {
     const targetPanel = document.getElementById(id);
     const isOpen = targetPanel.classList.contains('open');
 
-    // Закрываем все остальные панели
     document.querySelectorAll('.dropdown-panel').forEach(panel => {
         panel.classList.remove('open');
         const btn = panel.previousElementSibling;
@@ -599,7 +598,6 @@ function toggleDropdown(id) {
         }
     });
 
-    // Открываем текущую
     if (!isOpen) {
         targetPanel.classList.add('open');
         const btn = targetPanel.previousElementSibling;
@@ -789,13 +787,10 @@ function resetPhoto(container) {
 
 
 </script>
-<!-- МОДАЛЬНЕ ВІКНО ОЦІНКИ -->
 <div id="rating-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center;" onclick="closeRatingModal()">
     <div style="background:#fff; border-radius:16px; max-width:480px; width:92%; padding:32px 28px; position:relative;" onclick="event.stopPropagation()">
         <button onclick="closeRatingModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
-
-        <!-- Звёзды -->
-       <!-- Звёзды -->
+        
 <div style="display:flex; gap:4px; margin-bottom:24px;">
     <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" onclick="setModalRating(1)">
         <i class="fa-solid fa-star modal-star" style="font-size:28px; cursor:pointer; color:#111;"></i>
@@ -839,20 +834,16 @@ function resetPhoto(container) {
     </div>
 </div>
 
-        <!-- Textarea -->
         <textarea placeholder="Напишіть, що вам сподобалось, а що ні"
             style="width:100%; height:120px; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; resize:none; outline:none; box-sizing:border-box; margin-bottom:16px;"></textarea>
 
-        <!-- Email -->
         <input type="text" placeholder="Введіть e-mail або телефон"
             style="width:100%; border:1.5px solid #e8eaed; border-radius:12px; padding:14px; font-size:14px; outline:none; box-sizing:border-box; margin-bottom:16px;">
 
-        <!-- Политика -->
         <p style="font-size:13px; color:#555; margin:0 0 20px; line-height:1.5;">
             Ваші персональні дані будуть оброблені та захищені відповідно до <a href="#" style="color:#111; font-weight:600; text-decoration:underline;">Політики приватності.</a>
         </p>
 
-        <!-- Кнопка -->
         <button onclick="closeRatingModal()" style="width:100%; background:#e02020; color:#fff; border:none; border-radius:12px; padding:16px; font-size:16px; font-weight:700; cursor:pointer;">
             Відправити
         </button>
@@ -913,7 +904,6 @@ document.querySelectorAll('input[type="checkbox"]').forEach(el => {
     });
 });
 
-// 1. Валюта
 function selectCurrency(btn, curr) {
     document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -921,12 +911,10 @@ function selectCurrency(btn, curr) {
 }
 
 
-// 2. Марка -> Модель (как в оригинале)
 function selectBrand(brandId, brandName) {
     document.getElementById('brand-select-view').style.display = 'none';
     document.getElementById('model-select-view').style.display = 'block';
 
-    // Загрузка моделей через AJAX
     fetch(`/api/models/${brandId}/`).then(r => r.json()).then(data => {
         const list = document.getElementById('model-list');
         list.innerHTML = data.map(m => `<label><input type="checkbox" name="model" value="${m.id}"> ${m.name}</label>`).join('');
@@ -934,7 +922,6 @@ function selectBrand(brandId, brandName) {
 }
 
 
-// 3. Отображение выбора (чтобы не было "Обрано: 1")
 function updateCheckboxLabel(containerId, labelId, defaultText) {
     const checked = document.querySelectorAll(`#${containerId} input:checked`);
     const label = document.getElementById(labelId);
@@ -942,13 +929,11 @@ function updateCheckboxLabel(containerId, labelId, defaultText) {
     if (checked.length === 0) {
         label.innerText = defaultText;
     } else {
-        // Пишем названия всех выбранных через запятую
         const names = Array.from(checked).map(i => i.nextSibling.textContent.trim());
         label.innerText = names.join(', ');
     }
 }
 
-// Переключение панелей (использует твой класс .open)
 function toggleDropdown(id) {
     const panel = document.getElementById(id);
     const isOpen = panel.classList.contains('open');
@@ -986,7 +971,6 @@ function applyPrice() {
     toggleDropdown('dd-price');
 }
 
-// Обновление чекбоксов (чтобы не "Обрано", а текст)
 function updateFullLabel(inputName, labelId, defaultText) {
     const checked = Array.from(document.querySelectorAll(`input[name="${inputName}"]:checked`));
     const label = document.getElementById(labelId);

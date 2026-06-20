@@ -31,10 +31,9 @@
     <a href="#" class="link-blue">Ви можете редагувати фото</a>
     <br><br>
 
-    <!-- Превью сітка -->
     <div id="photoGrid" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;"></div>
 
-    <!-- Кнопка додати -->
+
     <label id="photoAddBtn" style="cursor:pointer; border:2px dashed #ccc; border-radius:6px; padding:18px 24px; display:inline-flex; align-items:center; gap:8px; color:#1a50a0; font-size:15px;">
         <i class="fa-regular fa-image" style="font-size:22px;"></i>
         Додати фото
@@ -42,7 +41,7 @@
     </label>
     <span id="photoLimitMsg" style="display:none; color:#e53935; font-size:13px; margin-left:10px;">Максимум 20 фото</span>
 
-    <!-- НОВАЯ ПЛАШКА (Вид как на скриншоте image_38b725.png. Видна изначально, пока нет фоток) -->
+
     <div id="photoTextLinkBlock" style="display: flex; align-items: center; gap: 8px; background: #f4f9fc; border-radius: 8px; padding: 14px 18px; margin-top: 16px;">
         <i class="fa-regular fa-circle-info" style="color: #1a50a0; font-size: 18px;"></i>
         <a href="javascript:void(0)" id="photoTextLinkBtn" style="color: #1a50a0; text-decoration: underline; font-size: 15px; font-weight: 500;">
@@ -50,7 +49,6 @@
         </a>
     </div>
 
-    <!-- Підказка — прихована до першого фото (Здесь остался кружочек ⓘ) -->
     <div id="photoHint" style="display:none; background:#f0f5ff; border-radius:8px; padding:12px 16px; margin-top:16px; align-items:flex-start; gap:10px;">
         <i class="fa-regular fa-image" style="color:#1a50a0; font-size:18px; margin-top:2px; flex-shrink:0;"></i>
         <div style="flex:1; font-size:14px; color:#333;">
@@ -62,7 +60,7 @@
         <button type="button" id="photoInfoBtn" style="cursor:pointer; color:#1a50a0; font-size:20px; background:none; border:none; flex-shrink:0; padding:0;" title="Як фотографувати авто">ⓘ</button>
     </div>
 
-    <!-- Модальне вікно -->
+
     <div id="photoInfoModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:10px; width:680px; max-width:95vw; max-height:90vh; overflow-y:auto; padding:28px 32px; position:relative;">
             <button type="button" id="photoModalClose" style="position:absolute; top:14px; right:18px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
@@ -75,7 +73,7 @@
                 <button type="button" class="ptab" onclick="switchPhotoTab(this,'details')">Важливі деталі</button>
                 <button type="button" class="ptab" onclick="switchPhotoTab(this,'extra')">Додатково</button>
             </div>
-            <!-- Тут дальше твой контент вкладок (не менялся) -->
+
 
 
                     <style>
@@ -90,7 +88,7 @@
                         .ptab-add-btn { margin-top:16px; display:inline-flex; align-items:center; gap:8px; border:2px solid #1a50a0; color:#1a50a0; border-radius:6px; padding:10px 20px; cursor:pointer; font-size:15px; font-weight:600; background:#fff; width:100%; justify-content:center; box-sizing:border-box; }
                     </style>
 
-                    <!-- Головне фото -->
+
                     <div id="ptab-main" class="ptab-content active">
                         <div class="ptab-imgs">
                             <div class="img-wrap">
@@ -109,7 +107,7 @@
                         </div>
                     </div>
 
-                    <!-- Екстер'єр -->
+
                     <div id="ptab-exterior" class="ptab-content">
                         <div class="ptab-imgs">
                             <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
@@ -128,7 +126,7 @@
                         </div>
                     </div>
 
-                    <!-- Інтер'єр -->
+
                     <div id="ptab-interior" class="ptab-content">
                         <div class="ptab-imgs">
                             <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
@@ -147,7 +145,7 @@
                         </div>
                     </div>
 
-                    <!-- Важливі деталі -->
+
                     <div id="ptab-details" class="ptab-content">
                         <div class="ptab-imgs">
                             <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
@@ -166,7 +164,7 @@
                         </div>
                     </div>
 
-                    <!-- Додатково -->
+
                     <div id="ptab-extra" class="ptab-content">
                         <div class="ptab-imgs">
                             <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/extra-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
@@ -336,7 +334,6 @@
         });
     }
 
-    // ЖЕЛЕЗОБЕТОННЫЙ ПЕРЕХВАТЧИК ДЛЯ ОТПРАВКИ В БАЗУ ДАННЫХ
     document.addEventListener('DOMContentLoaded', function() {
         const mainForm = document.querySelector('form');
         if (mainForm) {
@@ -362,7 +359,6 @@ function switchPhotoTab(btn, tab) {
 </script>
 
 
-        <!-- БЛОК 2: ОСНОВНА ІНФОРМАЦІЯ -->
         <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
@@ -496,7 +492,7 @@ function switchPhotoTab(btn, tab) {
                 </div>
             </div>
 
-            <!-- Блок проверки VIN-кода и Владельца внутри Секции 2 -->
+
             <div class="vin-check-box" style="margin-top: 20px;">
                 <h4 class="vin-title">Авто з перевіреним VIN-кодом продаються швидше</h4>
                 <p class="vin-text">Ми безкоштовно перевіримо авто за офіційними відкритими державними даними...</p>
@@ -521,7 +517,7 @@ function switchPhotoTab(btn, tab) {
             </div>
         </section>
 
-        <!-- БЛОК 3: ОПИС -->
+
         <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
@@ -557,7 +553,7 @@ function switchPhotoTab(btn, tab) {
             </div>
         </section>
 
-        <!-- БЛОК 4: ХАРАКТЕРИСТИКИ АВТО -->
+
         <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
@@ -644,7 +640,6 @@ function switchPhotoTab(btn, tab) {
             </div>
         </section>
 
-        <!-- БЛОК 5: ДОДАТКОВІ ОПЦІЇ (СЕЛЕКТОРЫ И СЕТКА ЧЕКБОКСОВ) -->
         <section class="form-section">
             <div class="section-header">
                 <div class="section-title">
@@ -819,7 +814,6 @@ function switchPhotoTab(btn, tab) {
                 .toggle-btn { color: #2c5985; font-weight: bold; cursor: pointer; font-size: 15px; text-decoration: underline; margin-top: 5px; display: inline-block; }
             </style>
 
-            <!-- Группа чекбоксов: Комфорт, Парковка, Мультимедиа -->
             <div class="grid-container">
                 <div class="col">
                     <h3>Салон та комфорт</h3>
@@ -907,7 +901,6 @@ function switchPhotoTab(btn, tab) {
                 </div>
             </div>
 
-            <!-- Группа чекбоксов: Оптика, Безопасность, Состояние -->
             <div class="grid-container">
                 <div class="col">
                     <h3>Оптика</h3>
@@ -959,7 +952,7 @@ function switchPhotoTab(btn, tab) {
                 </div>
             </div>
 
-            <!-- Группа чекбоксов: Кузов, Подушки безопасности, Доп. оборудование -->
+
             <div class="grid-container">
                 <div class="col">
                     <h3>Кузов</h3>
@@ -1017,7 +1010,7 @@ function switchPhotoTab(btn, tab) {
             </script>
         </section>
 
-        <!-- БЛОК 6: ВАРТІСТЬ -->
+
         <section class="form-section price-section">
             <div class="section-header">
                 <div class="section-title-wrapper">
@@ -1082,7 +1075,6 @@ function switchPhotoTab(btn, tab) {
             </div>
         </section>
 
-        <!-- БЛОК 7: ТЕЛЕФОН ПРОДАВЦЯ -->
         <section class="form-section phone-section">
             <div class="section-header">
                 <div class="section-title">
@@ -1103,7 +1095,6 @@ function switchPhotoTab(btn, tab) {
             </div>
         </section>
 
-        <!-- ОФОРМЛЕНИЕ И КНОПКА ОТПРАВКИ -->
         <div class="agreement-section">
             <div class="submit-grid-row">
                 <div class="grid-space-label"></div>

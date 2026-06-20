@@ -419,7 +419,7 @@ def api_login(request):
     user = authenticate(request, username=email, password=password)
 
     if user is not None:
-        login(request, user)  # ЦЕЙ РЯДОК створює куку сесії (sessionid)
+        login(request, user)
         return JsonResponse({'status': 'success'})
     else:
         return JsonResponse({'status': 'error', 'message': 'Невірні дані'}, status=401)
@@ -648,7 +648,6 @@ def error_page_view(request):
 
 
 def search_results_view(request):
-    # 1. Получаем данные из GET-запроса
     brand = request.GET.get('brand')
     price_min = request.GET.get('price_min')
     price_max = request.GET.get('price_max')
@@ -659,7 +658,7 @@ def search_results_view(request):
     sql = "SELECT * FROM cars WHERE 1=1"
     params = []
 
-    # 3. Динамически добавляем фильтры
+
     if brand:
         sql += " AND brand_id = %s"
         params.append(brand)
@@ -670,17 +669,14 @@ def search_results_view(request):
         sql += " AND price <= %s"
         params.append(price_max)
     if fuel_list:
-        # IN требует передачи списка
         sql += " AND fuel_type IN %s"
         params.append(tuple(fuel_list))
 
-    # 4. Выполняем запрос
     with connection.cursor() as cursor:
         cursor.execute(sql, params)
         columns = [col[0] for col in cursor.description]
         results = [dict(zip(columns, row)) for row in cursor.fetchall()]
 
-    # 5. Рендерим результат
     return render(request, 'cars/search_results.html', {'cars': results})
 
 
@@ -689,6 +685,5 @@ from .models import CarModel
 
 def get_models_api(request):
     brand_id = request.GET.get('brand_id')
-    # Берем модели только для выбранной марки
     models = CarModel.objects.filter(brand_id=brand_id).values('id', 'name')
     return JsonResponse(list(models), safe=False)

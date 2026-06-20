@@ -12,11 +12,9 @@
 
 {% include 'copyPast/header.html' %}
 
-<!-- LOGIN PAGE -->
 <div class="login-page-outer">
     <div class="login-page-bg">
 
-        <!-- LEFT -->
         <div class="login-left">
 
             <div class="bubble-stars-only bubble-stars-1">★★★★☆</div>
@@ -32,11 +30,9 @@
             </div>
         </div>
 
-        <!-- RIGHT -->
         <div class="login-right">
             <div class="login-card">
 
-                <!-- ШАГ 1 -->
                 <div id="step-1">
                     <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
                     <a href="#" class="oauth-btn">
@@ -72,7 +68,6 @@
                     </div>
                 </div>
 
-                <!-- ШАГ 2: не знайдено -->
                 <div id="step-2" style="display:none;">
                     <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
                     <div class="notfound-box">
@@ -84,7 +79,6 @@
                     <div class="login-help"><strong>Виникли питання?</strong><br><a href="#">Служба турботи про користувачів →</a></div>
                 </div>
 
-                <!-- ШАГ пароль -->
                 <div id="step-password" style="display:none;">
                     <h2>Вхід на сайт <span style="color:#e02020;">AUTO.RIA</span></h2>
                     <a href="#" class="oauth-btn"><img src="https://www.google.com/favicon.ico" width="20" alt="Google"> Увійти через Google</a>
@@ -183,11 +177,12 @@
     </div>
 </div>
 
-              <!-- ШАГ забули пароль -->
+
+
+
 <div id="step-forgot" style="display:none;">
     <h2>Відновлення пароля <span style="color:#e02020;">AUTO.RIA</span></h2>
 
-    <!-- Крок 1: Ввід email (як на image_e2a975) -->
     <div id="forgot-step-1">
         <div style="display: flex; align-items: flex-start; margin: 20px 0; gap: 15px;">
             <i class="fa-solid fa-lock" style="font-size: 40px; color: #d1d1d1; margin-top: 5px;"></i>
@@ -203,7 +198,6 @@
         <a href="#" class="back-link" onclick="event.preventDefault(); goStep1()">← Назад</a>
     </div>
 
-    <!-- Крок 2: Повідомлення про успіх (як на image_e2a4de) -->
     <div id="forgot-step-2" style="display:none; text-align: left;">
         <div style="display: flex; align-items: flex-start; margin: 20px 0; gap: 15px;">
             <i class="fa-solid fa-lock" style="font-size: 40px; color: #d1d1d1; margin-top: 5px;"></i>
@@ -221,7 +215,6 @@
         </div>
     </div>
 
-    <!-- Блок підтримки (завжди видимий) -->
     <div class="login-help" style="margin-top: 30px; font-size: 13px; text-align: left;">
         <p style="margin: 0; font-weight: bold; color: #333;">Виникли питання?</p>
         <p style="margin: 5px 0 10px 0; color: #0972b5;">Служба турботи про користувачів:</p>
@@ -239,10 +232,9 @@
 </div>
 
 <script>
-// 1. Массив всех шагов (без дублей)
 var steps = ['step-1', 'step-2', 'step-password', 'step-3', 'step-forgot', 'step-confirm'];
 
-// 2. Функция скрытия всех блоков
+
 function hideAll() {
     steps.forEach(function(id) {
         var el = document.getElementById(id);
@@ -250,7 +242,6 @@ function hideAll() {
     });
 }
 
-// 3. Функции навигации
 function goStep1() { hideAll(); document.getElementById('step-1').style.display = 'block'; }
 function goStep2() { hideAll(); document.getElementById('step-2').style.display = 'block'; }
 function goStep3() { hideAll(); document.getElementById('step-3').style.display = 'block'; }
@@ -259,7 +250,6 @@ function showForgot() { hideAll(); document.getElementById('step-forgot').style.
 
 function goStepConfirm() {
     hideAll();
-    // Берем email из инпута в step-3
     var email = document.getElementById('reg-email-input').value;
     document.getElementById('display-email').innerText = email;
     document.getElementById('step-confirm').style.display = 'block';
@@ -283,25 +273,22 @@ function handleRegisterNext() {
     const email = document.getElementById('reg-email').value;
     const agreed = document.getElementById('reg-checkbox').checked;
 
-    // Простая проверка
     if (!name || !surname || !email.includes('@') || !agreed) {
         alert("Будь ласка, заповніть усі поля та прийміть умови користування.");
         return;
     }
 
-    // Показываем email в следующем шаге
     document.getElementById('display-email').innerText = email;
 
-    // Скрываем форму регистрации и показываем окно подтверждения
     hideAllSteps();
     document.getElementById('step-confirm').style.display = 'block';
 }
 
-// 5. Остальные функции
+
 function goStepCheck() {
     var val = document.getElementById('email-input').value.trim();
     if (!val) { goStep2(); return; }
-    goStepPassword(); // Обычно после ввода email идет пароль
+    goStepPassword();
 }
 
 function goProfile() { window.location.href = "{% url 'profile' %}"; }
@@ -329,7 +316,7 @@ async function handleRegisterNext() {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-CSRFToken': getCookie('csrftoken') // Нужно для Django
+            'X-CSRFToken': getCookie('csrftoken')
         },
         body: JSON.stringify({ email: email })
     });
@@ -345,7 +332,6 @@ async function handleRegisterNext() {
     }
 }
 
-// Функция для получения CSRF токена Django
 function getCookie(name) {
     let cookieValue = null;
     if (document.cookie && document.cookie !== '') {
@@ -361,12 +347,10 @@ function getCookie(name) {
     return cookieValue;
 }
 async function handleConfirm() {
-    // ВАЖНО: берем данные из полей 1-го шага, так как они уже есть в DOM
     const email = document.getElementById('reg-email').value;
     const firstName = document.getElementById('reg-name').value;
     const lastName = document.getElementById('reg-surname').value;
 
-    // Данные из 2-го шага
     const code = document.getElementById('code-input').value;
     const password = document.getElementById('password-input').value;
 
@@ -389,9 +373,9 @@ async function handleConfirm() {
 
     if (response.ok) {
         alert("Реєстрація успішна!");
-        window.location.href = "/profile/"; // Переход на главную
+        window.location.href = "/profile/";
     } else {
-        alert(result.message); // Показывает "Цей e-mail вже зареєстрований!"
+        alert(result.message);
     }
 
 
@@ -408,19 +392,17 @@ async function handleResetPassword() {
 
     if (response.ok) {
         alert("Пароль успішно змінено! Тепер ви можете увійти.");
-        goStep1(); // Возвращаемся на экран логина
+        goStep1();
     } else {
         alert("Невірний код або помилка.");
     }
 }
 
-    // Переход на экран восстановления
 function showForgot() {
     document.getElementById('step-1').style.display = 'none';
     document.getElementById('step-forgot').style.display = 'block';
 }
 
-// Отправка кода восстановления
 async function handleForgotSubmit() {
     const email = document.querySelector('#step-forgot .login-input').value;
 
@@ -433,7 +415,6 @@ async function handleForgotSubmit() {
     const result = await response.json();
     if (response.ok) {
         alert("Код для відновлення надіслано на ваш email!");
-        // Здесь можно показать поле для ввода кода и нового пароля
     } else {
         alert(result.message);
     }
@@ -472,13 +453,13 @@ async function handleLogin() {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-CSRFToken': getCookie('csrftoken') // Обов'язково для Django
+            'X-CSRFToken': getCookie('csrftoken')
         },
         body: JSON.stringify({ email: email, password: password })
     });
 
     if (response.ok) {
-        window.location.href = "/profile/"; // Тепер перехід працюватиме, бо кука вже встановлена
+        window.location.href = "/profile/";
     } else {
         alert("Помилка логіну");
     }
@@ -503,7 +484,7 @@ async function handleLogin() {
 async function goProfile() {
 
     const email = document.getElementById('email-input').value;
-    const password = document.getElementById('pwd-input-1').value; // Проверь ID тут!
+    const password = document.getElementById('pwd-input-1').value;
 
     console.log("Отправляю email:", email);
 

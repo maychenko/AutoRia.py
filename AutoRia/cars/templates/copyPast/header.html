@@ -35,12 +35,10 @@
     </a>
 {% endif %}
    {% if user.is_authenticated %}
-    <!-- Если авторизован, отправляем на страницу продажи -->
     <a href="{% url 'sell_car' %}" class="btn-add-auto" style="font-size:15px; padding:10px 20px; text-decoration:none; display:inline-block;">
         + Продати авто
     </a>
 {% else %}
-    <!-- Если НЕ авторизован, отправляем на страницу логина -->
     <a href="{% url 'login' %}" class="btn-add-auto" style="font-size:15px; padding:10px 20px; text-decoration:none; display:inline-block;">
         + Продати авто
     </a>
