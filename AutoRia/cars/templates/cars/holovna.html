@@ -11,255 +11,133 @@
 
 {% include 'copyPast/header.html' %}
 
-
 <div class="search-section-bg">
-<section class="search-container">
-    <h2 class="search-title">Знаємо, бо перевірили</h2>
-    <div class="tabs-row">
-        <button class="tab-btn active" onclick="activateTab(this)">Всі</button>
-        <button class="tab-btn" onclick="activateTab(this)">Вживані</button>
-        <button class="tab-btn" onclick="activateTab(this)">Нові</button>
-        <button class="tab-btn" onclick="activateTab(this)">Під пригон</button>
-    </div>
+    <form method="GET" action="#" class="search-container">
+        <h2 class="search-title">Знаємо, бо перевірили</h2>
 
-    <!-- ROW 1 -->
-    <div class="search-grid">
-        <!-- Transport type -->
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-transport')">
-                <div class="label-top">
-                    <span class="label-tiny">Тип транспорту</span>
-                    <span class="label-main" id="transport-val">Легкові</span>
-                </div>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-transport"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-transport">
-                <div class="dd-radio-list">
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="all" onchange="setVal('transport-val','Всі типи транспорту');closeDropdown('dd-transport')"> Всі типи транспорту</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="car" checked onchange="setVal('transport-val','Легкові');closeDropdown('dd-transport')"> Легкові</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="moto" onchange="setVal('transport-val','Мото');closeDropdown('dd-transport')"> Мото</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="truck" onchange="setVal('transport-val','Вантажівки');closeDropdown('dd-transport')"> Вантажівки</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="trailer" onchange="setVal('transport-val','Причепи');closeDropdown('dd-transport')"> Причепи</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="special" onchange="setVal('transport-val','Спецтехніка');closeDropdown('dd-transport')"> Спецтехніка</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="agro" onchange="setVal('transport-val','Сільгосптехніка');closeDropdown('dd-transport')"> Сільгосптехніка</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="bus" onchange="setVal('transport-val','Автобуси');closeDropdown('dd-transport')"> Автобуси</label>
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="water" onchange="setVal('transport-val','Водний');closeDropdown('dd-transport')"> Водний</label>
-                </div>
-            </div>
+        <div class="tabs-row">
+            <button type="button" class="tab-btn active" onclick="activateTab(this)">Всі</button>
+            <button type="button" class="tab-btn" onclick="activateTab(this)">Вживані</button>
+            <button type="button" class="tab-btn" onclick="activateTab(this)">Нові</button>
+            <button type="button" class="tab-btn" onclick="activateTab(this)">Під пригон</button>
         </div>
 
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-brand')">
-                <div class="label-top">
-                    <span class="label-main" id="brand-val" style="color:#aaa;font-weight:400;">Марка, Модель</span>
-                </div>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-brand"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-brand" style="min-width:280px;max-height:420px;overflow-y:auto;">
-                <div class="dd-brand-search">
-                    <input class="dd-brand-input" type="text" placeholder="Пошук марки" oninput="filterBrands(this.value)">
-                </div>
-                <div class="dd-section-label">Переглянуті</div>
-                <div id="brand-recent">
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Hyundai',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/29.png"> Hyundai</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Volvo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/81.png"> Volvo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('BMW',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png"> BMW</label>
-                </div>
-                <div class="dd-section-label">ТОП марки</div>
-                <div id="brand-list">
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Volkswagen',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/84.png"> Volkswagen</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Renault',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/62.png"> Renault</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Honda',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/28.png"> Honda</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Skoda',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/70.png"> Skoda</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Hyundai',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/29.png"> Hyundai</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mercedes-Benz',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/48.png"> Mercedes-Benz</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Citroen',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/16.png"> Citroen</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mazda',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/46.png"> Mazda</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Peugeot',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/58.png"> Peugeot</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Toyota',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/79.png"> Toyota</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('BMW',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png"> BMW</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Nissan',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/55.png"> Nissan</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Ford',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/24.png"> Ford</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Suzuki',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/73.png"> Suzuki</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mitsubishi',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/52.png"> Mitsubishi</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Kia',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/35.png"> Kia</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Opel',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/56.png"> Opel</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Volvo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/81.png"> Volvo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Audi',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/6.png"> Audi</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Chevrolet',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/13.png"> Chevrolet</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Land Rover',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/40.png"> Land Rover</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Jeep',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/33.png"> Jeep</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Tesla',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/77.png"> Tesla</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Lexus',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/43.png"> Lexus</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Porsche',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/59.png"> Porsche</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Subaru',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/72.png"> Subaru</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Fiat',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/23.png"> Fiat</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Chery',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/14.png"> Chery</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Geely',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/25.png"> Geely</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('BYD',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/99.png"> BYD</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Dodge',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/20.png"> Dodge</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Daewoo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/18.png"> Daewoo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Infiniti',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/30.png"> Infiniti</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Alfa Romeo',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/3.png"> Alfa Romeo</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('Mini',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/51.png"> Mini</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('ВАЗ / Lada',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/pictures/common/1/167/16792/16792.png"> ВАЗ / Lada</label>
-                    <label class="dd-brand-item"><input type="radio" name="brand" onchange="setBrand('ЗАЗ',this)"> <img class="dd-brand-logo" src="https://cdn.riastatic.com/docs/bff/icons/brands/88.png"> ЗАЗ</label>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-brand')">Застосувати</button>
-            </div>
-        </div>
-
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-year')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="year-val">Рік випуску</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-year"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-year" style="min-width:280px;">
-                <div class="dd-year-cols">
-                    <div class="dd-year-col">
-                        <div class="dd-year-col-label">Від</div>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2026</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2025</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2024</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2023</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2022</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2021</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2020</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2019</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2018</label>
-                        <label class="dd-year-item"><input type="radio" name="year-from" onchange="updateYearVal()"> 2017</label>
+        <div class="search-grid">
+            <div class="custom-select-wrap">
+                <div class="custom-select-btn" onclick="toggleDropdown('dd-transport')">
+                    <div class="label-top">
+                        <span class="label-tiny">Тип транспорту</span>
+                        <span class="label-main" id="transport-val">Легкові</span>
                     </div>
-                    <div class="dd-divider"></div>
-                    <div class="dd-year-col">
-                        <div class="dd-year-col-label">До</div>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2026</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2025</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2024</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2023</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2022</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2021</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2020</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2019</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2018</label>
-                        <label class="dd-year-item"><input type="radio" name="year-to" onchange="updateYearVal()"> 2017</label>
+                    <i class="fa-solid fa-chevron-down cs-arrow"></i>
+                </div>
+                <div class="dropdown-panel" id="dd-transport">
+                    {% for transport in transport_types %}
+                    <label class="dd-radio-item"><input type="radio" name="transport" value="{{ transport }}" onchange="setVal('transport-val', '{{ transport }}');closeDropdown('dd-transport')"> {{ transport }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="custom-select-wrap">
+                <div class="custom-select-btn" onclick="toggleDropdown('dd-brand')">
+                    <span class="label-main" id="brand-val" style="color:#aaa;">Марка, Модель</span>
+                    <i class="fa-solid fa-chevron-down cs-arrow"></i>
+                </div>
+                <div class="dropdown-panel" id="dd-brand" style="min-width:300px;">
+                    <div id="brand-select-view">
+                        <input class="dd-brand-input" type="text" placeholder="Пошук марки" oninput="filterBrands(this.value)">
+                        <div id="brand-list">
+                            {% for brand in brands %}
+                            <div class="dd-brand-item" onclick="loadModels('{{ brand.id }}', '{{ brand.name }}')">
+                                <img class="dd-brand-logo" src="{{ brand.logo_url }}"> {{ brand.name }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div id="model-select-view" style="display:none; padding:10px;">
+                        <button type="button" onclick="backToBrands()" style="background:none; border:none; cursor:pointer;">← Назад</button>
+                        <div id="model-container"></div>
                     </div>
                 </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-year')">Застосувати</button>
             </div>
-        </div>
 
-
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-price')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="price-val">Вартість</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-price"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-price" style="min-width:220px;">
-                <div class="dd-price-body">
-                    <div class="dd-price-inputs">
-                        <input class="dd-price-input" type="number" placeholder="Від">
-                        <input class="dd-price-input" type="number" placeholder="До">
+            <div class="custom-select-wrap">
+                <div class="custom-select-btn" onclick="toggleDropdown('dd-price')">
+                    <span class="label-main" id="price-val">Вартість</span>
+                    <i class="fa-solid fa-chevron-down cs-arrow"></i>
+                </div>
+                <div class="dropdown-panel" id="dd-price" style="min-width:220px;">
+                    <div class="dd-price-body">
+                        <input class="dd-price-input" type="number" name="price_min" id="p-min" placeholder="Від">
+                        <input class="dd-price-input" type="number" name="price_max" id="p-max" placeholder="До">
+                        <div class="currency-row" style="display:flex; gap:5px; margin:10px 0;">
+                            <button type="button" class="currency-btn" onclick="setCurrency(this, '$')">$</button>
+                            <button type="button" class="currency-btn" onclick="setCurrency(this, '€')">€</button>
+                            <button type="button" class="currency-btn" onclick="setCurrency(this, 'грн')">грн.</button>
+                        </div>
+                        <input type="hidden" name="currency" id="hidden-currency" value="$">
+                        <button type="button" class="dd-apply-btn" onclick="applyPrice()">Застосувати</button>
                     </div>
-                    <div class="dd-currency-row">
-                        <button class="currency-btn active" onclick="setCurrency(this)">$</button>
-                        <button class="currency-btn" onclick="setCurrency(this)">€</button>
-                        <button class="currency-btn" onclick="setCurrency(this)">грн.</button>
-                    </div>
-                    <button class="dd-apply-btn" onclick="closeDropdown('dd-price')">Застосувати</button>
+                </div>
+            </div>
+
+            <div class="custom-select-wrap">
+                <div class="custom-select-btn" onclick="toggleDropdown('dd-year')">
+                    <span class="label-main" id="year-val">Рік випуску</span>
+                    <i class="fa-solid fa-chevron-down cs-arrow"></i>
+                </div>
+                <div class="dropdown-panel" id="dd-year">
+                    <input type="number" name="year_from" placeholder="Від">
+                    <input type="number" name="year_to" placeholder="До">
+                    <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-year')">Застосувати</button>
                 </div>
             </div>
         </div>
-    </div>
 
-
-    <div class="search-grid-row2">
-
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-region')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="region-val">Регіон</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-region"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-region" style="min-width:240px;">
-                <div class="dd-region-body">
-                    <div class="dd-region-section">Північ</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Київська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Житомирська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Сумська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Чернігівська обл.</label>
-                    <div class="dd-region-section">Центр</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Черкаська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Кіровоградська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Полтавська обл.</label>
-                    <div class="dd-region-section">Захід</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Львівська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Івано-Франківська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Закарпатська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Волинська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Рівненська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Хмельницька обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Тернопільська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Чернівецька обл.</label>
-                    <div class="dd-region-section">Схід</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Харківська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Дніпропетровська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Запорізька обл.</label>
-                    <div class="dd-region-section">Південь</div>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Одеська обл.</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Миколаївська обл.</label>
+        <div class="search-grid-row2">
+            <div class="custom-select-wrap">
+                <div class="custom-select-btn" onclick="toggleDropdown('dd-region')">
+                    <span class="label-main" id="region-val">Регіон</span>
                 </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-region')">Застосувати</button>
+                <div class="dropdown-panel" id="dd-region">
+                    {% for region in regions %}
+                    <label class="dd-checkbox-item"><input type="checkbox" name="region[]" value="{{ region.id }}" onchange="updateFullLabel('region[]', 'region-val', 'Регіон')"> {{ region.name }}</label>
+                    {% endfor %}
+                    <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-region')">Застосувати</button>
+                </div>
+            </div>
+
+            <div class="custom-select-wrap">
+                <div class="custom-select-btn" onclick="toggleDropdown('dd-fuel')">
+                    <span class="label-main" id="fuel-val">Пальне</span>
+                </div>
+                <div class="dropdown-panel" id="dd-fuel">
+                    {% for fuel in fuel_types %}
+                    <label class="dd-checkbox-item"><input type="checkbox" name="fuel[]" value="{{ fuel }}" onchange="updateFullLabel('fuel[]', 'fuel-val', 'Пальне')"> {{ fuel }}</label>
+                    {% endfor %}
+                    <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-fuel')">Застосувати</button>
+                </div>
+            </div>
+
+            <div class="custom-select-wrap">
+                <div class="custom-select-btn" onclick="toggleDropdown('dd-gear')">
+                    <span class="label-main" id="gear-val">Коробка передач</span>
+                </div>
+                <div class="dropdown-panel" id="dd-gear">
+                    {% for gear in transmissions %}
+                    <label class="dd-checkbox-item"><input type="checkbox" name="transmission[]" value="{{ gear }}" onchange="updateFullLabel('transmission[]', 'gear-val', 'Коробка передач')"> {{ gear }}</label>
+                    {% endfor %}
+                    <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-gear')">Застосувати</button>
+                </div>
             </div>
         </div>
 
- >
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-fuel')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="fuel-val">Пальне</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-fuel"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-fuel">
-                <div class="dd-fuel-body">
-                    <label class="dd-checkbox-item"><input type="checkbox"> Бензин</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Дизель</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Електро</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Гібрид (HEV)</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Плагін гібрид (PHEV)</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Гібрид (MHEV)</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Газ</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Газ пропан-бутан / Бензин</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Газ метан / Бензин</label>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-fuel')">Застосувати</button>
-            </div>
+        <div class="search-buttons-row">
+            <button type="submit" class="btn-submit">Шукати</button>
+            <button type="button" class="btn-advanced">Розширений пошук</button>
         </div>
-
-
-        <div class="custom-select-wrap">
-            <div class="custom-select-btn" onclick="toggleDropdown('dd-gear')">
-                <span class="label-main" style="color:#aaa;font-weight:400;" id="gear-val">Коробка передач</span>
-                <i class="fa-solid fa-chevron-down cs-arrow" id="arr-gear"></i>
-            </div>
-            <div class="dropdown-panel" id="dd-gear">
-                <div class="dd-radio-list">
-                    <label class="dd-checkbox-item"><input type="checkbox"> Ручна / Механіка</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Автомат</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Типтронік</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Робот</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Варіатор</label>
-                    <label class="dd-checkbox-item"><input type="checkbox"> Редуктор</label>
-                </div>
-                <button class="dd-apply-btn" onclick="closeDropdown('dd-gear')">Застосувати</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="search-buttons-row">
-        <button class="btn-submit">Шукати</button>
-        <button class="btn-advanced">Розширений пошук</button>
-    </div>
-</section>
+    </form>
 </div>
-
 
 <section class="section-container">
     <div class="section-header-row">
@@ -498,7 +376,7 @@
     </div>
     <div class="news-grid">
         <div class="news-big">
-            <img src="https://via.placeholder.com/600x220?text=Тест+Драйв" alt="News" class="news-big-img">
+            <img alt="News" class="news-big-img">
             <div class="news-big-content">
                 <span class="news-tag">Тест-драйв</span>
                 <h4>Тест-драйв Citroen C5 Aircross. Французький комфорт у нових реаліях</h4>
@@ -506,9 +384,9 @@
             </div>
         </div>
         <div class="news-list">
-            <div class="news-small"><img src="https://via.placeholder.com/100x68?text=Ford" alt=""><div><h5>Ford Fiesta повернеться наступного року, але це сподобається не всім</h5><p class="news-date">2 червня 2026</p></div></div>
-            <div class="news-small"><img src="https://via.placeholder.com/100x68?text=Porsche" alt=""><div><h5>Автомобіль тижня: Porsche Cayenne Electric</h5><p class="news-date">1 червня 2026</p></div></div>
-            <div class="news-small"><img src="https://via.placeholder.com/100x68?text=Mitsubishi" alt=""><div><h5>Це буде класно! Mitsubishi остаточно підтвердила повернення Pajero</h5><p class="news-date">29 травня 2026</p></div></div>
+            <div class="news-small"> alt=""><div><h5>Ford Fiesta повернеться наступного року, але це сподобається не всім</h5><p class="news-date">2 червня 2026</p></div></div>
+            <div class="news-small"> alt=""><div><h5>Автомобіль тижня: Porsche Cayenne Electric</h5><p class="news-date">1 червня 2026</p></div></div>
+            <div class="news-small"> alt=""><div><h5>Це буде класно! Mitsubishi остаточно підтвердила повернення Pajero</h5><p class="news-date">29 травня 2026</p></div></div>
         </div>
     </div>
     <div class="center-btn-box" style="margin-top:16px;">
@@ -696,47 +574,60 @@
 
 
 
-document.addEventListener('click', function(e) {
-    if (!e.target.closest('.custom-select-wrap')) {
-        document.querySelectorAll('.dropdown-panel.open').forEach(function(p) {
-            p.classList.remove('open');
-            var btn = p.previousElementSibling;
-            if (btn) { btn.classList.remove('open'); var a = btn.querySelector('.cs-arrow'); if (a) a.style.transform = ''; }
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+        el.addEventListener('change', () => {
+            const name = el.name.replace('[]', '');
+            updateLabel(el.name, name + '-val', 'Виберіть');
         });
-    }
+    });
 });
 
 
-
 function toggleDropdown(id) {
-    var panel = document.getElementById(id);
-    var isOpen = panel.classList.contains('open');
-    document.querySelectorAll('.dropdown-panel').forEach(function(p) {
-        p.classList.remove('open');
-        var b = p.previousElementSibling;
-        if (b) { b.classList.remove('open'); var a = b.querySelector('.cs-arrow'); if (a) a.style.transform = ''; }
+    const targetPanel = document.getElementById(id);
+    const isOpen = targetPanel.classList.contains('open');
+
+    // Закрываем все остальные панели
+    document.querySelectorAll('.dropdown-panel').forEach(panel => {
+        panel.classList.remove('open');
+        const btn = panel.previousElementSibling;
+        if (btn) {
+            btn.classList.remove('open');
+            const arrow = btn.querySelector('.cs-arrow');
+            if (arrow) arrow.style.transform = '';
+        }
     });
+
+    // Открываем текущую
     if (!isOpen) {
-        panel.classList.add('open');
-        var btn = panel.previousElementSibling;
-        if (btn) { btn.classList.add('open'); var arr = btn.querySelector('.cs-arrow'); if (arr) arr.style.transform = 'rotate(180deg)'; }
+        targetPanel.classList.add('open');
+        const btn = targetPanel.previousElementSibling;
+        if (btn) {
+            btn.classList.add('open');
+            const arrow = btn.querySelector('.cs-arrow');
+            if (arrow) arrow.style.transform = 'rotate(180deg)';
+        }
     }
 }
 
 
-
 function closeDropdown(id) {
-    var p = document.getElementById(id);
+    const p = document.getElementById(id);
     if (!p) return;
     p.classList.remove('open');
-    var b = p.previousElementSibling;
-    if (b) { b.classList.remove('open'); var a = b.querySelector('.cs-arrow'); if (a) a.style.transform = ''; }
+    const b = p.previousElementSibling;
+    if (b) {
+        b.classList.remove('open');
+        const a = b.querySelector('.cs-arrow');
+        if (a) a.style.transform = '';
+    }
 }
 
 
 
 function setVal(elId, val) {
-    var el = document.getElementById(elId);
+    const el = document.getElementById(elId);
     if (el) { el.textContent = val; el.style.color = '#333'; el.style.fontWeight = '500'; }
 }
 
@@ -780,11 +671,6 @@ function activateSubtab(btn) {
 }
 
 
-
-function setCurrency(btn) {
-    btn.closest('.dd-currency-row').querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-}
 
 
 
@@ -975,8 +861,8 @@ function resetPhoto(container) {
 
 <script>
 function setModalRating(val) {
-    var stars = document.querySelectorAll('.modal-star');
-    stars.forEach(function(s, i) {
+    const stars = document.querySelectorAll('.modal-star');
+    stars.forEach((s, i) => {
         s.className = i < val ? 'fa-solid fa-star modal-star' : 'fa-regular fa-star modal-star';
         s.style.color = i < val ? '#111' : '#ccc';
     });
@@ -1002,6 +888,112 @@ function toggleModalPwd() {
     }
     icon.style.cssText = 'position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#aaa; cursor:pointer;';
 }
+
+
+
+
+function updateLabel(inputName, labelId, placeholder) {
+    const checked = document.querySelectorAll(`input[name="${inputName}"]:checked`);
+    const label = document.getElementById(labelId);
+    if (!label) return;
+
+    if (checked.length > 0) {
+        label.innerText = checked.length > 1 ? `Обрано: ${checked.length}` : checked[0].parentElement.innerText.trim();
+        label.style.color = "#000";
+    } else {
+        label.innerText = placeholder;
+        label.style.color = "#aaa";
+    }
+}
+
+
+document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+    el.addEventListener('change', () => {
+        updateLabel(el.name, el.name.replace('[]', '') + '-val', 'Виберіть');
+    });
+});
+
+// 1. Валюта
+function selectCurrency(btn, curr) {
+    document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('selected-currency').value = curr;
+}
+
+
+// 2. Марка -> Модель (как в оригинале)
+function selectBrand(brandId, brandName) {
+    document.getElementById('brand-select-view').style.display = 'none';
+    document.getElementById('model-select-view').style.display = 'block';
+
+    // Загрузка моделей через AJAX
+    fetch(`/api/models/${brandId}/`).then(r => r.json()).then(data => {
+        const list = document.getElementById('model-list');
+        list.innerHTML = data.map(m => `<label><input type="checkbox" name="model" value="${m.id}"> ${m.name}</label>`).join('');
+    });
+}
+
+
+// 3. Отображение выбора (чтобы не было "Обрано: 1")
+function updateCheckboxLabel(containerId, labelId, defaultText) {
+    const checked = document.querySelectorAll(`#${containerId} input:checked`);
+    const label = document.getElementById(labelId);
+
+    if (checked.length === 0) {
+        label.innerText = defaultText;
+    } else {
+        // Пишем названия всех выбранных через запятую
+        const names = Array.from(checked).map(i => i.nextSibling.textContent.trim());
+        label.innerText = names.join(', ');
+    }
+}
+
+// Переключение панелей (использует твой класс .open)
+function toggleDropdown(id) {
+    const panel = document.getElementById(id);
+    const isOpen = panel.classList.contains('open');
+    document.querySelectorAll('.dropdown-panel').forEach(p => p.classList.remove('open'));
+    if (!isOpen) panel.classList.add('open');
+}
+
+function loadModels(brandId, brandName) {
+    document.getElementById('brand-select-view').style.display = 'none';
+    document.getElementById('model-select-view').style.display = 'block';
+    document.getElementById('brand-val').innerText = brandName;
+
+    fetch(`/api/models/${brandId}/`).then(r => r.json()).then(data => {
+        const container = document.getElementById('model-list-container');
+        container.innerHTML = data.map(m => `<label><input type="checkbox" name="model" value="${m.id}"> ${m.name}</label>`).join('');
+    });
+}
+
+function backToBrands() {
+    document.getElementById('brand-select-view').style.display = 'block';
+    document.getElementById('model-select-view').style.display = 'none';
+}
+
+function setCurrency(btn, curr) {
+    document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('hidden-curr').value = curr;
+}
+
+function applyPrice() {
+    const min = document.getElementById('p-min').value;
+    const max = document.getElementById('p-max').value;
+    const curr = document.getElementById('hidden-curr').value;
+    document.getElementById('price-val').innerText = `${min}-${max} ${curr}`;
+    toggleDropdown('dd-price');
+}
+
+// Обновление чекбоксов (чтобы не "Обрано", а текст)
+function updateFullLabel(inputName, labelId, defaultText) {
+    const checked = Array.from(document.querySelectorAll(`input[name="${inputName}"]:checked`));
+    const label = document.getElementById(labelId);
+    label.innerText = checked.length ? checked.map(i => i.parentNode.textContent.trim()).join(', ') : defaultText;
+}
+
+
 </script>
 </body>
 </html>

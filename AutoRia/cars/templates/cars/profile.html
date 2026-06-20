@@ -389,19 +389,33 @@ startTimer();
 
 
 <script>
-fetch('/api/my-profile-data/', {
-    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access') }
-})
-.then(res => res.json())
-.then(data => {
-    console.log("Данные юзера:", data);
+// 1. Проверяем, есть ли вообще токен перед запросом
+const token = localStorage.getItem('access');
 
-    const nameEl = document.getElementById('username');
-    if (nameEl) nameEl.innerText = data.username;
-
-    const emailEl = document.getElementById('email');
-    if (emailEl) emailEl.innerText = data.email;
-});
+if (token) {
+    fetch('/api/my-profile-data/', {
+        headers: { 'Authorization': 'Bearer ' + token }
+    })
+    .then(res => {
+        if (res.status === 401) {
+            console.log("Сессия истекла или токен невалиден");
+            return null; // Тихо обрабатываем ошибку
+        }
+        return res.json();
+    })
+    .then(data => {
+        if (data) {
+            console.log("Данные юзера:", data);
+            const nameEl = document.getElementById('username');
+            const emailEl = document.getElementById('email');
+            if (nameEl) nameEl.innerText = data.username || 'Користувач';
+            if (emailEl) emailEl.innerText = data.email || 'email@example.com';
+        }
+    })
+    .catch(err => console.error("Ошибка при загрузке профиля:", err));
+} else {
+    console.log("Пользователь не авторизован, запрос пропущен.");
+}
 </script>
 
 

@@ -2,15 +2,15 @@
 <header class="site-header">
     <div class="header-inner-wrap">
         <div class="header-left">
-            <a href="/AutoRia/cars/static" class="logo-block">
+            <a href="/" class="logo-block">
                 <span class="logo-auto">auto</span><span class="logo-ria">RIA</span>
             </a>
             <nav class="main-nav">
-                <span>Вживані авто</span>
-                <span>Нові авто</span>
-                <span class="nav-arrow">Все для авто <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></span>
-                <span>GARAGE AUTO.RIA</span>
-                <span>Підтримка 24/7</span>
+                <a href="#">Вживані авто</a>
+                 <a href="#">Нові авто</a>
+                  <a href="#">Все для авто <i class="fa-solid fa-caret-down" style="font-size:10px;"></i></a>
+                 <a href="#">GARAGE AUTO.RIA</a>
+                   <a href="#">Підтримка 24/7</a>
             </nav>
         </div>
         <div class="header-right">
@@ -34,11 +34,21 @@
         </span>
     </a>
 {% endif %}
-    <button class="btn-add-auto" style="font-size:15px; padding:10px 20px;">+ Продати авто</button>
+   {% if user.is_authenticated %}
+    <!-- Если авторизован, отправляем на страницу продажи -->
+    <a href="{% url 'sell_car' %}" class="btn-add-auto" style="font-size:15px; padding:10px 20px; text-decoration:none; display:inline-block;">
+        + Продати авто
+    </a>
+{% else %}
+    <!-- Если НЕ авторизован, отправляем на страницу логина -->
+    <a href="{% url 'login' %}" class="btn-add-auto" style="font-size:15px; padding:10px 20px; text-decoration:none; display:inline-block;">
+        + Продати авто
+    </a>
+{% endif %}
 </div>
     </div>
 </header>
 
 <div class="donation-bar">
-    <a href="#">🇺🇦 Донат до донату – автівка на фронт! Подвоїмо кожну гривню!</a>
+    <a href="https://auto.ria.com/uk/auto-for-zsu/?utm_source=main_page&utm_medium=message&utm_campaign=autoforzsu1&r_audience=web&r_source=main_page&r_medium=message&r_campaign=autoforzsu1">🇺🇦 Донат до донату – автівка на фронт! Подвоїмо кожну гривню!</a>
 </div>
