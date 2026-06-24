@@ -185,7 +185,11 @@
         <h3 class="section-title">Сьогодні на AUTO.RIA</h3>
         <div class="slider-arrows">
             <button class="arrow-btn" onclick="promoScroll(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <button class="arrow-btn" onclick="promoScroll(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            <button class="top-action-btn btn-fav" data-car-id="{{ car.id }}" onclick="toggleFavorite(this)">
+    <i class="{% if car.id in favorite_car_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color: #da4646;"></i>
+</button>
+                <i class="{% if car.is_in_favorites %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color: #da4646;"></i>
+            </button>
         </div>
     </div>
     <div class="promo-viewport">
@@ -254,7 +258,9 @@
              onmouseleave="resetPhoto(this)">
             <img class="car-img" src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}">
             <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-            <button class="top-action-btn btn-fav"><i class="fa-regular fa-heart"></i></button>
+            <button class="top-action-btn btn-fav" data-car-id="{{ car.id }}" onclick="toggleFavorite(this)">
+    <i class="{% if car.id in favorite_car_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color: #da4646;"></i>
+</button>
             {% if car.vin %}
             <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
             {% endif %}
@@ -978,6 +984,53 @@ function updateFullLabel(inputName, labelId, defaultText) {
 }
 
 
+</script>
+
+<script>
+function toggleFavorite(button) {
+    const carId = button.getAttribute('data-car-id');
+    const icon = button.querySelector('i');
+
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]') ?
+                      document.querySelector('[name=csrfmiddlewaretoken]').value :
+                      getCookie('csrftoken');
+
+    fetch(`/favorite/toggle/${carId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.added) {
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+            } else {
+                icon.classList.remove('fa-solid');
+                icon.classList.add('fa-regular');
+            }
+        }
+    })
+    .catch(error => console.error('Помилка:', error));
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
 </script>
 </body>
 </html>

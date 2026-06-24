@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Особистий кабінет — Обране</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'cars/css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'cars/css/profile-edit.css' %}">
+    <link rel="stylesheet" href="{% static 'cars/css/my-cars.css' %}">
+</head>
+<body>
+{% include 'copyPast/header2.html' %}
+
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px 15px;">
+
+    <h1 style="font-size: 26px; font-weight: 700; color: #1a1a1a; margin-bottom: 25px; font-family: sans-serif; text-align: left;">
+        Особистий кабінет
+    </h1>
+
+    <div class="profile-container" style="display: flex; gap: 30px; align-items: flex-start; margin: 0; padding: 0;">
+
+        <div class="profile-sidebar-wrapper" style="width: 280px; flex-shrink: 0;">
+            {% include 'copyPast/pSideBar.html' %}
+        </div>
+
+        <div class="profile-main-content" style="flex-grow: 1; background: #fff; padding: 0;">
+
+
+            <div class="page-main-title-block" style="margin-bottom: 20px;">
+                <h2 style="font-size: 20px; color: #1a1a1a; font-weight: 700; margin: 0;">Обране</h2>
+            </div>
+
+            {% if not cars %}
+                <div style="text-align: center; padding: 60px 20px; color: #495154;">
+                    <div style="position: relative; display: inline-block; margin-bottom: 15px;">
+                        <i class="fa-regular fa-file-lines" style="font-size: 60px; color: #dbdee0;"></i>
+                        <i class="fa-solid fa-heart" style="font-size: 24px; color: #da4646; position: absolute; bottom: 5px; right: -5px; background: white; padding: 2px; border-radius: 50%;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #212529;">Ви ще не додали жодного оголошення в обране</h3>
+                    <p style="font-size: 14px; color: #6c757d; margin: 0 0 20px 0; max-width: 400px; margin-left: auto; margin-right: auto;">
+                        Збережіть цікаві пропозиції, щоб відстежувати ціни і швидко знаходити те, що сподобалося.
+                    </p>
+                    <a href="/" style="display: inline-block; color: #007bff; border: 1px solid #007bff; background: transparent; padding: 8px 20px; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: 600;">
+                        Перейти до пошуку
+                    </a>
+                </div>
+            {% else %}
+                <div class="clean-cars-feed">
+                    {% for car in cars %}
+                        <div class="clean-car-row">
+                            <div class="car-row-preview">
+                                {% if car.photo %}
+                                    <img src="{{ car.photo }}" alt="{{ car.brand }}">
+                                {% else %}
+                                    <div class="car-row-no-photo">
+                                        <i class="fa-regular fa-image"></i>
+                                        <span>Немає фото</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="car-row-details">
+                                <div class="car-details-header">
+                                    <h3 class="car-row-title">
+                                        <a href="/car/{{ car.id }}/">{{ car.brand }} {{ car.model }} {{ car.year }}</a>
+                                    </h3>
+                                    <div class="car-row-price-line">
+                                        <span class="usd-price">${{ car.price }}</span>
+                                        <span class="uah-price">/ {{ car.price_uah }} грн</span>
+                                    </div>
+                                    <div class="car-row-meta">
+                                        <span><i class="fa-solid fa-gauge-high"></i> {{ car.mileage }}</span>
+                                        <span class="dot-space">•</span>
+                                        <span><i class="fa-solid fa-location-dot"></i> {{ car.city }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="car-details-footer">
+                                    <span class="owner-badge">
+                                        <i class="fa-regular fa-envelope"></i> {{ car.account_email }}
+                                    </span>
+                                    <div class="card-buttons-group" style="display: flex; gap: 8px;">
+                                        <a href="/car/{{ car.id }}/" class="btn-row-action">Переглянути</a>
+
+                                        <form action="{% url 'remove_favorite' car.id %}" method="POST" style="margin: 0;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-row-delete" style="color: #dc3545; border-color: #dc3545;">
+                                                <i class="fa-solid fa-heart-broken"></i> Видалити
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% include 'copyPast/footerApp.html' %}
+</body>
+</html>

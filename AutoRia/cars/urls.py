@@ -29,6 +29,12 @@ urlpatterns = [
     path('api/save-new-password/', views.save_new_password, name='save_new_password'),
     path('logout/', views.logout_view, name='logout'),
     path('error/', views.error_page_view, name='error'),
+    path('pEdit/', views.profile_edit_view, name='pEdit'),
+    path('pMAuto/', views.my_cars_view, name='my_cars'),
+    path('my-cars/delete/<int:car_id>/', views.delete_car_view, name='delete_car'),
+    path('pMSelected/', views.favorites_view, name='favorites'),
+    path('favorite/toggle/<int:car_id>/', views.toggle_favorite_view, name='toggle_favorite'),
+    path('favorite/remove/<int:car_id>/', views.remove_favorite_view, name='remove_favorite'),
 ]
 
 handler404 = 'cars.views.custom_page_not_found_view'

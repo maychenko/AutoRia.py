@@ -16,10 +16,9 @@
 {%include 'copyPast/header.html'%}
 
 
+<div class="detail-wrap" style="display: grid !important; grid-template-columns: 1fr 340px !important; gap: 24px !important; max-width: 1260px !important; margin: 24px auto !important; padding: 0 15px !important;">
 
-<div class="detail-wrap">
-
-    <div class="detail-left">
+    <div class="detail-left" style="min-width: 0 !important; max-width: 100% !important; overflow: hidden !important;">
 
         <div class="breadcrumb">
             <a href="/">AUTO.RIA.com</a>
@@ -35,25 +34,32 @@
             <span>{{ car.brand }} {{ car.model }} {{ car.city }}</span>
         </div>
 
-        <div class="detail-photo-wrap">
-            <div class="detail-main-photo" id="main-photo-wrap">
-                <img src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}" id="main-photo">
-                <div class="photo-counter" id="photo-counter">1 з {{ car.images_list|length }}</div>
-                <button class="photo-nav prev" onclick="changePhoto(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                <button class="photo-nav next" onclick="changePhoto(1)"><i class="fa-solid fa-chevron-right"></i></button>
-                <button class="photo-fullscreen"><i class="fa-solid fa-expand"></i></button>
-            </div>
-            <div class="detail-thumbs-wrap" style="position:relative;">
-                <button class="thumb-nav prev" onclick="scrollThumbs(-1)" style="left:6px;"><i class="fa-solid fa-chevron-left"></i></button>
-                <div class="detail-thumbs" id="thumbs-row">
-                    {% for img in car.images_list %}
-                    <img src="{{ img }}" class="thumb-img {% if forloop.first %}active{% endif %}"
-                         onclick="selectPhoto({{ forloop.counter0 }}, this)" alt="">
-                    {% endfor %}
-                </div>
-                <button class="thumb-nav next" onclick="scrollThumbs(1)" style="right:6px;"><i class="fa-solid fa-chevron-right"></i></button>
-            </div>
+        <div class="detail-photo-wrap" style="width: 100% !important; max-width: 100% !important; margin-bottom: 16px !important; min-width: 0 !important;">
+<div class="detail-main-photo" id="main-photo-wrap"
+     style="position: relative; width: 100%; height: 500px; background: #f2f4f7; border-radius: 12px; overflow: hidden; margin-bottom: 8px;">
+
+    <img src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}" id="main-photo"
+         style="width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center !important; display: block !important;">
+
+    <button class="photo-nav prev" onclick="changePhoto(-1)" style="position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.85); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 14px; color: #333; display: flex; align-items: center; justify-content: center; left: 12px; z-index: 2;"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="photo-nav next" onclick="changePhoto(1)" style="position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.85); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 14px; color: #333; display: flex; align-items: center; justify-content: center; right: 12px; z-index: 2;"><i class="fa-solid fa-chevron-right"></i></button>
+
+    <button class="photo-fullscreen" onclick="openFullscreen()" style="position: absolute; bottom: 14px; right: 14px; background: rgba(0,0,0,0.55); border: none; color: #fff; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; z-index: 2;"><i class="fa-solid fa-expand"></i></button>
+</div>
+<div class="thumb-container" style="display: flex !important; align-items: center !important; gap: 8px !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; position: relative !important; margin-top: 10px !important;">
+
+    <div class="detail-thumbs" id="thumb-viewport" style="flex: 1 !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; display: flex !important;">
+        <div id="thumbs-row" style="display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; width: auto !important; transition: transform 0.3s ease !important;">
+            {% for img in car.images_list %}
+                <img src="{{ img }}" class="thumb-img {% if forloop.first %}active{% endif %}" onclick="selectPhoto({{ forloop.counter0 }}, this)"
+                     style="flex: 0 0 100px !important; width: 100px !important; min-width: 100px !important; height: 68px !important; min-height: 68px !important; object-fit: cover !important; border-radius: 6px !important; cursor: pointer !important; flex-shrink: 0 !important; border: 2px solid transparent; box-sizing: border-box !important;">
+           {% endfor %}
         </div>
+    </div>
+</div>
+        </div>
+
+
 
         <div class="detail-title-block">
     <h1>{{ car.brand }} {{ car.model }} {{ car.year }}</h1>
@@ -480,117 +486,89 @@
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:16px; margin-bottom:32px;">
-    <div style="border:1px solid #e8eaed; border-radius:12px; padding:20px 24px;">
-        <div style="font-size:16px; font-weight:700; margin-bottom:6px;">В додатку зручніше</div>
-        <div style="font-size:13px; color:#555; margin-bottom:16px;">Завантажуйте мобільний додаток AUTO.RIA</div>
-        <button style="width:100%; border:1.5px solid #111; background:#fff; border-radius:24px; padding:12px; font-size:14px; font-weight:600; cursor:pointer;">Завантажити</button>
-    </div>
-    <div style="border:1px solid #e8eaed; border-radius:12px; padding:20px 24px; display:flex; align-items:center; gap:24px;">
-        <div style="flex:1;">
-            <div style="font-size:16px; font-weight:700; margin-bottom:6px; line-height:1.3;">Оцініть, як вам нова сторінка пропозиції?</div>
-            <div style="font-size:13px; color:#555;">Наскільки зручні і зрозумілі ці оновлення для вас?</div>
-        </div>
-        <div class="rating-stars">
-            {% for i in "1234567890" %}
-            <div class="star-item" onclick="selectRating(this)">
-                <i class="fa-regular fa-star"></i>
-                <span>{% if forloop.counter == 10 %}10{% else %}{{ forloop.counter }}{% endif %}</span>
+                <div style="border:1px solid #e8eaed; border-radius:12px; padding:20px 24px;">
+                    <div style="font-size:16px; font-weight:700; margin-bottom:6px;">В додатку зручніше</div>
+                    <div style="font-size:13px; color:#555; margin-bottom:16px;">Завантажуйте мобільний додаток AUTO.RIA</div>
+                    <button style="width:100%; border:1.5px solid #111; background:#fff; border-radius:24px; padding:12px; font-size:14px; font-weight:600; cursor:pointer;">Завантажити</button>
+                </div>
+                <div style="border:1px solid #e8eaed; border-radius:12px; padding:20px 24px; display:flex; align-items:center; gap:24px;">
+                    <div style="flex:1;">
+                        <div style="font-size:16px; font-weight:700; margin-bottom:6px; line-height:1.3;">Оцініть, як вам нова сторінка пропозиції?</div>
+                        <div style="font-size:13px; color:#555;">Наскільки зручні і зрозумілі ці оновлення для вас?</div>
+                    </div>
+                    <div class="rating-stars">
+                        {% for i in "1234567890" %}
+                        <div class="star-item" onclick="selectRating(this)">
+                            <i class="fa-regular fa-star"></i>
+                            <span>{% if forloop.counter == 10 %}10{% else %}{{ forloop.counter }}{% endif %}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
             </div>
-            {% endfor %}
         </div>
     </div>
-</div>
 
-        </div>
-
-    </div>
-<div class="detail-right">
-    <div class="sidebar-price-block">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-            <h2>{{ car.brand }} {{ car.model }} {{ car.year }}</h2>
-            <button style="background:none; border:none; cursor:pointer; font-size:20px; color:#aaa; padding:0;">
-                <i class="{% if is_favorite %}fa-solid fa-heart{% else %}fa-regular fa-heart{% endif %}"
-                   style="color{% if is_favorite %}#e74c3c{% else %}#aaa{% endif %};"></i>
-            </button>
-        </div>
-        <p class="sidebar-subtitle">
-            {% if car.generation %}{{ car.generation }} · {% endif %}
-            {% if car.modification %}{{ car.modification }}{% else %}{{ car.engine_volume }} {{ car.transmission }}{% endif %}
-            {% if car.equipment_level %} · {{ car.equipment_level }}{% endif %}
-        </p>
-        <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:16px;">
-            <span style="font-size:26px; font-weight:700; color:#1a7a1a;">{{ car.price_usd }} $</span>
-            <span style="font-size:13px; color:#666;">· {{ car.price_uah }} грн</span>
-        </div>
-        <div class="sidebar-history" style="cursor:pointer;" onclick="openCheckModal()">
-            <div>
-                <div class="sidebar-history-text">Розширена історія авто</div>
-                <div class="sidebar-history-sub">Доступна перевірка · від {{ check_price|default:"150" }} грн</div>
+    <div class="detail-right">
+        <div class="sidebar-price-block">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <h2>{{ car.brand }} {{ car.model }} {{ car.year }}</h2>
+                <button style="background:none; border:none; cursor:pointer; font-size:20px; color:#aaa; padding:0;">
+                    <i class="{% if is_favorite %}fa-solid fa-heart{% else %}fa-regular fa-heart{% endif %}"
+                       style="color: {% if is_favorite %}#e74c3c{% else %}#aaa{% endif %};"></i>
+                </button>
             </div>
-            <i class="fa-solid fa-chevron-right"></i>
+            <p class="sidebar-subtitle">
+                {% if car.generation %}{{ car.generation }} · {% endif %}
+                {% if car.modification %}{{ car.modification }}{% else %}{{ car.engine_volume }} {{ car.transmission }}{% endif %}
+                {% if car.equipment_level %} · {{ car.equipment_level }}{% endif %}
+            </p>
+            <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:16px;">
+                <span style="font-size:26px; font-weight:700; color:#1a7a1a;">{{ car.price_usd }} $</span>
+                <span style="font-size:13px; color:#666;">· {{ car.price_uah }} грн</span>
+            </div>
+            <div class="sidebar-history" style="cursor:pointer;" onclick="openCheckModal()">
+                <div>
+                    <div class="sidebar-history-text">Розширена історія авто</div>
+                    <div class="sidebar-history-sub">Доступна перевірка · від {{ check_price|default:"150" }} грн</div>
+                </div>
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
         </div>
-    </div>
 
         <div class="seller-block">
             <div class="seller-top">
                 <img src="{% if car.seller_avatar %}{{ car.seller_avatar }}{% else %}https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face{% endif %}"
-                     class="seller-avatar" alt="{% if car.seller_name %}{{ car.seller_name }}{% else %}Продавець{% endif %}">
+                     class="seller-avatar" alt="{{ car.seller_name_display }}">
                 <div>
                     <div style="font-size:12px; color:#999;">Продавець</div>
-                    <div class="seller-name">{% if car.seller_name %}{{ car.seller_name }}{% else %}Максим{% endif %} <span style="color:#27ae60;"><i class="fa-solid fa-circle-check"></i></span></div>
+                    <div class="seller-name">
+                        {{ car.seller_name_display }}
+                        <span style="color:#27ae60;"><i class="fa-solid fa-circle-check"></i></span>
+                    </div>
                 </div>
             </div>
+
             <a href="#" style="display:flex; align-items:center; gap:6px; font-size:13px; color:#1a50a0; font-weight:600; text-decoration:underline; margin-bottom:10px;">
                 <i class="fa-solid fa-star" style="color:#f5a623;"></i> Оцінити продавця <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
             </a>
+
             <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#333; margin-bottom:14px;">
-                <i class="fa-solid fa-circle-check" style="color:#333;"></i> <strong>{% if car.seller_experience %}{{ car.seller_experience }}{% else %}5+ років{% endif %}</strong> &nbsp;працює з AUTO.RIA
+                <i class="fa-solid fa-circle-check" style="color:#333;"></i>
+                <strong>{{ car.seller_experience }}</strong> &nbsp;працює з AUTO.RIA
             </div>
-            <button class="btn-phone" onclick="this.innerText='{% if car.phone %}{{ car.phone }}{% else %}(095) 123 45 67{% endif %}'">{% if car.phone %}({{ car.phone|slice:":5" }}) XXX XX XX{% else %}(095) XXX XX XX{% endif %}</button>
+
+            <button class="btn-phone" id="show-phone-btn" data-full-phone="{{ car.full_phone }}">
+                <span id="phone-text">{{ car.masked_phone }}</span>
+            </button>
+
             <button class="btn-chat"><i class="fa-regular fa-comment"></i> Написати в чат</button>
+
             <div class="seller-online">● {% if car.seller_online %}{{ car.seller_online }}{% else %}Був в мережі вчора о 23:07{% endif %}</div>
         </div>
     </div>
-
 </div>
-
-
-<div id="check-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center;" onclick="closeCheckModal(event)">
-    <div style="background:#fff; border-radius:16px; max-width:520px; width:92%; max-height:85vh; overflow-y:auto; padding:32px 28px; position:relative;" onclick="event.stopPropagation()">
-        <button onclick="closeCheckModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555; line-height:1;">✕</button>
-        <h2 style="font-size:20px; font-weight:700; margin:0 0 20px; color:#111;">Що перевірити перед покупкою?</h2>
-
-        <div style="margin-bottom:18px;">
-            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Скло</h4>
-            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">Кожне вікно повинне мати одинакову маркування. Тріщина на лобовому від каменя виглядає як павутина, що розходиться проміннями. А тріщина після серйозної ДТП не має початкової точки й замикається дугою.</p>
-        </div>
-        <div style="margin-bottom:18px;">
-            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Фари</h4>
-            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">Полікарбонат із часом тьмяніє й фари повинні бути однаково «зістареними», а кріплення цілі й без слідів ремонту.</p>
-        </div>
-        <div style="margin-bottom:18px;">
-            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Кузов</h4>
-            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">Зазори дверей, капота, багажника повинні бути однаковими і паралельними.</p>
-        </div>
-        <div style="margin-bottom:18px;">
-            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Передня частина, бампер і капот</h4>
-            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">Сліди дрібних камінчиків, сколи фарби і лаку – це нормально й означає, що недавно авто не фарбували.</p>
-        </div>
-        <div style="margin-bottom:18px;">
-            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Дим</h4>
-            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">Чорний дим з вихлопної труби – проблеми з системою живлення, білий – неякісне пальне або пробита прокладка між головкою та блоком циліндрів, синій – серйозні проблеми з мотором.</p>
-        </div>
-        <div style="margin-bottom:18px;">
-            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Тест-драйв</h4>
-            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">В ідеалі: прискорення рівномірне; передачі перемикаються без заїдань і скрипу; панель і обшивка не гримлять, кермо стоїть «по горизонту», всі прилади працюють, сторонніх шумів немає.</p>
-        </div>
-    </div>
-</div>
-
-
-
 <div style="max-width:1260px; margin:0 auto; padding:0 15px;">
-
 
     <div style="margin:32px 0;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
@@ -607,16 +585,6 @@
                     <div style="font-size:15px; font-weight:700;">Відгуки {{ car.brand }} {{ car.model }}</div>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
-                    {% for label, val, pct in review_scores %}
-                    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#333;">
-                        <span style="min-width:34px; font-weight:600;">{{ val }}</span>
-                        <span style="color:#999;">·</span>
-                        <span style="color:#555; min-width:70px;">{{ label }}</span>
-                        <div style="flex:1; height:4px; background:#eee; border-radius:2px;">
-                            <div style="width:{{ pct }}%; height:4px; background:#111; border-radius:2px;"></div>
-                        </div>
-                    </div>
-                    {% empty %}
                     <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#333;">
                         <span style="min-width:34px; font-weight:600;">4.7</span><span style="color:#999;">·</span><span style="min-width:70px; color:#555;">Надійність</span>
                         <div style="flex:1; height:4px; background:#eee; border-radius:2px;"><div style="width:94%; height:4px; background:#111; border-radius:2px;"></div></div>
@@ -625,33 +593,10 @@
                         <span style="min-width:34px; font-weight:600;">4.5</span><span style="color:#999;">·</span><span style="min-width:70px; color:#555;">Ціна</span>
                         <div style="flex:1; height:4px; background:#eee; border-radius:2px;"><div style="width:90%; height:4px; background:#111; border-radius:2px;"></div></div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#333;">
-                        <span style="min-width:34px; font-weight:600;">4.9</span><span style="color:#999;">·</span><span style="min-width:70px; color:#555;">Дизайн</span>
-                        <div style="flex:1; height:4px; background:#eee; border-radius:2px;"><div style="width:98%; height:4px; background:#111; border-radius:2px;"></div></div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#333;">
-                        <span style="min-width:34px; font-weight:600;">5.0</span><span style="color:#999;">·</span><span style="min-width:70px; color:#555;">Керування</span>
-                        <div style="flex:1; height:4px; background:#eee; border-radius:2px;"><div style="width:100%; height:4px; background:#111; border-radius:2px;"></div></div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#333;">
-                        <span style="min-width:34px; font-weight:600;">4.3</span><span style="color:#999;">·</span><span style="min-width:70px; color:#555;">Комфорт</span>
-                        <div style="flex:1; height:4px; background:#eee; border-radius:2px;"><div style="width:86%; height:4px; background:#111; border-radius:2px;"></div></div>
-                    </div>
-                   {% endfor %}
                 </div>
                 <button style="width:100%; border:1.5px solid #111; background:#fff; border-radius:24px; padding:12px; font-size:14px; font-weight:600; cursor:pointer;">Читати всі відгуки</button>
             </div>
 
-            {% for review in car_reviews|slice:":3" %}
-            <div style="cursor:pointer;">
-                <div style="aspect-ratio:4/3; border-radius:10px; overflow:hidden; margin-bottom:10px; background:#eee;">
-                    <img src="{{ review.image_url }}" style="width:100%; height:100%; object-fit:cover;" alt="{{ review.title }}">
-                </div>
-                <div style="font-size:15px; font-weight:700; margin-bottom:4px;">{{ review.title }}</div>
-                <div style="font-size:13px; color:#333; margin-bottom:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">{{ review.text }}</div>
-                <div style="font-size:12px; color:#999;">{{ review.created_at|timesince }} тому</div>
-            </div>
-            {% empty %}
             <div style="cursor:pointer;">
                 <div style="aspect-ratio:4/3; border-radius:10px; overflow:hidden; margin-bottom:10px; background:#eee;">
                     <img src="https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg" style="width:100%; height:100%; object-fit:cover;">
@@ -660,7 +605,6 @@
                 <div style="font-size:13px; color:#333; margin-bottom:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">Чудовий автомобіль, який дарує неймовірні емоції щодня. Надійний, швидкий та комфортний.</div>
                 <div style="font-size:12px; color:#999;">1 місяць тому</div>
             </div>
-            {% endfor %}
         </div>
     </div>
 
@@ -673,15 +617,6 @@
             </div>
         </div>
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:24px;">
-            {% for article in news_articles|slice:":3" %}
-            <a href="{{ article.get_absolute_url }}" style="text-decoration:none; color:inherit; display:flex; gap:12px; align-items:flex-start;">
-                <img src="{{ article.image_url }}" style="width:100px; height:70px; object-fit:cover; border-radius:8px; flex-shrink:0;" alt="{{ article.title }}">
-                <div>
-                    <div style="font-size:14px; font-weight:600; color:#111; line-height:1.4; margin-bottom:4px;">{{ article.title }}</div>
-                    <div style="font-size:12px; color:#999;">{{ article.published_at|date:"j E Y" }}</div>
-                </div>
-            </a>
-            {% empty %}
             <a href="#" style="text-decoration:none; color:inherit; display:flex; gap:12px; align-items:flex-start;">
                 <img src="https://cdn1.riastatic.com/photosnew/auto/photo/porsche_911__628430591fx.jpg" style="width:100px; height:70px; object-fit:cover; border-radius:8px; flex-shrink:0;">
                 <div>
@@ -689,101 +624,101 @@
                     <div style="font-size:12px; color:#999;">{% now "j E Y" %}</div>
                 </div>
             </a>
-            {% endfor %}
         </div>
     </div>
 
-<div style="margin:32px 0; border-top:1px solid #e8eaed; padding-top:32px;">
-    <h2 style="font-size:22px; font-weight:700; margin:0 0 16px;">Модельний ряд {{ car.brand }} на AUTO.RIA</h2>
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px 0; margin-bottom:32px;">
-        {% for model_item in brand_models|slice:":9" %}
-        <a href="/search/?brand={{ car.brand }}&model={{ model_item.name }}" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">Продаж {{ car.brand }} {{ model_item.name }}</a>
-        {% empty %}
-        <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">Продаж {{ car.brand }} {{ car.model }}</a>
-        {% endfor %}
+
+    <div style="margin:32px 0; border-top:1px solid #e8eaed; padding-top:32px;">
+        <h2 style="font-size:22px; font-weight:700; margin:0 0 16px;">Модельний ряд {{ car.brand }} на AUTO.RIA</h2>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px 0; margin-bottom:32px;">
+            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">Продаж {{ car.brand }} {{ car.model }}</a>
+        </div>
+    </div>
+
+    <div style="margin:32px 0; border-top:1px solid #e8eaed; padding-top:32px; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+        <div style="border:1px solid #e8eaed; border-radius:12px; padding:20px 24px;">
+            <div style="font-size:16px; font-weight:700; margin-bottom:12px;">Перевірений VIN-код</div>
+            <span style="background:#1c2227; color:#fff; border-radius:6px; padding:7px 14px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:7px;">
+                <i class="fa-solid fa-shield-halved" style="color:#4db3f5;"></i> {% if car.vin %}{{ car.vin }}{% else %}WP0ZZZ99Z6S735807{% endif %}
+            </span>
+            <button onclick="navigator.clipboard.writeText('{% if car.vin %}{{ car.vin }}{% else %}WP0ZZZ99Z6S735807{% endif %}')" style="background:none; border:none; cursor:pointer; font-size:18px; color:#555; margin-left:8px;" title="Копіювати VIN">
+                <i class="fa-regular fa-copy"></i>
+            </button>
+        </div>
+
+        <div style="border:1px solid #e8eaed; border-radius:12px; padding:20px 24px;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                <span style="width:22px; height:22px; border-radius:50%; background:#27ae60; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="fa-solid fa-check" style="color:#fff; font-size:11px;"></i>
+                </span>
+                <span style="font-size:16px; font-weight:700;">Застави, оренди, обтяження</span>
+            </div>
+            <div style="font-size:13px; color:#999; margin-bottom:16px; padding-left:32px;">Перевірено {% now "j E Y" %}</div>
+            <div style="font-size:12px; color:#999; margin-bottom:4px;">Тип обтяження: <span style="color:#111; font-size:14px; font-weight:600;">не виявлено</span></div>
+            <div style="font-size:12px; color:#999;">Обмеження відчуження: <span style="color:#111; font-size:14px; font-weight:600;">дозволено відчужувати</span></div>
+        </div>
+    </div>
+
+
+    <div style="margin:32px 0; border-top:1px solid #e8eaed; padding-top:32px;">
+        <h2 style="font-size:22px; font-weight:700; margin:0 0 20px;">Запчастини для {{ car.brand }} {{ car.model }}</h2>
+        <div style="display:flex; gap:16px; overflow-x:auto; padding-bottom:16px;">
+            <div style="border:1px solid #e8eaed; border-radius:12px; padding:16px; background:#fff; min-width:220px;">
+                <img src="https://cdn.riastatic.com/photosnew/general/rubrics/img__1096b.jpg" style="width:100%; height:120px; object-fit:contain; margin-bottom:12px;">
+                <div style="font-size:15px; font-weight:700; margin-bottom:4px;">АКПП і КПП</div>
+                <div style="font-size:13px; color:#666;">Від 280 грн</div>
+            </div>
+            <div style="border:1px solid #e8eaed; border-radius:12px; padding:16px; background:#fff; min-width:220px;">
+                <img src="https://cdn.riastatic.com/photosnew/general/rubrics/img__1198b.jpg" style="width:100%; height:120px; object-fit:contain; margin-bottom:12px;">
+                <div style="font-size:15px; font-weight:700; margin-bottom:4px;">Деталі двигуна</div>
+                <div style="font-size:13px; color:#666;">Від 480 грн</div>
+            </div>
+        </div>
     </div>
 </div>
 
 
-    <div style="margin:0 0 32px; border-top:1px solid #e8eaed; padding-top:32px;">
-        <h2 style="font-size:22px; font-weight:700; margin:0 0 16px;">З {{ car.brand }} також шукають</h2>
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px 0;">
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">багажник {{ car.brand }} {{ car.model }}</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">машина {{ car.brand }} фото</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">ринкова вартість автомобіля онлайн</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">авто {{ car.year }} року</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">купити {{ car.brand }} після дтп</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">Купити {{ car.brand }} у розстрочку</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">автосалони {{ car.brand }}</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">шрот {{ car.brand }} украина</a>
-            <a href="#" style="font-size:14px; color:#333; text-decoration:none; padding:5px 0; display:block;">Автозапчастини {{ car.brand }} {{ car.model }}</a>
+<div id="check-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center;" onclick="closeCheckModal(event)">
+    <div style="background:#fff; border-radius:16px; max-width:520px; width:92%; max-height:85vh; overflow-y:auto; padding:32px 28px; position:relative;" onclick="event.stopPropagation()">
+        <button onclick="closeCheckModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:#555; line-height:1;">✕</button>
+        <h2 style="font-size:20px; font-weight:700; margin:0 0 20px; color:#111;">Що перевірити перед покупкою?</h2>
+        <div style="margin-bottom:18px;">
+            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Кузов і Скло</h4>
+            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">Зазори дверей, капота, багажника повинні бути однаковими і паралельними. Кожне вікно повинне мати однакову маркування.</p>
+        </div>
+        <div style="margin-bottom:18px;">
+            <h4 style="font-size:15px; font-weight:700; margin:0 0 6px;">Тест-драйв</h4>
+            <p style="font-size:14px; color:#333; line-height:1.6; margin:0;">В ідеалі: прискорення рівномірне; передачі перемикаються без заїдань і скрипу; сторонніх шумів немає.</p>
         </div>
     </div>
-
-<div style="margin:32px 0; border-top:1px solid #e8eaed; padding-top:32px;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
-        <h2 style="font-size:22px; font-weight:700; margin:0;">Запчастини для {{ car.brand }} {{ car.model }}</h2>
-        <div style="display:flex; gap:8px;">
-            <button onclick="scrollParts(-1)" style="width:40px; height:40px; border-radius:50%; border:1.5px solid #d0d4da; background:#fff; cursor:pointer; font-size:15px; color:#555;">‹</button>
-            <button onclick="scrollParts(1)" style="width:40px; height:40px; border-radius:50%; border:1.5px solid #111; background:#fff; cursor:pointer; font-size:15px; color:#111; font-weight:700;">›</button>
-        </div>
-    </div>
-
-    <div style="overflow:hidden;">
-        <div id="parts-row" style="display:flex; gap:16px; transition:transform 0.3s ease;">
-
-            <a href="#" style="text-decoration:none; color:inherit; min-width:calc(25% - 12px); flex-shrink:0;">
-                <div style="border:1px solid #e8eaed; border-radius:12px; padding:16px; background:#fff;">
-                    <img src="https://cdn.riastatic.com/photosnew/general/rubrics/img__1096b.jpg" style="width:100%; height:160px; object-fit:contain; margin-bottom:12px;">
-                    <div style="font-size:15px; font-weight:700; margin-bottom:4px;">АКПП і КПП</div>
-                    <div style="font-size:13px; color:#666;">Від 280 до 963 грн</div>
-                </div>
-            </a>
-
-            <a href="#" style="text-decoration:none; color:inherit; min-width:calc(25% - 12px); flex-shrink:0;">
-                <div style="border:1px solid #e8eaed; border-radius:12px; padding:16px; background:#fff;">
-                    <img src="https://cdn.riastatic.com/photosnew/general/rubrics/img__1198b.jpg" style="width:100%; height:160px; object-fit:contain; margin-bottom:12px;">
-                    <div style="font-size:15px; font-weight:700; margin-bottom:4px;">Деталі двигуна</div>
-                    <div style="font-size:13px; color:#666;">Від 480 до 2 152 грн</div>
-                </div>
-            </a>
-
-            <a href="#" style="text-decoration:none; color:inherit; min-width:calc(25% - 12px); flex-shrink:0;">
-                <div style="border:1px solid #e8eaed; border-radius:12px; padding:16px; background:#fff;">
-                    <img src="https://cdn.riastatic.com/photosnew/general/rubrics/img__1512b.jpg" style="width:100%; height:160px; object-fit:contain; margin-bottom:12px;">
-                    <div style="font-size:15px; font-weight:700; margin-bottom:4px;">Деталі кузова</div>
-                    <div style="font-size:13px; color:#666;">Від 2 252 до 16 351 грн</div>
-                </div>
-            </a>
-
-            <a href="#" style="text-decoration:none; color:inherit; min-width:calc(25% - 12px); flex-shrink:0;">
-                <div style="border:1px solid #e8eaed; border-radius:12px; padding:16px; background:#fff;">
-                    <img src="https://cdn.riastatic.com/photosnew/general/rubrics/img__1634b.jpg" style="width:100%; height:160px; object-fit:contain; margin-bottom:12px;">
-                    <div style="font-size:15px; font-weight:700; margin-bottom:4px;">Деталі салону</div>
-                    <div style="font-size:13px; color:#666;">Від 2 932 до 14 473 грн</div>
-                </div>
-            </a>
-
-            <a href="#" style="text-decoration:none; color:inherit; min-width:calc(25% - 12px); flex-shrink:0;">
-                <div style="border:1px solid #e8eaed; border-radius:12px; padding:16px; background:#fff;">
-                    <img src="https://cdn.riastatic.com/photosnew/general/rubrics/img__1669b.jpg" style="width:100%; height:160px; object-fit:contain; margin-bottom:12px;">
-                    <div style="font-size:15px; font-weight:700; margin-bottom:4px;">Гальмівна система</div>
-                    <div style="font-size:13px; color:#666;">Від 350 до 8 200 грн</div>
-                </div>
-            </a>
-
-        </div>
-    </div>
-
-    <a href="https://zapchasti.ria.com/uk/c/legkovye/o-honda-cr-v/" style="text-decoration: none;">
-    <button style="border:1.5px solid #111; background:#fff; border-radius:24px; padding:13px 48px; font-size:15px; font-weight:600; cursor:pointer;">
-        Дивитись усі запчастини
-    </button>
-</a>
 </div>
 
+<script>
+function openCheckModal() {
+    const modal = document.getElementById('check-modal');
+    if (modal) modal.style.display = 'flex';
+}
+function closeCheckModal(e) {
+    const modal = document.getElementById('check-modal');
+    if (modal) modal.style.display = 'none';
+}
 
-</div>
+document.addEventListener('DOMContentLoaded', function() {
+    const phoneBtn = document.getElementById('show-phone-btn');
+    const phoneText = document.getElementById('phone-text');
+
+    if (phoneBtn && phoneText) {
+        phoneBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const fullPhone = this.getAttribute('data-full-phone');
+            if (fullPhone && fullPhone !== '' && fullPhone !== 'None') {
+                phoneText.textContent = fullPhone;
+                this.style.cursor = 'default';
+            }
+        });
+    }
+});
+</script>
 
 {% include 'copyPast/footerMINI.html'%}
 
@@ -816,14 +751,87 @@ function selectPhoto(idx, el) {
         t.classList.toggle('active', i === idx);
     });
 }
-function changePhoto(dir) {
-    selectPhoto((current + dir + photos.length) % photos.length, null);
-}
-function scrollThumbs(dir) {
-    document.getElementById('thumbs-row').scrollBy({ left: dir * 200, behavior: 'smooth' });
-}
 
 
+const imagesList = [{% for img in car.images_list %}"{{ img }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+let currentIndex = 0;
+
+function scrollToActiveThumb() {
+    const viewport = document.getElementById('thumb-viewport');
+    const row = document.getElementById('thumbs-row');
+    const thumbs = row.getElementsByClassName('thumb-img');
+
+    if (!thumbs[currentIndex]) return;
+
+    const activeThumb = thumbs[currentIndex];
+
+    const viewportWidth = viewport.offsetWidth;
+    const thumbOffsetLeft = activeThumb.offsetLeft;
+    const thumbWidth = activeThumb.offsetWidth;
+
+    let scrollAmount = thumbOffsetLeft - (viewportWidth / 2) + (thumbWidth / 2);
+
+    const maxScroll = row.scrollWidth - viewportWidth;
+    if (scrollAmount < 0) scrollAmount = 0;
+    if (scrollAmount > maxScroll) scrollAmount = maxScroll;
+
+    viewport.scrollTo({
+        left: scrollAmount,
+        behavior: 'smooth'
+    });
+}
+
+function selectPhoto(index, element) {
+    currentIndex = index;
+
+    const mainImg = document.getElementById('main-photo');
+    if (mainImg) mainImg.src = imagesList[currentIndex];
+
+    const counter = document.getElementById('photo-counter');
+    if (counter) counter.innerText = `${currentIndex + 1} з ${imagesList.length}`;
+
+    const thumbs = document.getElementsByClassName('thumb-img');
+    for (let img of thumbs) {
+        img.style.borderColor = 'transparent';
+    }
+    if (element) {
+        element.style.borderColor = '#0d6efd';
+    } else if (thumbs[currentIndex]) {
+        thumbs[currentIndex].style.borderColor = '#0d6efd';
+    }
+
+    scrollToActiveThumb();
+}
+
+function changePhoto(direction) {
+    currentIndex += direction;
+    if (currentIndex < 0) currentIndex = imagesList.length - 1;
+    if (currentIndex >= imagesList.length) currentIndex = 0;
+
+    selectPhoto(currentIndex, null);
+}
+
+function scrollThumbs(direction) {
+    const viewport = document.getElementById('thumb-viewport');
+    const scrollStep = 200;
+    viewport.scrollBy({
+        left: direction * scrollStep,
+        behavior: 'smooth'
+    });
+}
+
+function openFullscreen() {
+    const mainImg = document.getElementById('main-photo');
+    if (!mainImg) return;
+
+    if (mainImg.requestFullscreen) {
+        mainImg.requestFullscreen();
+    } else if (mainImg.webkitRequestFullscreen) {
+        mainImg.webkitRequestFullscreen();
+    } else if (mainImg.msRequestFullscreen) {
+        mainImg.msRequestFullscreen();
+    }
+}
 
 
 function toggleOptions() {

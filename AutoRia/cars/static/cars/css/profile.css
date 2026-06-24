@@ -10,7 +10,6 @@ body {
     color: #111;
 }
 
-/* ===== TOP BAR ===== */
 .top-bar {
     background: #f5f5f5;
     border-bottom: 1px solid #e0e0e0;
@@ -117,7 +116,6 @@ body {
 }
 .btn-sell-h:hover { background: #36ad36; }
 
-/* ===== DONATION BAR ===== */
 .donation-bar-h { background: #fff; border-bottom: 1px solid #e8eaed; }
 .donation-bar-inner {
     max-width: 980px; margin: 0 auto;
@@ -138,6 +136,11 @@ body {
     width: 100%;
 }
 
+.profile-content {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
 
 .profile-sidebar { display: flex; flex-direction: column; gap: 0; }
 .user-card {
@@ -903,3 +906,8 @@ body {
     .app-buttons { justify-content: center; }
     .main-nav-h { display: none; }
 }
+
+
+
+
+

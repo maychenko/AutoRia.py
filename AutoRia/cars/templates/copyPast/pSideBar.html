@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'cars/css/profile.css' %}">
+</head>
+
+<div class="user-card">
+    <div class="user-card-top">
+        <div class="user-avatar">
+            {% if request.user.profile.avatar %}
+                <img src="{{ request.user.profile.avatar }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <i class="fa-solid fa-user"></i>
+            {% endif %}
+        </div>
+        <div class="user-info">
+            <div class="user-name">
+                {% if request.user.first_name %}
+                    {{ request.user.first_name }} {{ request.user.last_name }}
+                {% else %}
+                    {{ request.user.username }}
+                {% endif %}
+            </div>
+
+            <div class="user-meta">
+                ID {{ request.user.profile.custom_id|default:"---" }}
+                <span class="meta-dot">•</span>
+                <span class="user-rating">75 рейтинг</span>
+            </div>
+
+            <div class="user-phone-hint">
+                {% if request.user.profile.phone_number %}
+                    {{ request.user.profile.phone_number }}
+                {% else %}
+                    Вкажіть номер телефону
+                {% endif %}
+            </div>
+        </div>
+        <a href="{% url 'pEdit' %}" class="edit-link"><i class="fa-solid fa-pencil"></i></a>
+    </div>
+
+    <div class="user-balance">
+        <div class="balance-text-group">
+            <span class="balance-label">Особистий рахунок</span>
+            <span class="balance-amount">0 грн</span>
+        </div>
+        <a href="#" class="btn-topup">Поповнити</a>
+    </div>
+
+    <a href="#" class="auth-link"><i class="fa-solid fa-lock"></i> Авторизуватись через Дію</a>
+    <a href="#" class="auth-link"><i class="fa-solid fa-lock"></i> Авторизуватись через BankID</a>
+</div>
+
+<a href="#" class="btn-add-listing">
+    <i class="fa-solid fa-plus"></i> Додати оголошення
+</a>
+
+<nav class="sidebar-nav">
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-solid fa-flag" style="color:#005bbb;"></i>
+        Збір на авто для ЗСУ
+    </a>
+    <a href="#" class="sidebar-nav-item active">
+        <i class="fa-regular fa-user"></i>
+        Особистий кабінет
+    </a>
+    <a href="{% url 'my_cars' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'my_cars' %}active{% endif %}">
+    <i class="fa-regular fa-file-lines"></i>
+    Мої оголошення
+</a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-solid fa-car"></i>
+        Мій Гараж
+        <span class="nav-badge-new">NEW</span>
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-solid fa-shield-halved"></i>
+        Мої перевірки авто
+        <i class="fa-solid fa-chevron-down nav-arrow"></i>
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-regular fa-bell"></i>
+        Сповіщення
+    </a>
+   <a href="{% url 'favorites' %}" class="sidebar-nav-item">
+    <i class="fa-regular fa-heart"></i>
+    Обране
+</a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-regular fa-bookmark"></i>
+        Мої підписки
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-regular fa-comment"></i>
+        Чат
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-regular fa-credit-card"></i>
+        Мої рахунки і картки
+        <i class="fa-solid fa-chevron-down nav-arrow"></i>
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-solid fa-calculator"></i>
+        Розрахунок вартості авто
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-solid fa-trophy"></i>
+        Мої досягнення Інтернет-інспектора
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-regular fa-star"></i>
+        Мої відгуки
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-solid fa-mobile-screen"></i>
+        Мобільний додаток
+    </a>
+    <a href="#" class="sidebar-nav-item">
+        <i class="fa-solid fa-gear"></i>
+        Налаштування
+    </a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'logout' %}" class="sidebar-logout sidebar-nav-item">Вихід</a>
+    {% endif %}
+</nav>

@@ -298,13 +298,6 @@ h1 {
     font-size: 15px;
 }
 
-.form-control {
-    width: 300px;
-    padding: 8px 12px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    font-size: 15px;
-}
 
 .photo-upload-placeholder {
     border: 2px dashed #2563eb;
@@ -448,7 +441,7 @@ h1 {
 
 .form-row {
     display: grid;
-    grid-template-columns: 180px 20px 320px;
+    grid-template-columns: 180px 20px 1fr;
     align-items: center;
 }
 
@@ -473,8 +466,7 @@ h1 {
     font-size: 15px;
     color: #333333;
     background-color: #ffffff;
-    outline: none;
-    transition: border-color 0.15s ease-in-out;
+    box-sizing: border-box;
 }
 
 .form-control:focus {
@@ -976,4 +968,20 @@ h1 {
 }
 
 
+.error-message {
+    color: #db3434 !important;
+    margin-top: 5px;
+    font-weight: bold;
+}
+.error-text {
+    color: #db2c2c !important;
+    font-size: 13px !important;
+    font-weight: bold;
+    margin-top: 5px;
+    display: block;
+}
 
+
+.error-border {
+    border: 1px solid #e53935 !important;
+}

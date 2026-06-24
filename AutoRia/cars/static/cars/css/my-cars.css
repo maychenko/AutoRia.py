@@ -1,0 +1,295 @@
+body {
+    background-color: #ffffff !important;
+}
+.profile-container {
+    display: flex;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+    gap: 40px; /* Гнучка відстань від сайдбару */
+}
+
+.profile-sidebar-wrapper {
+    flex: 0 0 280px;
+}
+
+/* Права частина — тепер це просто чистий блок без картонного фону та сірих рамок */
+.profile-main-content {
+    flex: 1;
+    background: transparent;
+}
+
+/* Заголовок "Мої оголошення" повністю копіює стиль "Моя анкета" */
+.page-main-title-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-main-title-block h2 {
+    font-size: 26px;
+    color: #1a1a1a;
+    margin: 0;
+    font-weight: 700;
+}
+
+.filter-dropdown-btn {
+    background: #f2f4f5;
+    border: 1px solid #ced4da;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #495154;
+}
+
+/* Фільтр на білому фоні */
+.filter-collapse-section {
+    display: none;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e6e8ea;
+}
+
+.filter-collapse-section.show {
+    display: block;
+}
+
+.filter-clean-row {
+    display: flex;
+    gap: 15px;
+}
+
+.search-input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.field-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0a5a8;
+}
+
+.search-input-wrapper input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1px solid #dbdee0;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+}
+
+.filter-actions-wrapper {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-clean-apply {
+    background: #2196F3;
+    color: white;
+    border: none;
+    padding: 0 20px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.btn-clean-reset {
+    background: transparent;
+    color: #6c757d;
+    border: 1px solid #ced4da;
+    padding: 8px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+/* Плашка акаунта */
+.user-account-badge {
+    font-size: 13px;
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.user-account-badge span {
+    font-weight: 600;
+    color: #212529;
+}
+
+/* Порожній стан у стилі кабінету */
+.no-cars-message {
+    padding: 20px 0;
+    color: #6c757d;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.no-cars-message a {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Список оголошень */
+.clean-cars-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Сама картка авто — легка, без важких тіней, з тонким бордером, як у тебе */
+.clean-car-row {
+    display: flex;
+    border: 1px solid #e0e3e4;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.car-row-preview {
+    width: 220px;
+    height: 145px;
+    flex-shrink: 0;
+    background: #f8f9fa;
+}
+
+.car-row-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.car-row-no-photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #adb5bd;
+    font-size: 12px;
+    gap: 6px;
+}
+
+.car-row-no-photo i {
+    font-size: 24px;
+}
+
+.car-row-details {
+    flex: 1;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.car-row-title {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+}
+
+.car-row-title a {
+    color: #0056b3;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.car-row-title a:hover {
+    text-decoration: underline;
+}
+
+.car-row-price-line {
+    margin-bottom: 6px;
+}
+
+.usd-price {
+    font-size: 19px;
+    font-weight: 700;
+    color: #28a745;
+}
+
+.uah-price {
+    font-size: 12px;
+    color: #6c757d;
+    margin-left: 4px;
+}
+
+.car-row-meta {
+    font-size: 13px;
+    color: #6c757d;
+}
+
+.car-row-meta .dot-space {
+    margin: 0 6px;
+    color: #dee2e6;
+}
+
+.car-details-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f2f4f5;
+    padding-top: 10px;
+    margin-top: 8px;
+}
+
+.owner-badge {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.btn-row-action {
+    display: inline-block;
+    background: transparent;
+    color: #007bff;
+    border: 1px solid #007bff;
+    padding: 5px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-row-action:hover {
+    background: #007bff;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .profile-container {
+        flex-direction: column;
+        gap: 20px;
+    }
+    .clean-car-row {
+        flex-direction: column;
+    }
+    .car-row-preview {
+        width: 100%;
+        height: 180px;
+    }
+}
+
+.btn-row-delete {
+    background: transparent;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    padding: 5px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-row-delete:hover {
+    background: #dc3545;
+    color: white;
+}

@@ -1,5 +1,4 @@
 
-
 * {
     font-family: Arial, sans-serif;
 }
@@ -696,7 +695,6 @@
 .car-thumb-3 { width: 66px; height: 20px; top: 280px; left: 460px; }
 
 
-/* Настройка блока ввода кода/пароля */
 #step-confirm h2 {
     font-size: 20px;
     font-weight: 700;
@@ -704,7 +702,6 @@
     margin: 0 0 20px;
 }
 
-/* Выравнивание текста и ссылок в блоке подтверждения */
 #step-confirm .login-input-wrap {
     margin-bottom: 12px;
 }

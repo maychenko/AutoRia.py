@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Особистий кабінет — Редагування</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'cars/css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'cars/css/profile-edit.css' %}">
+</head>
+<body>
+{% include 'copyPast/header2.html' %}
+<div class="profile-page">
+    <div class="profile-inner">
+        <div class="profile-container-edit">
+
+            <div class="sidebar-wrapper">
+                {% include 'copyPast/pSideBar.html' %}
+            </div>
+
+            <div class="profile-edit-main">
+                <div class="edit-header">
+                    <h1 class="edit-title">Моя анкета</h1>
+                    <a href="#" class="change-password-link">
+                        <i class="fa-solid fa-key"></i> Змінити пароль
+                    </a>
+                </div>
+
+                <form method="POST" action="/pEdit/" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="avatar-upload-section">
+                        <label class="current-avatar-wrapper" for="avatar-input-file">
+                            <div class="current-avatar">
+                                {% if request.user.profile.avatar %}
+                                    <img src="{{ request.user.profile.avatar }}" alt="Avatar">
+                                {% else %}
+                                    <i class="fa-solid fa-user"></i>
+                                {% endif %}
+                                <div class="avatar-overlay-text">Додати фото</div>
+                            </div>
+                        </label>
+                        <input type="file" id="avatar-input-file" name="avatar" accept="image/*" style="display: none;" onchange="this.form.submit()">
+
+                        <div class="avatar-info-text">
+                            <span class="client-number">Ваш клієнтський номер: <strong>{{ request.user.profile.custom_id }}</strong></span>
+                            <span class="client-email">{{ request.user.email }}</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-edit">
+
+                        <div class="label-wrapper"><label class="form-label">Ім'я <span class="required-star">*</span></label></div>
+                        <input type="text" name="first_name" class="form-input" placeholder="Введіть ім'я" value="{{ request.user.first_name }}">
+
+                        <div class="label-wrapper"><label class="form-label">Прізвище</label></div>
+                        <input type="text" name="last_name" class="form-input" placeholder="Введіть прізвище" value="{{ request.user.last_name }}">
+
+                        <div class="label-wrapper"><label class="form-label">По батькові</label></div>
+                        <input type="text" name="middle_name" placeholder="Введіть «по батькові»" class="form-input" value="{{ profile.middle_name|default:'' }}">
+
+                        <div class="label-wrapper"><label class="form-label">Область <span class="required-star">*</span></label></div>
+                        <select id="region-select" class="form-input" name="region" required>
+                            <option value="">Оберіть</option>
+                            {% for r in regions %}
+                                <option value="{{ r.id }}" {% if profile.region == r.id|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <div class="label-wrapper"><label class="form-label">Місто <span class="required-star">*</span></label></div>
+                        <select id="city-select" class="form-input" name="city" required {% if not cities %}disabled{% endif %}>
+                            <option value="">Оберіть</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if profile.city == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <div class="label-wrapper"><label class="form-label">E-mail</label></div>
+                        <div class="email-input-group">
+                            <input type="email" value="{{ request.user.email }}" disabled class="form-input disabled-input">
+                        </div>
+
+                        <div class="label-wrapper"><label class="form-label">Телефони</label></div>
+                        <div class="phone-input-wrapper">
+                            <span class="phone-prefix">+380</span>
+                            <input type="text" name="phone_number" class="form-input phone-field-edit" placeholder="(0XX) XXX-XX-XX" value="{{ user_phone }}">
+                        </div>
+
+                    </div>
+
+                    <div class="form-submit-row" style="margin-top: 24px;">
+                        <button type="submit" class="btn-submit-edit">Зберегти зміни</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<button class="chat-fab" onclick="alert('Чат-бот скоро!')">
+    <i class="fa-regular fa-message"></i>
+    <span class="chat-fab-badge"></span>
+</button>
+
+{% include 'copyPast/footerApp.html' %}
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const regionSelect = document.getElementById('region-select');
+    const citySelect = document.getElementById('city-select');
+
+    if (regionSelect) {
+        regionSelect.addEventListener('change', function() {
+            const regionId = this.value;
+
+            citySelect.innerHTML = '<option value="">Оберіть</option>';
+            citySelect.disabled = true;
+
+            if (!regionId) return;
+
+            fetch(`/get_cities/?region_id=${regionId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        citySelect.disabled = false;
+                        data.forEach(city => {
+                            const opt = document.createElement('option');
+                            opt.value = city.id;
+                            opt.textContent = city.name;
+                            if (city.id == "{{ profile.city }}") opt.selected = true;
+                            citySelect.appendChild(opt);
+                        });
+                    }
+                }).catch(err => console.error('Ошибка загрузки городов:', err));
+        });
+    }
+});
+</script>
+</body>
+</html>

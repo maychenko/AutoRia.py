@@ -3,6 +3,7 @@ import uuid
 import os
 import boto3
 import random
+import time
 from botocore.config import Config
 from django.http import Http404
 from django.db import connection
@@ -12,15 +13,25 @@ from rest_framework.decorators import  permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from django.shortcuts import render
 from django.core.cache import cache
-from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.core.mail import send_mail
 from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.http import JsonResponse
+from .forms import SellCarForm
 from django.shortcuts import redirect
+from django.utils import timezone
+from .queries import (
+    get_user_cars,
+    delete_user_car,
+    get_user_favorites,
+    toggle_favorite,
+    remove_from_favorites
+)
 from .models import (
     Brand, CarModel, City, Generation,
     Region, TransportType, UserProfile,
@@ -28,7 +39,8 @@ from .models import (
 )
 
 
-# ─── Тимчасові дані ────────────────────────────────
+
+
 CARS = {
     1: {
         'id': 1,
@@ -50,12 +62,12 @@ CARS = {
 }
 
 
-# ─── Головна сторінка ────────────────────────────────────────────────────────
+
 def home_view(request):
     cars_list = []
     with connection.cursor() as cursor:
         cursor.execute("""
-                    SELECT 
+                    SELECT DISTINCT ON (c.id)
                         c.id,
                         cb.name  AS brand,
                         cm.name  AS model,
@@ -88,34 +100,56 @@ def home_view(request):
     return render(request, 'cars/holovna.html', {'cars': cars_list})
 
 
-# ─── Деталі авто ─────────────────────────────────────────────────────────────
+
+
+
 def car_detail(request, pk):
     with connection.cursor() as cursor:
         cursor.execute("""
-                    SELECT 
-                        c.*,
-                        f.name   AS fuel_name,
-                        t.name   AS transmission_name,
-                        cg.name  AS generation_name,
-                        m.name   AS modification_name,
-                        tl.name  AS trim_name
-                    FROM cars c
-                    -- Сравниваем ID из cars с ID из cars_carmodel
-                    LEFT JOIN cars_carmodel cm ON cm.id::text = c.model::text
+            SELECT 
+                c.*,
+                cb.name  AS brand_name,
+                cm.name  AS model_name,
+                cc.name  AS city_name,
+                cr.name  AS region_name,
+                f.name   AS fuel_name,
+                t.name   AS transmission_name,
+                cg.name  AS generation_name,
+                m.name   AS modification_name,
+                tl.name  AS trim_name,
 
-                    -- Теперь, когда мы нашли модель по ID, ищем её спецификации
-                    LEFT JOIN car_specifications cs ON cs.model_id = cm.id
-                    LEFT JOIN fuel_types         f  ON f.id = cs.fuel_id
-                    LEFT JOIN transmission_types t  ON t.id = cs.transmission_id
+                -- Данні користувача з auth_user
+                u.first_name AS seller_first_name,
+                u.last_name  AS seller_last_name,
+                u.date_joined AS seller_registered,
+                
+                -- Аватарка та телефон з твого профілю cars_userprofile
+                p.avatar     AS seller_avatar,
+                p.phone_number AS seller_phone_profile
 
-                    -- И так далее...
-                    LEFT JOIN cars_generation    cg ON cg.model_id = cm.id
-                    LEFT JOIN cars_modification  m  ON m.generation_id = cg.id
-                    LEFT JOIN cars_trimlevel     tl ON tl.generation_id = cg.id
-                    WHERE c.id = %s
-                    LIMIT 1;
-                """, [pk])
+            FROM cars c
 
+            LEFT JOIN cars_brand    cb ON cb.id::text = c.brand
+            LEFT JOIN cars_carmodel cm ON cm.id::text = c.model
+            LEFT JOIN cars_city     cc ON cc.id::text = c.city
+            LEFT JOIN cars_region   cr ON cr.id::text = c.region
+
+            LEFT JOIN car_specifications cs ON cs.model_id::text = c.model
+            LEFT JOIN fuel_types         f  ON f.id = cs.fuel_id
+            LEFT JOIN transmission_types t  ON t.id = cs.transmission_id
+
+            LEFT JOIN cars_generation    cg ON cg.model_id = cm.id
+            LEFT JOIN cars_modification  m  ON m.generation_id = cg.id
+            LEFT JOIN cars_trimlevel     tl ON tl.generation_id = cg.id
+
+            -- Зв'язуємо машину з користувачем
+            LEFT JOIN auth_user u ON c.user_id = u.id
+            -- Зв'язуємо користувача з його профілем за реальною назвою таблиці
+            LEFT JOIN cars_userprofile p ON u.id = p.user_id
+
+            WHERE c.id = %s
+            LIMIT 1;
+        """, [pk])
 
         row = cursor.fetchone()
         if not row:
@@ -124,12 +158,11 @@ def car_detail(request, pk):
         columns = [col[0] for col in cursor.description]
         car = dict(zip(columns, row))
 
-        # --- ОТЛАДКА ---
-        print(f"DEBUG: Получено топливо: {car.get('fuel_name')}")
-        print(f"DEBUG: Получена коробка: {car.get('transmission_name')}")
+        car['brand'] = car.get('brand_name') or 'Не вказано'
+        car['model'] = car.get('model_name') or 'Не вказано'
+        car['city'] = car.get('city_name') or 'Не вказано'
+        car['region'] = car.get('region_name') or 'Не вказано'
 
-        # ----------------
-        # Логика подстановки
         car['fuel'] = car.get('fuel_name') or 'Не вказано'
         car['transmission'] = car.get('transmission_name') or 'Не вказано'
 
@@ -142,32 +175,48 @@ def car_detail(request, pk):
         elif not car.get('mileage'):
             car['mileage'] = 'Без пробігу'
 
-
-        car['brand'] = car.get('brand') or 'Не вказано'
-        car['model'] = car.get('model') or 'Не вказано'
-        car['city'] = car.get('city') or 'Не вказано'
-        car['region'] = car.get('region') or 'Не вказано'
-
-        car['fuel'] = car.get('fuel_name') or car.get('fuel') or 'Не вказано'
-        car['transmission'] = car.get('transmission_name') or car.get('transmission') or 'Не вказано'
-
         car['generation'] = car.get('generation_name')
         car['modification'] = car.get('modification_name')
         car['trim_level'] = car.get('trim_name')
 
+        if car.get('seller_first_name'):
+            car['seller_name_display'] = f"{car['seller_first_name']} {car.get('seller_last_name', '')}".strip()
+        else:
+            car['seller_name_display'] = car.get('username') or "Продавець"
+
+        raw_phone = car.get('seller_phone_profile') or car.get('seller_phone') or ""
+        clean_phone = ''.join(c for c in str(raw_phone) if c.isdigit())
+
+        if clean_phone:
+            car['full_phone'] = f"+{clean_phone}" if not clean_phone.startswith('+') else clean_phone
+
+            if len(clean_phone) >= 9:
+                car['masked_phone'] = f"({clean_phone[-10:-7]}) XXX XX XX"
+            else:
+                car['masked_phone'] = "Показати телефон"
+        else:
+            car['full_phone'] = ""
+            car['masked_phone'] = "Номер не вказано"
+
+        if car.get('seller_registered'):
+            years = timezone.now().year - car['seller_registered'].year
+            car['seller_experience'] = f"{years if years > 0 else 1}+ років"
+        else:
+            car['seller_experience'] = "1+ років"
+
         cursor.execute("""
-            SELECT image_url FROM car_images
-            WHERE car_id = %s
-            ORDER BY is_main DESC, id ASC;
-        """, [pk])
+                SELECT image_url FROM car_images
+                WHERE car_id = %s
+                ORDER BY is_main DESC, id ASC;
+            """, [pk])
         images_rows = cursor.fetchall()
+
         car['images_list'] = [img[0] for img in images_rows]
-        car['photo'] = car['images_list'][0] if car['images_list'] else '/static/cars/images/no-photo.png'
-    print(f"DEBUG: Полный словарь car: {car}")
-    return render(request, 'cars/car_detail.html', {'car': car})
+        car['photo'] = car['images_list']
+
+        return render(request, 'cars/car_detail.html', {'car': car})
 
 
-# ─── Логін / Профіль ─────────────────────────────────────────────────────────
 def login_view(request):
     return render(request, 'cars/login.html')
 
@@ -176,7 +225,9 @@ def profile_view(request):
     return render(request, 'cars/profile.html')
 
 
-# ─── Завантаження фото в Cloudflare R2 ───────────────────────────────────────
+
+
+
 def upload_to_cloudflare(file_object):
     bucket_name = 'pic'
     public_custom_domain = "https://pub-2cf8093410384dd9ade98fbb371cdfda.r2.dev"
@@ -212,115 +263,136 @@ def upload_to_cloudflare(file_object):
         return None
 
 
+
+@login_required(login_url='/login/')
 def sell_car_view(request):
+
     if request.method == 'POST':
-        images = request.FILES.getlist('images')
+        last_submit = request.session.get('last_car_submit_time', 0)
+        current_time = time.time()
 
-        transport_type = request.POST.get('transport_type', '')
-        brand = request.POST.get('brand', '')
-        model = request.POST.get('model', '')
+        if current_time - last_submit < 5:
+            return JsonResponse({
+                'success': False,
+                'errors': {
+                    'general': ['Оголошення вже обробляється. Будь ласка, зачекайте кілька секунд...']
+                }
+            }, status=200)
 
-        year_produced = int(request.POST.get('year_produced', 0)) if request.POST.get('year_produced') else 0
-        mileage = int(request.POST.get('mileage', 0)) if request.POST.get('mileage') else None
+        form = SellCarForm(request.POST, request.FILES)
 
+        if form.is_valid():
+            images = request.FILES.getlist('images')
 
-        body_type = request.POST.get('body_type', '')
-        region = request.POST.get('region', '')
+            if not images:
+                return JsonResponse({
+                    'success': False,
+                    'errors': {
+                        'images': ['Додайте хоча б одну фотографію вашого авто']
+                    }
+                }, status=200)
 
-        city = request.POST.get('city', '')
-        vin_code = request.POST.get('vin_code', '')
-        is_owner = request.POST.get('is_owner') == 'on'
-        description = request.POST.get('description', '')
-        no_autobusiness = request.POST.get('no_autobusiness') == 'on'
+            request.session['last_car_submit_time'] = current_time
 
-        color = request.POST.get('color', '')
-        is_metallic = request.POST.get('is_metallic') == 'on'
-        imported_from = request.POST.get('imported_from', '')
-        accident_history = request.POST.get('accident_history', '')
-        paint_condition = request.POST.get('paint_condition', '')
-        technical_condition = request.POST.get('technical_condition', '')
+            d = form.cleaned_data
 
-        opt_conditioner = request.POST.get('air_conditioning', '')
-        opt_window_lifters = request.POST.get('electric_windows', '')
-        opt_interior_materials = request.POST.get('interior_material', '')
-        opt_interior_color = request.POST.get('interior_color', '')
-        opt_power_steering = request.POST.get('steering_amplifier', '')
-        opt_steering_adjustment = request.POST.get('steering_adjustment', '')
-        opt_spare_wheel = request.POST.get('spare_wheel', '')
-        opt_headlights = request.POST.get('headlights', '')
-        opt_seat_height_adj = request.POST.get('seat_height_adjustment', '')
-        opt_seat_memory = request.POST.get('seat_memory', '')
-        opt_seat_heating = request.POST.get('seat_heating', '')
-        opt_seat_ventilation = request.POST.get('seat_ventilation', '')
+            vin_code = request.POST.get('vin_code', '')
+            is_owner = request.POST.get('is_owner') == 'on'
+            description = request.POST.get('description', '')
+            no_autobusiness = request.POST.get('no_autobusiness') == 'on'
+            color = request.POST.get('color', '')
+            is_metallic = request.POST.get('is_metallic') == 'on'
+            imported_from = request.POST.get('imported_from', '')
+            accident_history = request.POST.get('accident_history', '')
+            paint_condition = request.POST.get('paint_condition', '')
+            technical_condition = request.POST.get('technical_condition', '')
 
-        price = float(request.POST.get('price', 0)) if request.POST.get('price') else 0.0
-        currency = request.POST.get('currency', '$')
-        price_not_cleared = request.POST.get('not_cleared') == 'on'
-        price_bargain = request.POST.get('possible_bargain') == 'on'
-        price_exchange = request.POST.get('possible_exchange') == 'on'
-        price_parts = request.POST.get('installment') == 'on'
+            opt_conditioner = request.POST.get('air_conditioning', '')
+            opt_window_lifters = request.POST.get('electric_windows', '')
+            opt_interior_materials = request.POST.get('interior_material', '')
+            opt_interior_color = request.POST.get('interior_color', '')
+            opt_power_steering = request.POST.get('steering_amplifier', '')
+            opt_steering_adjustment = request.POST.get('steering_adjustment', '')
+            opt_spare_wheel = request.POST.get('spare_wheel', '')
+            opt_headlights = request.POST.get('headlights', '')
+            opt_seat_height_adj = request.POST.get('seat_height_adjustment', '')
+            opt_seat_memory = request.POST.get('seat_memory', '')
+            opt_seat_heating = request.POST.get('seat_heating', '')
+            opt_seat_ventilation = request.POST.get('seat_ventilation', '')
 
-        seller_phone = request.POST.get('phone', '')
-        youtube_link = request.POST.get('youtube_link', '')
+            currency = request.POST.get('currency', '$')
+            price_not_cleared = request.POST.get('not_cleared') == 'on'
+            price_bargain = request.POST.get('possible_bargain') == 'on'
+            price_exchange = request.POST.get('possible_exchange') == 'on'
+            price_parts = request.POST.get('installment') == 'on'
+            seller_phone = request.POST.get('seller_phone', '')
+            youtube_link = request.POST.get('youtube_link', '')
 
-        checkboxes_data = {
-            "comfort": request.POST.getlist('comfort'),
-            "parking": request.POST.getlist('parking'),
-            "multimedia": request.POST.getlist('multimedia'),
-            "optics": request.POST.getlist('optics'),
-            "safety": request.POST.getlist('safety'),
-            "status": request.POST.getlist('status'),
-            "body": request.POST.getlist('body'),
-            "airbags": request.POST.getlist('airbags'),
-            "extra_equipment": request.POST.getlist('extra_equipment'),
-        }
+            checkboxes_data = {
+                "comfort": request.POST.getlist('comfort'),
+                "parking": request.POST.getlist('parking'),
+                "multimedia": request.POST.getlist('multimedia'),
+                "optics": request.POST.getlist('optics'),
+                "safety": request.POST.getlist('safety'),
+                "status": request.POST.getlist('status'),
+                "body": request.POST.getlist('body'),
+                "airbags": request.POST.getlist('airbags'),
+                "extra_equipment": request.POST.getlist('extra_equipment'),
+            }
 
-        # ── Зберігає авто в БД ──────────────────────────────────────────────
-        with connection.cursor() as cursor:
-            cursor.execute("""
-                INSERT INTO cars (
-                    transport_type, brand, model, year_produced, mileage, body_type, region, city, vin_code, is_owner,
-                    description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition,
-                    technical_condition, opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color,
-                    opt_power_steering, opt_steering_adjustment, opt_spare_wheel, opt_headlights, opt_seat_height_adj,
-                    opt_seat_memory, opt_seat_heating, opt_seat_ventilation, features_checkboxes,
-                    price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
-                    seller_phone, youtube_link
-                ) VALUES (
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s
-                ) RETURNING id;
-            """, [
-                transport_type, brand, model, year_produced, mileage,body_type, region, city, vin_code, is_owner,
-                description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition,
-                technical_condition, opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color,
-                opt_power_steering, opt_steering_adjustment, opt_spare_wheel, opt_headlights, opt_seat_height_adj,
-                opt_seat_memory, opt_seat_heating, opt_seat_ventilation, json.dumps(checkboxes_data),
-                price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
-                seller_phone, youtube_link
-            ])
-            new_car_id = cursor.fetchone()[0]
-            print(f"Авто збережено з id={new_car_id}")
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO cars (
+                        transport_type, brand, model, year_produced, mileage, body_type, region, city, vin_code, is_owner,
+                        description, no_autobusiness, color, is_metallic, imported_from, accident_history, paint_condition,
+                        technical_condition, opt_conditioner, opt_window_lifters, opt_interior_materials, opt_interior_color,
+                        opt_power_steering, opt_steering_adjustment, opt_spare_wheel, opt_headlights, opt_seat_height_adj,
+                        opt_seat_memory, opt_seat_heating, opt_seat_ventilation, features_checkboxes,
+                        price, currency, price_not_cleared, price_bargain, price_exchange, price_parts,
+                        seller_phone, youtube_link, user_id
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) 
+                    RETURNING id;
+                """, [
+                    d['transport_type'], d['brand'], d['model'], d['year_produced'], d['mileage'], d['body_type'],
+                    d['region'], d['city'], vin_code, is_owner, description, no_autobusiness, color, is_metallic,
+                    imported_from, accident_history, paint_condition, technical_condition, opt_conditioner,
+                    opt_window_lifters, opt_interior_materials, opt_interior_color, opt_power_steering,
+                    opt_steering_adjustment, opt_spare_wheel, opt_headlights, opt_seat_height_adj, opt_seat_memory,
+                    opt_seat_heating, opt_seat_ventilation, json.dumps(checkboxes_data), d['price'], currency,
+                    price_not_cleared, price_bargain, price_exchange, price_parts, seller_phone, youtube_link,
+                    request.user.id
+                ])
+                new_car_id = cursor.fetchone()[0]
 
-        # ── Завантажуємо фото в R2 і зберігає URL в БД ─────────────────────
-        for index, image_file in enumerate(images):
-            url = upload_to_cloudflare(image_file)
-            if url:
-                with connection.cursor() as cursor:
-                    cursor.execute(
-                        "INSERT INTO car_images (car_id, image_url, is_main) VALUES (%s, %s, %s);",
-                        [new_car_id, url, (index == 0)]
-                    )
-                    print(f"Фото {index + 1} збережено в БД")
-            else:
-                print(f" Фото {index + 1} не завантажилось")
+            for index, image_file in enumerate(images):
+                url = upload_to_cloudflare(image_file)
+                if url:
+                    with connection.cursor() as cursor:
+                        cursor.execute("""
+                            INSERT INTO car_images (car_id, image_url, is_main) 
+                            VALUES (%s, %s, %s);
+                        """, [new_car_id, url, (index == 0)])
 
-        return redirect('profile')
+            return JsonResponse({'success': True})
 
-    # ── GET запит — показує форму ───────────────────────────────────────────
+        else:
+            errors = {}
+            for field, messages in form.errors.items():
+                errors[field] = list(messages)
+
+            if '__all__' in errors:
+                for err in errors['__all__']:
+                    if "images:" in err:
+                        errors['images'] = [err.replace("images:", "").strip()]
+                del errors['__all__']
+
+            if not errors and not request.FILES.getlist('images'):
+                errors['images'] = ['Додайте хоча б одну фотографію вашого авто']
+
+            return JsonResponse({'success': False, 'errors': errors}, status=200)
+
     context = {
+        'form': SellCarForm(),
         'transport_types': TransportType.objects.all(),
         'regions': Region.objects.all(),
         'years': range(2026, 1899, -1),
@@ -330,7 +402,6 @@ def sell_car_view(request):
 
 
 
-# ─── API endpoints ────────────────────────────────────────────────────────────
 def get_brands(request):
     transport_type_id = request.GET.get('transport_type_id')
     brands = Brand.objects.filter(transport_type_id=transport_type_id).values('id', 'name')
@@ -375,11 +446,11 @@ def get_generations_api(request):
 
 
 
+
 def get_cities(request):
     region_id = request.GET.get('region_id')
     cities = City.objects.filter(region_id=region_id).values('id', 'name')
     return JsonResponse(list(cities), safe=False)
-
 
 
 
@@ -433,7 +504,6 @@ def api_login(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def my_profile_data(request):
-    # Тут Django сам берет юзера из JWT-токена
     user = request.user
     return Response({
         "username": user.username,
@@ -496,12 +566,10 @@ def api_send_code(request):
 
 @csrf_exempt
 def send_code_view(request):
-    """Отправка кода на email"""
     if request.method == 'POST':
+        form = SellCarForm(request.POST, request.FILES)
         data = json.loads(request.body)
         email = data.get('email')
-
-        # Проверка: если юзер уже есть, не шлем код
         if User.objects.filter(email=email).exists():
             return JsonResponse({'status': 'error', 'message': 'Користувач з таким e-mail вже зареєстрований!'},
                                 status=400)
@@ -523,7 +591,6 @@ def send_code_view(request):
 
 @csrf_exempt
 def verify_code_view(request):
-    """Проверка кода и создание юзера"""
     if request.method == 'POST':
         data = json.loads(request.body)
         email = data.get('email')
@@ -557,7 +624,6 @@ def verify_code_view(request):
 
 @csrf_exempt
 def check_email_view(request):
-    """API для проверки email на лету"""
     data = json.loads(request.body)
     email = data.get('email')
     exists = User.objects.filter(email=email).exists()
@@ -570,7 +636,6 @@ def check_email_view(request):
 
 @csrf_exempt
 def forgot_password_send_code(request):
-    """Відправка посилання для скидання пароля"""
     if request.method == 'POST':
         data = json.loads(request.body)
         email = data.get('email')
@@ -596,7 +661,6 @@ def forgot_password_send_code(request):
 
 
 def reset_password_page(request, token):
-    """Сторінка зміни пароля"""
     email = cache.get(f'reset_token_{token}')
     if not email:
         return render(request, 'cars/error.html', {
@@ -680,10 +744,95 @@ def search_results_view(request):
     return render(request, 'cars/search_results.html', {'cars': results})
 
 
-from django.http import JsonResponse
-from .models import CarModel
-
 def get_models_api(request):
     brand_id = request.GET.get('brand_id')
     models = CarModel.objects.filter(brand_id=brand_id).values('id', 'name')
     return JsonResponse(list(models), safe=False)
+
+@login_required
+def profile_edit_view(request):
+    profile, created = UserProfile.objects.get_or_create(user=request.user)
+
+    if request.method == 'POST':
+        request.user.first_name = request.POST.get('first_name', '')
+        request.user.last_name = request.POST.get('last_name', '')
+        request.user.save()
+
+        profile.phone_number = request.POST.get('phone_number', '')
+        profile.region = request.POST.get('region')
+        profile.city = request.POST.get('city')
+        profile.save()
+
+        if 'avatar' in request.FILES:
+            avatar_file = request.FILES['avatar']
+            uploaded_url = upload_to_cloudflare(avatar_file)
+            if uploaded_url:
+                profile.avatar = uploaded_url
+
+        profile.save()
+        return redirect('/pEdit/')
+
+    user_region = profile.region
+    cities = []
+    if user_region and user_region.isdigit():
+        cities = City.objects.filter(region_id=int(user_region))
+
+    context = {
+        'profile': profile,
+        'regions': Region.objects.all(),
+        'cities': cities
+    }
+    return render(request, 'cars/pEdit.html', context)
+
+
+
+@login_required(login_url='login')
+def my_cars_view(request):
+    filters = {
+        'brand': request.GET.get('brand', '').strip(),
+        'model': request.GET.get('model', '').strip(),
+        'price_from': request.GET.get('price_from', '').strip(),
+        'price_to': request.GET.get('price_to', '').strip(),
+    }
+
+    is_filtered = any(filters.values())
+    cars_list = get_user_cars(request.user.id, filters=filters)
+
+    context = {
+        'cars': cars_list,
+        'account_email': request.user.email,
+        'filters': filters,
+        'is_filtered': is_filtered,
+    }
+    return render(request, 'cars/pMAuto.html', context)
+
+
+@login_required(login_url='login')
+@require_POST
+def delete_car_view(request, car_id):
+    delete_user_car(car_id, request.user.id)
+    return redirect('my_cars')
+
+
+@login_required(login_url='login')
+def favorites_view(request):
+    cars = get_user_favorites(request.user.id)
+    context = {
+        'cars': cars,
+        'account_email': request.user.email
+    }
+    return render(request, 'cars/pMSelected.html', context)
+
+
+@login_required(login_url='login')
+@require_POST
+def toggle_favorite_view(request, car_id):
+    added = toggle_favorite(request.user.id, car_id)
+    return JsonResponse({'status': 'success', 'added': added})
+
+
+@login_required(login_url='login')
+@require_POST
+def remove_favorite_view(request, car_id):
+    remove_from_favorites(request.user.id, car_id)
+    return redirect('favorites')

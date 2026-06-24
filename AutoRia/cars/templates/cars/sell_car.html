@@ -21,173 +21,158 @@
     <form method="POST" enctype="multipart/form-data" id="carForm">
         {% csrf_token %}
 
-     <section class="form-section">
-    <div class="section-header">
-        <div class="section-title">
-            <span class="section-number">1</span>
-            Додайте фото вашого авто
-        </div>
-    </div>
-    <a href="#" class="link-blue">Ви можете редагувати фото</a>
-    <br><br>
-
-    <div id="photoGrid" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;"></div>
-
-
-    <label id="photoAddBtn" style="cursor:pointer; border:2px dashed #ccc; border-radius:6px; padding:18px 24px; display:inline-flex; align-items:center; gap:8px; color:#1a50a0; font-size:15px;">
-        <i class="fa-regular fa-image" style="font-size:22px;"></i>
-        Додати фото
-        <input type="file" name="images" id="photoInput" multiple style="display:none;" accept="image/*">
-    </label>
-    <span id="photoLimitMsg" style="display:none; color:#e53935; font-size:13px; margin-left:10px;">Максимум 20 фото</span>
-
-
-    <div id="photoTextLinkBlock" style="display: flex; align-items: center; gap: 8px; background: #f4f9fc; border-radius: 8px; padding: 14px 18px; margin-top: 16px;">
-        <i class="fa-regular fa-circle-info" style="color: #1a50a0; font-size: 18px;"></i>
-        <a href="javascript:void(0)" id="photoTextLinkBtn" style="color: #1a50a0; text-decoration: underline; font-size: 15px; font-weight: 500;">
-            Як фотографувати автомобіль
-        </a>
-    </div>
-
-    <div id="photoHint" style="display:none; background:#f0f5ff; border-radius:8px; padding:12px 16px; margin-top:16px; align-items:flex-start; gap:10px;">
-        <i class="fa-regular fa-image" style="color:#1a50a0; font-size:18px; margin-top:2px; flex-shrink:0;"></i>
-        <div style="flex:1; font-size:14px; color:#333;">
-            Ми перевірили фото, рекомендуємо додати яких не вистачає (позначені сірим):
-            <div style="margin-top:8px; color:#555; font-size:13px; line-height:2;">
-                ✓ Вид спереду &nbsp;•&nbsp; ✓ Вид ззаду &nbsp;•&nbsp; ✓ Вид збоку &nbsp;•&nbsp; ✓ Кермо &nbsp;•&nbsp; ✓ Коробка передач &nbsp;•&nbsp; ✓ Приборна панель &nbsp;•&nbsp; ✓ Одометр &nbsp;•&nbsp; ✓ Передні фари &nbsp;•&nbsp; ✓ Задні фари &nbsp;•&nbsp; ✓ Документи
+    <section class="form-section">
+        <div class="section-header">
+            <div class="section-title">
+                <span class="section-number">1</span>
+                Додайте фото вашого авто
             </div>
         </div>
-        <button type="button" id="photoInfoBtn" style="cursor:pointer; color:#1a50a0; font-size:20px; background:none; border:none; flex-shrink:0; padding:0;" title="Як фотографувати авто">ⓘ</button>
-    </div>
+        <a href="#" class="link-blue">Ви можете редагувати фото</a>
+        <br><br>
 
+        <div class="error-text" data-field="images" style="color: #e53935; font-size: 14px; font-weight: bold; margin-bottom: 10px;"></div>
 
-    <div id="photoInfoModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
-        <div style="background:#fff; border-radius:10px; width:680px; max-width:95vw; max-height:90vh; overflow-y:auto; padding:28px 32px; position:relative;">
-            <button type="button" id="photoModalClose" style="position:absolute; top:14px; right:18px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
-            <h3 style="margin:0 0 20px; font-size:20px;">Як фотографувати автомобіль</h3>
+        <div id="photoGrid" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;"></div>
 
-            <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
-                <button type="button" class="ptab active" onclick="switchPhotoTab(this,'main')">Головне фото</button>
-                <button type="button" class="ptab" onclick="switchPhotoTab(this,'exterior')">Екстер'єр</button>
-                <button type="button" class="ptab" onclick="switchPhotoTab(this,'interior')">Інтер'єр</button>
-                <button type="button" class="ptab" onclick="switchPhotoTab(this,'details')">Важливі деталі</button>
-                <button type="button" class="ptab" onclick="switchPhotoTab(this,'extra')">Додатково</button>
+        <label id="photoAddBtn" style="cursor:pointer; border:2px dashed #ccc; border-radius:6px; padding:18px 24px; display:inline-flex; align-items:center; gap:8px; color:#1a50a0; font-size:15px;">
+            <i class="fa-regular fa-image" style="font-size:22px;"></i>
+            Додати фото
+            <input type="file" name="images" id="photoInput" multiple style="display:none;" accept="image/*">
+        </label>
+        <span id="photoLimitMsg" style="display:none; color:#e53935; font-size:13px; margin-left:10px;">Максимум 20 photo</span>
+
+        <div id="photoTextLinkBlock" style="display: flex; align-items: center; gap: 8px; background: #f4f9fc; border-radius: 8px; padding: 14px 18px; margin-top: 16px;">
+            <i class="fa-regular fa-circle-info" style="color: #1a50a0; font-size: 18px;"></i>
+            <a href="javascript:void(0)" id="photoTextLinkBtn" style="color: #1a50a0; text-decoration: underline; font-size: 15px; font-weight: 500;">
+                Як фотографувати автомобіль
+            </a>
+        </div>
+
+        <div id="photoHint" style="display:none; background:#f0f5ff; border-radius:8px; padding:12px 16px; margin-top:16px; align-items:flex-start; gap:10px;">
+            <i class="fa-regular fa-image" style="color:#1a50a0; font-size:18px; margin-top:2px; flex-shrink:0;"></i>
+            <div style="flex:1; font-size:14px; color:#333;">
+                Ми перевірили фото, рекомендуємо додати яких не вистачає (позначені сірим):
+                <div style="margin-top:8px; color:#555; font-size:13px; line-height:2;">
+                    ✓ Вид спереду &nbsp;•&nbsp; ✓ Вид ззаду &nbsp;•&nbsp; ✓ Вид збоку &nbsp;•&nbsp; ✓ Кермо &nbsp;•&nbsp; ✓ Коробка передач &nbsp;•&nbsp; ✓ Приборна панель &nbsp;•&nbsp; ✓ Одометр &nbsp;•&nbsp; ✓ Передні фари &nbsp;•&nbsp; ✓ Задні фари &nbsp;•&nbsp; ✓ Документи
+                </div>
             </div>
+            <button type="button" id="photoInfoBtn" style="cursor:pointer; color:#1a50a0; font-size:20px; background:none; border:none; flex-shrink:0; padding:0;" title="Як фотографувати авто">ⓘ</button>
+        </div>
 
+        <div id="photoInfoModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+            <div style="background:#fff; border-radius:10px; width:680px; max-width:95vw; max-height:90vh; overflow-y:auto; padding:28px 32px; position:relative;">
+                <button type="button" id="photoModalClose" style="position:absolute; top:14px; right:18px; background:none; border:none; font-size:22px; cursor:pointer; color:#555;">✕</button>
+                <h3 style="margin:0 0 20px; font-size:20px;">Як фотографувати автомобіль</h3>
 
+                <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+                    <button type="button" class="ptab active" onclick="switchPhotoTab(this,'main')">Головне фото</button>
+                    <button type="button" class="ptab" onclick="switchPhotoTab(this,'exterior')">Екстер'єр</button>
+                    <button type="button" class="ptab" onclick="switchPhotoTab(this,'interior')">Інтер'єр</button>
+                    <button type="button" class="ptab" onclick="switchPhotoTab(this,'details')">Важливі деталі</button>
+                    <button type="button" class="ptab" onclick="switchPhotoTab(this,'extra')">Додатково</button>
+                </div>
 
-                    <style>
-                        .ptab { padding:7px 16px; border-radius:20px; border:1px solid #ccc; background:#fff; cursor:pointer; font-size:14px; color:#333; }
-                        .ptab.active { background:#1a50a0; color:#fff; border-color:#1a50a0; }
-                        .ptab-content { display:none; gap:16px; align-items:flex-start; }
-                        .ptab-content.active { display:flex; }
-                        .ptab-imgs { display:grid; grid-template-columns:1fr 1fr; gap:8px; flex-shrink:0; }
-                        .ptab-imgs img { width:150px; height:110px; object-fit:cover; border-radius:6px; display:block; }
-                        .ptab-imgs .img-wrap { position:relative; }
-                        .ptab-imgs .img-label { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.45); color:#fff; font-size:11px; text-align:center; padding:3px 0; border-radius:0 0 6px 6px; }
-                        .ptab-add-btn { margin-top:16px; display:inline-flex; align-items:center; gap:8px; border:2px solid #1a50a0; color:#1a50a0; border-radius:6px; padding:10px 20px; cursor:pointer; font-size:15px; font-weight:600; background:#fff; width:100%; justify-content:center; box-sizing:border-box; }
-                    </style>
+                <style>
+                    .ptab { padding:7px 16px; border-radius:20px; border:1px solid #ccc; background:#fff; cursor:pointer; font-size:14px; color:#333; }
+                    .ptab.active { background:#1a50a0; color:#fff; border-color:#1a50a0; }
+                    .ptab-content { display:none; gap:16px; align-items:flex-start; }
+                    .ptab-content.active { display:flex; }
+                    .ptab-imgs { display:grid; grid-template-columns:1fr 1fr; gap:8px; flex-shrink:0; }
+                    .ptab-imgs img { width:150px; height:110px; object-fit:cover; border-radius:6px; display:block; }
+                    .ptab-imgs .img-wrap { position:relative; }
+                    .ptab-imgs .img-label { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.45); color:#fff; font-size:11px; text-align:center; padding:3px 0; border-radius:0 0 6px 6px; }
+                    .ptab-add-btn { margin-top:16px; display:inline-flex; align-items:center; gap:8px; border:2px solid #1a50a0; color:#1a50a0; border-radius:6px; padding:10px 20px; cursor:pointer; font-size:15px; font-weight:600; background:#fff; width:100%; justify-content:center; box-sizing:border-box; }
+                </style>
 
-
-                    <div id="ptab-main" class="ptab-content active">
-                        <div class="ptab-imgs">
-                            <div class="img-wrap">
-                                <img src="https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif" alt="">
-                                <div class="img-label">Приклад фото</div>
-                            </div>
-                        </div>
-                        <div style="flex:1;">
-                            <h4 style="margin:0 0 10px; font-size:17px;">Головне фото</h4>
-                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Зробіть головну фотографію. Вона при перегляді йде першою й стане обкладинкою вашої пропозиції. Зазвичай такі фото роблять спереду, трохи з кута і з нижньої точки</p>
-                            <label class="ptab-add-btn">
-                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
-                                Додати фото
-                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
-                            </label>
-                        </div>
-                    </div>
-
-
-                    <div id="ptab-exterior" class="ptab-content">
-                        <div class="ptab-imgs">
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-3.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-4.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                        </div>
-                        <div style="flex:1;">
-                            <h4 style="margin:0 0 10px; font-size:17px;">Екстер'єр</h4>
-                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Обійдіть навколо авто. Можете зробити кілька варіантів: з закритими та відкритими дверима й багажником. Окремо сфотографуйте шини та диски</p>
-                            <label class="ptab-add-btn">
-                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
-                                Додати фото
-                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
-                            </label>
+                <div id="ptab-main" class="ptab-content active">
+                    <div class="ptab-imgs">
+                        <div class="img-wrap">
+                            <img src="https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif" alt="">
+                            <div class="img-label">Приклад фото</div>
                         </div>
                     </div>
-
-
-                    <div id="ptab-interior" class="ptab-content">
-                        <div class="ptab-imgs">
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-3.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-4.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                        </div>
-                        <div style="flex:1;">
-                            <h4 style="margin:0 0 10px; font-size:17px;">Інтер'єр</h4>
-                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Зробіть фото передніх і задніх сидінь та все, що вважаєте важливим — підлокітники, ящики для дрібʼязку, люк тощо</p>
-                            <label class="ptab-add-btn">
-                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
-                                Додати фото
-                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
-                            </label>
-                        </div>
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 10px; font-size:17px;">Головне фото</h4>
+                        <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Зробіть головну фотографію...</p>
+                        <label class="ptab-add-btn">
+                            <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                            Додати фото
+                            <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                        </label>
                     </div>
+                </div>
 
-
-                    <div id="ptab-details" class="ptab-content">
-                        <div class="ptab-imgs">
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-3.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-4.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                        </div>
-                        <div style="flex:1;">
-                            <h4 style="margin:0 0 10px; font-size:17px;">Важливі деталі</h4>
-                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Обовʼязково покажіть панель приладів. Також варто додати фото моторного відділення та багажника</p>
-                            <label class="ptab-add-btn">
-                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
-                                Додати фото
-                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
-                            </label>
-                        </div>
+                <div id="ptab-exterior" class="ptab-content">
+                    <div class="ptab-imgs">
+                        <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                        <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/exterior-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
                     </div>
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 10px; font-size:17px;">Екстер'єр</h4>
+                        <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Обійдіть навколо авто...</p>
+                        <label class="ptab-add-btn">
+                            <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                            Додати фото
+                            <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                        </label>
+                    </div>
+                </div>
 
+                <div id="ptab-interior" class="ptab-content">
+                    <div class="ptab-imgs">
+                        <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/interior-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                    </div>
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 10px; font-size:17px;">Інтер'єр</h4>
+                        <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Зробіть фото передніх і задніх сидінь...</p>
+                        <label class="ptab-add-btn">
+                            <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                            Додати фото
+                            <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                        </label>
+                    </div>
+                </div>
 
-                    <div id="ptab-extra" class="ptab-content">
-                        <div class="ptab-imgs">
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/extra-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                            <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/extra-2.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
-                        </div>
-                        <div style="flex:1;">
-                            <h4 style="margin:0 0 10px; font-size:17px;">Додатково</h4>
-                            <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Щоб розказати через фото все, можете зробити також кілька знімків сервісної книжки, інструкції, брелока сигналізації</p>
-                            <label class="ptab-add-btn">
-                                <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
-                                Додати фото
-                                <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
-                            </label>
-                        </div>
+                <div id="ptab-details" class="ptab-content">
+                    <div class="ptab-imgs">
+                        <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/details-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                    </div>
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 10px; font-size:17px;">Важливі деталі</h4>
+                        <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Обовʼязково покажіть панель приладів...</p>
+                        <label class="ptab-add-btn">
+                            <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                            Додати фото
+                            <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="ptab-extra" class="ptab-content">
+                    <div class="ptab-imgs">
+                        <div class="img-wrap"><img src="https://css.riastatic.com/images/demo/addForm/htpac/extra-1.avif" onerror="this.src='https://css.riastatic.com/images/demo/addForm/htpac/main-photo-1.avif'" alt=""><div class="img-label">Приклад фото</div></div>
+                    </div>
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 10px; font-size:17px;">Додатково</h4>
+                        <p style="color:#555; font-size:14px; line-height:1.6; margin:0;">Знімки сервісної книжки...</p>
+                        <label class="ptab-add-btn">
+                            <span style="background:#28a745; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">+</span>
+                            Додати фото
+                            <input type="file" accept="image/*" style="display:none" onchange="addFromModal(this)">
+                        </label>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <br>
-            <div class="youtube-input-wrapper" style="margin-top: 10px;">
-                <label class="field-label" style="display: block; margin-bottom: 5px;">Посилання на відео з YouTube (необов'язково)</label>
-                <input type="text" class="form-control input-custom" name="youtube_link" placeholder="https://www.youtube.com/watch?v=..." style="max-width: 400px;">
-            </div>
+        <br>
+        <div class="youtube-input-wrapper" style="margin-top: 10px;">
+            <label class="field-label" style="display: block; margin-bottom: 5px;">Посилання на відео з YouTube (необов'язково)</label>
+            <input type="text" class="form-control input-custom" name="youtube_link" placeholder="https://www.youtube.com/watch?v=..." style="max-width: 400px;">
+            <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px;"></div>
+        </div>
+    </section>
 
 
 
@@ -358,200 +343,209 @@ function switchPhotoTab(btn, tab) {
 }
 </script>
 
+<section class="form-section">
+    <div class="section-header">
+        <div class="section-title">
+            <span class="section-number">2</span>
+            Основна інформація
+        </div>
+        <span class="section-subtitle">* Поля обов'язкові для заповнення</span>
+    </div>
 
-        <section class="form-section">
-            <div class="section-header">
-                <div class="section-title">
-                    <span class="section-number">2</span>
-                    Основна інформація
-                </div>
-                <span class="section-subtitle">* Поля обов'язкові для заповнення</span>
+    <div class="form-grid">
+        <div class="form-row">
+            <label class="field-label">Тип транспорту</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper">
+                <select id="transport-type-select" name="transport_type" class="form-control select-custom" required>
+                    <option selected disabled value="">Оберіть</option>
+                    {% for t in transport_types %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+                </select>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
             </div>
+        </div>
 
-            <div class="form-grid">
-                <div class="form-row">
-                    <label class="field-label">Тип транспорту</label>
-                    <span class="required-star">*</span>
-                    <div class="field-input-wrapper">
-                        <select id="transport-type-select" name="transport_type" class="form-control select-custom">
-                            <option selected disabled value="">Оберіть</option>
-                            {% for t in transport_types %}
-                                <option value="{{ t.id }}">{{ t.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label class="field-label">Марка авто</label>
-                    <span class="required-star">*</span>
-                    <div class="field-input-wrapper">
-                        <select id="brand-select" name="brand" class="form-control select-custom" disabled>
-                            <option selected disabled value="">Оберіть</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label class="field-label">Модель авто</label>
-                    <span class="required-star">*</span>
-                    <div class="field-input-wrapper">
-                        <select id="model-select" name="model" class="form-control select-custom" disabled>
-                            <option selected disabled value="">Оберіть</option>
-                        </select>
-                        <input type="hidden" name="fuel_id" id="fuel-id-input" value="">
-                        <input type="hidden" name="transmission_id" id="transmission-id-input" value="">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label class="field-label">Рік випуску</label>
-                    <span class="required-star">*</span>
-                    <div class="field-input-wrapper compact-select">
-                        <select name="year_produced" id="year_produced" style="width: 100%; max-width: 400px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
-                            <option value="">Оберіть</option>
-                            {% for year in years %}
-                            <option value="{{ year }}">{{ year }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label class="field-label">Пробіг</label>
-                    <span class="required-star"></span>
-                    <div class="field-input-wrapper">
-                        <input type="text" class="form-control input-custom" name="mileage" placeholder="тис.км">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label class="field-label">Тип кузова</label>
-                    <span class="required-star">*</span>
-                    <div class="field-input-wrapper">
-                        <select class="form-control select-custom" name="body_type" id="body-type-select">
-                            <option selected disabled value="">Оберіть</option>
-                            <option value="sedan">Седан</option>
-                            <option value="suv">Позашляховик</option>
-                            <option value="hatchback">Хетчбек</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Динамические контейнеры поколений, модификаций и комплектаций -->
-                <div id="generation-container" style="display: none; align-items: center; margin-bottom: 10px;">
-                    <div style="width: 80px; ">Покоління</div>
-                    <div id="generation-dynamic-list" style="display: flex; flex-direction: column; gap: 10px; width: 320px;"></div>
-                </div>
-
-                <div id="modification-row" class="form-row" style="display: none; align-items: center; margin-bottom: 10px;">
-                    <label class="field-label" style="width: 200px; font-weight: normal;">Модифікація</label>
-                    <span class="required-star" style="width: 1px; display: inline-block;"></span>
-                    <div class="field-input-wrapper" style="width: 315px;">
-                        <select class="form-control" name="modification" id="modification-select" style="width: 100%;">
-                            <option selected disabled value="">Оберіть</option>
-                            <option value="f90_600">4.4 M Steptronic (600 к.с.) xDrive</option>
-                            <option value="f90_625">Competition 4.4 M Steptronic (625 к.с.) xDrive</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="equipment-row" class="form-row" style="display: none; align-items: center; margin-bottom: 20px;">
-                    <label class="field-label" style="width: 200px; font-weight: normal;">Комплектація</label>
-                    <span class="required-star" style="width: 1px; display: inline-block;"></span>
-                    <div class="field-input-wrapper" style="width: 315px;">
-                        <select class="form-control" name="equipment" id="equipment-select" style="width: 100%;">
-                            <option selected disabled value="">Оберіть</option>
-                            <option value="first_edition">First Edition</option>
-                            <option value="base">Base</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label class="field-label">Регіон</label>
-                    <span class="required-star">*</span>
-                    <div class="field-input-wrapper">
-                        <select id="region-select" class="form-control select-custom" name="region">
-                            <option selected disabled value="">Оберіть</option>
-                            {% for r in regions %}
-                                <option value="{{ r.id }}">{{ r.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label class="field-label">Місто</label>
-                    <span class="required-star">*</span>
-                    <div class="field-input-wrapper">
-                        <select id="city-select" class="form-control select-custom" name="city" disabled>
-                            <option selected disabled value="">Оберіть</option>
-                        </select>
-                    </div>
-                </div>
+        <div class="form-row">
+            <label class="field-label">Марка авто</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper">
+                <select id="brand-select" name="brand" class="form-control select-custom" disabled required>
+                    <option selected disabled value="">Оберіть</option>
+                </select>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
             </div>
+        </div>
 
-
-            <div class="vin-check-box" style="margin-top: 20px;">
-                <h4 class="vin-title">Авто з перевіреним VIN-кодом продаються швидше</h4>
-                <p class="vin-text">Ми безкоштовно перевіримо авто за офіційними відкритими державними даними...</p>
-
-                <div class="vin-input-row">
-                    <label class="vin-label">VIN-код</label>
-                    <div class="vin-field-wrapper">
-                        <input type="text" class="form-control vin-input" name="vin_code" placeholder="VIN" maxlength="17">
-                        <i class="fa-solid fa-camera vin-camera-icon"></i>
-                    </div>
-                    <a href="#" class="vin-help-link"><i class="fa-regular fa-circle-question"></i> Де знайти VIN-код авто?</a>
-                </div>
-
-                <div class="owner-checkbox-wrapper">
-                    <h4 class="owner-title">Ви власник авто?</h4>
-                    <p class="owner-text">Розкажіть про це - покупці активно шукають авто від власників</p>
-                    <label class="custom-checkbox">
-                        <input type="checkbox" name="is_owner">
-                        <span class="checkbox-text">Я власник цього авто</span>
-                    </label>
-                </div>
+        <div class="form-row">
+            <label class="field-label">Модель авто</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper">
+                <select id="model-select" name="model" class="form-control select-custom" disabled required>
+                    <option selected disabled value="">Оберіть</option>
+                </select>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
             </div>
-        </section>
+        </div>
 
-
-        <section class="form-section">
-            <div class="section-header">
-                <div class="section-title">
-                    <span class="section-number">3</span>
-                    Опис автомобіля
-                </div>
+        <div class="form-row">
+            <label class="field-label">Рік випуску</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper compact-select">
+                <select name="year_produced" id="year_produced" class="form-control" required>
+                    <option value="">Оберіть</option>
+                    {% for year in years %}<option value="{{ year }}">{{ year }}</option>{% endfor %}
+                </select>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
             </div>
+        </div>
 
-            <div class="description-block">
-                <div class="warning-box">
-                    <h5 class="warning-title">В даному полі забороняється:</h5>
-                    <div class="warning-item">
-                        <i class="fa-solid fa-circle-exclamation warning-icon"></i>
-                        <span>Залишати посилання або контактні дані</span>
-                    </div>
-                    <div class="warning-item">
-                        <i class="fa-solid fa-circle-exclamation warning-icon"></i>
-                        <span>Пропонувати послуги</span>
-                    </div>
-                </div>
-
-                <div class="textarea-wrapper">
-                    <textarea class="form-control description-textarea" name="description" placeholder="Опис українською" maxlength="2000"></textarea>
-                    <span class="char-count">Доступно 2000 символів</span>
-                </div>
-
-                <div class="biz-checkbox-wrapper">
-                    <label class="custom-checkbox">
-                        <input type="checkbox" name="no_dealers">
-                        <span class="checkbox-text">Не зацікавлений у дзвінках від автобізнесменів</span>
-                    </label>
-                </div>
+        <div class="form-row">
+            <label class="field-label">Пробіг</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper">
+                {{ form.mileage }}
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
             </div>
-        </section>
+        </div>
+
+        <div class="form-row">
+            <label class="field-label">Тип кузова</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper">
+                <select class="form-control select-custom" name="body_type" id="body-type-select" required>
+                    <option value="">Оберіть</option>
+                    <option value="sedan">Седан</option>
+                    <option value="suv">Позашляховик</option>
+                    <option value="hatchback">Хетчбек</option>
+                </select>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+            </div>
+        </div>
+<div id="generation-container" class="form-row" style="display: none; align-items: flex-start; margin-bottom: 10px;">
+    <label class="field-label" style="width: 200px; font-weight: normal; margin-top: 5px;">Покоління</label>
+
+    <select name="generation" id="generation-select" style="display: none;">
+        <option value="">Оберіть</option>
+    </select>
+
+    <div class="field-input-wrapper" style="width: 315px; margin-left: -120px;">
+        <div id="generation-dynamic-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+    </div>
+</div>
+
+<div id="modification-row" class="form-row" style="display: none; align-items: center; margin-bottom: 10px;">
+    <label class="field-label" style="width: 200px; font-weight: normal;">Модифікація</label>
+    <span class="required-star" style="width: 1px; display: inline-block;"></span>
+    <div class="field-input-wrapper" style="width: 315px;">
+        <select class="form-control" name="modification" id="modification-select" style="width: 100%;">
+            <option selected disabled value="">Оберіть</option>
+            <option value="f90_600">4.4 M Steptronic (600 к.с.) xDrive</option>
+            <option value="f90_625">Competition 4.4 M Steptronic (625 к.с.) xDrive</option>
+        </select>
+        <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+    </div>
+</div>
+
+<div id="equipment-row" class="form-row" style="display: none; align-items: center; margin-bottom: 20px;">
+    <label class="field-label" style="width: 200px; font-weight: normal;">Комплектація</label>
+    <span class="required-star" style="width: 1px; display: inline-block;"></span>
+    <div class="field-input-wrapper" style="width: 315px;">
+        <select class="form-control" name="equipment" id="equipment-select" style="width: 100%;">
+            <option selected disabled value="">Оберіть</option>
+            <option value="first_edition">First Edition</option>
+            <option value="base">Base</option>
+        </select>
+        <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+    </div>
+</div>
+
+        <div class="form-row">
+            <label class="field-label">Регіон</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper">
+                <select id="region-select" class="form-control select-custom" name="region" required>
+                    <option selected disabled value="">Оберіть</option>
+                    {% for r in regions %}
+                        <option value="{{ r.id }}">{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label class="field-label">Місто</label>
+            <span class="required-star">*</span>
+            <div class="field-input-wrapper">
+                <select id="city-select" class="form-control select-custom" name="city" disabled required>
+                    <option selected disabled value="">Оберіть</option>
+                </select>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="vin-check-box" style="margin-top: 20px;">
+        <h4 class="vin-title">Авто з перевіреним VIN-кодом продаються швидше</h4>
+        <p class="vin-text">Ми безкоштовно перевіримо авто за офіційними відкритими державними даними...</p>
+
+        <div class="vin-input-row">
+            <label class="vin-label">VIN-код</label>
+            <div class="vin-field-wrapper">
+                <input type="text" class="form-control vin-input" name="vin_code" placeholder="VIN" maxlength="17">
+                <i class="fa-solid fa-camera vin-camera-icon"></i>
+                <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+            </div>
+            <a href="#" class="vin-help-link"><i class="fa-regular fa-circle-question"></i> Де знайти VIN-код авто?</a>
+        </div>
+
+        <div class="owner-checkbox-wrapper">
+            <h4 class="owner-title">Ви власник авто?</h4>
+            <p class="owner-text">Розкажіть про це - покупці активно шукають авто від власників</p>
+            <label class="custom-checkbox">
+                <input type="checkbox" name="is_owner">
+                <span class="checkbox-text">Я власник цього авто</span>
+            </label>
+            <div class="error-text" style="color: #e53935; font-size: 13px; margin-top: 4px; font-weight: 500;"></div>
+        </div>
+    </div>
+</section>
+
+<section class="form-section">
+    <div class="section-header">
+        <div class="section-title">
+            <span class="section-number">3</span>
+            Опис автомобіля
+        </div>
+    </div>
+
+    <div class="description-block">
+        <div class="warning-box">
+            <h5 class="warning-title">В даному полі забороняється:</h5>
+            <div class="warning-item">
+                <i class="fa-solid fa-circle-exclamation warning-icon"></i>
+                <span>Залишати посилання або контактні дані</span>
+            </div>
+            <div class="warning-item">
+                <i class="fa-solid fa-circle-exclamation warning-icon"></i>
+                <span>Пропонувати послуги</span>
+            </div>
+        </div>
+
+        <div class="textarea-wrapper">
+            <textarea class="form-control description-textarea" name="description" placeholder="Опис українською" maxlength="2000"></textarea>
+            <span class="char-count">Доступно 2000 символів</span>
+        </div>
+
+        <div class="biz-checkbox-wrapper">
+            <label class="custom-checkbox">
+                <input type="checkbox" name="no_dealers">
+                <span class="checkbox-text">Не зацікавлений у дзвінках від автобізнесменів</span>
+            </label>
+        </div>
+    </div>
+</section>
 
 
         <section class="form-section">
@@ -995,19 +989,6 @@ function switchPhotoTab(btn, tab) {
                 </div>
             </div>
 
-            <script>
-                function toggle(btn) {
-                    const col = btn.parentElement;
-                    const hidden = col.querySelector('.hidden-content');
-                    if (hidden.style.display === 'block') {
-                        hidden.style.display = 'none';
-                        btn.innerHTML = 'Показати ▼';
-                    } else {
-                        hidden.style.display = 'block';
-                        btn.innerHTML = 'Сховати ▼';
-                    }
-                }
-            </script>
         </section>
 
 
@@ -1023,23 +1004,25 @@ function switchPhotoTab(btn, tab) {
                 </div>
             </div>
 
-            <div class="form-grid">
-                <div class="form-row price-main-row">
-                    <label class="field-label">Ціна</label>
-                    <span class="required-star">*</span>
+           <div class="form-grid">
+    <div class="form-row price-main-row">
+        <label class="field-label">Ціна</label>
+        <span class="required-star">*</span>
 
-                    <div class="price-elements-wrapper">
-                        <div class="price-inputs-line">
-                            <input type="number" class="price-input-field" name="price" autocomplete="off">
+        <div class="price-elements-wrapper">
+            <div class="price-inputs-line">
+                {{ form.price }}
 
-                            <div class="currency-select-wrapper">
-                                <select class="currency-select-field" name="currency">
-                                    <option value="USD" selected>$</option>
-                                    <option value="EUR">€</option>
-                                    <option value="UAH">грн</option>
-                                </select>
-                            </div>
-                        </div>
+                <div class="error-text" style="color: red; font-size: 12px; margin-top: 5px;"></div>
+
+                <div class="currency-select-wrapper">
+                    <select class="currency-select-field" name="currency">
+                        <option value="USD" selected>$</option>
+                        <option value="EUR">€</option>
+                        <option value="UAH">грн</option>
+                    </select>
+                </div>
+            </div>
 
                         <div class="price-checkboxes-block">
                             <div class="js-field">
@@ -1048,21 +1031,18 @@ function switchPhotoTab(btn, tab) {
                                     <label for="post.not_cleared">Нерозмитнений</label>
                                 </div>
                             </div>
-
                             <div class="js-field">
                                 <div class="indent change-bl">
                                     <input type="checkbox" name="possible_bargain" id="post.auction-checkbox" class="js-form-element">
                                     <label for="post.auction-checkbox">Можливий торг</label>
                                 </div>
                             </div>
-
                             <div class="js-field">
                                 <div class="indent change-bl">
                                     <input type="checkbox" name="possible_exchange" id="post.exchange" class="js-form-element">
                                     <label for="post.exchange">Можливий обмін на автомобіль</label>
                                 </div>
                             </div>
-
                             <div class="js-field">
                                 <div class="indent change-bl">
                                     <input type="checkbox" name="installment" id="post.installment" class="js-form-element">
@@ -1089,11 +1069,21 @@ function switchPhotoTab(btn, tab) {
                     <span class="required-star">*</span>
 
                     <div class="phone-input-wrapper">
-                        <input type="text" class="phone-input-field" id="user-phone-mask" name="phone" placeholder="(0_ _) _ _ _  _ _  _ _" autocomplete="off">
+                        <input type="text"
+                               class="phone-input-field"
+                               id="user-phone-mask"
+                               name="seller_phone"
+                               placeholder="(0XX) XXX-XX-XX"
+                               autocomplete="off"
+                               value="{{ form.seller_phone.value|default:'' }}">
+
+
+                        <div class="error-text" style="color: red; font-size: 12px; margin-top: 5px;"></div>
                     </div>
                 </div>
             </div>
         </section>
+
 
         <div class="agreement-section">
             <div class="submit-grid-row">
@@ -1116,14 +1106,31 @@ function switchPhotoTab(btn, tab) {
                 <div class="grid-space-content">
                     <div class="submit-action-flex">
                         <button type="submit" class="btn-submit" id="submitBtn">Розмістити оголошення</button>
-                        <span class="submit-hint-text">
+                        <span class="submit-hint-text" id="submitLoaderText">
                             При кліці на кнопку "Розмістити оголошення"<br>Ви перейдете до публікації свого оголошення
                         </span>
                     </div>
                 </div>
             </div>
         </div>
+
+    </form>
+</div>
      </section>
+        <script>
+  if (document.querySelector('.error-text')) {
+        document.querySelectorAll('.form-section').forEach(section => {
+            section.style.display = 'block';
+        });
+    }
+
+    document.querySelector('form').addEventListener('submit', function() {
+    document.getElementById('brand-select').disabled = false;
+    document.getElementById('model-select').disabled = false;
+    document.getElementById('city-select').disabled = false;
+});
+</script>
+
     </form>
 </div>
 
@@ -1394,8 +1401,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
-
 <script>
+function toggle(btn) {
+    const col = btn.parentElement;
+    const hidden = col.querySelector('.hidden-content');
+    if (hidden.style.display === 'block') {
+        hidden.style.display = 'none';
+        btn.innerHTML = 'Показати ▼';
+    } else {
+        hidden.style.display = 'block';
+        btn.innerHTML = 'Сховати ▼';
+    }
+}
+
 function toggleList(contentId, btn) {
     const content = document.getElementById(contentId);
     if (content.style.display === "none" || content.style.display === "") {
@@ -1408,8 +1426,6 @@ function toggleList(contentId, btn) {
 }
 </script>
 
-
-
 <style>
 .section-header {
     display: flex;
@@ -1421,7 +1437,6 @@ function toggleList(contentId, btn) {
     position: relative;
 }
 
-
 .accordion-arrow {
     font-size: 16px;
     color: #9b9b9b;
@@ -1429,7 +1444,6 @@ function toggleList(contentId, btn) {
     margin-left: auto;
     padding-right: 5px;
 }
-
 
 .accordion-arrow.open {
     transform: rotate(0deg);
@@ -1455,53 +1469,98 @@ function toggleList(contentId, btn) {
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+document.getElementById('carForm').addEventListener('submit', function(e) {
+    e.preventDefault()
 
-    const allSections = document.querySelectorAll('section.form-section');
+    const formElement = this;
+    const submitButton = document.getElementById('submitBtn');
 
-    allSections.forEach(function(section, index) {
-        const header = section.querySelector('.section-header');
-        if (!header) return;
+    if (submitButton) submitButton.disabled = true;
 
-        const arrow = document.createElement('i');
-        arrow.className = 'fa-solid fa-chevron-up accordion-arrow open';
-        header.appendChild(arrow);
+    setTimeout(() => {
 
-        const body = document.createElement('div');
-        body.className = 'accordion-body';
-
-        const children = Array.from(section.children);
-        children.forEach(function(child) {
-            if (child !== header) {
-                body.appendChild(child);
+        const disabledInputs = [];
+        ['brand-select', 'model-select', 'city-select'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.disabled) {
+                el.disabled = false;
+                disabledInputs.push(el);
             }
         });
-        section.appendChild(body);
 
-        if (index > 0) {
-            body.classList.add('closed');
-            arrow.classList.remove('open');
-            arrow.classList.add('closed-arrow');
+        const formData = new FormData(formElement);
+
+        formData.delete('images');
+        const fileInput = document.getElementById('photoInput');
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+            for (let i = 0; i < fileInput.files.length; i++) {
+                formData.append('images', fileInput.files[i]);
+            }
+        } else if (typeof uploadedFiles !== 'undefined' && uploadedFiles.length > 0) {
+            uploadedFiles.forEach(file => formData.append('images', file));
+        } else if (typeof selectedFiles !== 'undefined' && selectedFiles.length > 0) {
+            selectedFiles.forEach(file => formData.append('images', file));
         }
 
-        header.addEventListener('click', function(e) {
-            if (e.target.tagName.toLowerCase() === 'a') return;
+        disabledInputs.forEach(el => el.disabled = true);
 
-            const isCurrentlyOpen = !body.classList.contains('closed');
+        document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
 
-            if (isCurrentlyOpen) {
-                body.classList.add('closed');
-                arrow.classList.remove('open');
-                arrow.classList.add('closed-arrow');
+        fetch('/sell/', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Помилка сервера: ' + response.status);
+            return response.json();
+        })
+        .then(data => {
+            if (submitButton) submitButton.disabled = false;
+
+            if (data.success) {
+                alert('Оголошення успішно додано!');
+                window.location.href = '/profile/';
             } else {
-                body.classList.remove('closed');
-                arrow.classList.remove('closed-arrow');
-                arrow.classList.add('open');
+
+                for (const [field, errors] of Object.entries(data.errors)) {
+                    let errorDiv = document.querySelector(`.error-text[data-field="${field}"]`);
+                    if (!errorDiv) {
+                        const input = formElement.querySelector(`[name="${field}"]`);
+                        if (input) {
+                            errorDiv = input.closest('.form-row')?.querySelector('.error-text') ||
+                                       input.parentElement?.querySelector('.error-text');
+                        }
+                    }
+                    if (errorDiv) {
+                        errorDiv.textContent = errors[0];
+                    }
+                }
+
+                document.querySelectorAll('.accordion-body').forEach(body => {
+                    body.classList.remove('closed');
+                    body.style.maxHeight = '5000px';
+                    body.style.opacity = '1';
+                });
+                document.querySelectorAll('.accordion-arrow').forEach(arrow => {
+                    arrow.classList.remove('closed-arrow');
+                    arrow.classList.add('open');
+                });
+
+                const firstError = document.querySelector('.error-text:not(:empty)');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             }
+        })
+        .catch(err => {
+            if (submitButton) submitButton.disabled = false;
+            console.error('Помилка відправки форми:', err);
+            alert('Сталася помилка при відправці форми.');
         });
-    });
+
+    }, 150);
 });
 </script>
-
 </body>
 </html>
