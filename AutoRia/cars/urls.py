@@ -1,6 +1,8 @@
 from . import views
 from .views import api_login
 from .views import api_register
+from . import admin_views
+
 
 from django.urls import path
 from rest_framework_simplejwt.views import (
@@ -35,6 +37,13 @@ urlpatterns = [
     path('pMSelected/', views.favorites_view, name='favorites'),
     path('favorite/toggle/<int:car_id>/', views.toggle_favorite_view, name='toggle_favorite'),
     path('favorite/remove/<int:car_id>/', views.remove_favorite_view, name='remove_favorite'),
+    path('panel/', admin_views.admin_dashboard, name='admin_dashboard'),
+    path('panel/management/', admin_views.admin_management, name='admin_management'),
+    path('panel/car/delete/<int:car_id>/', admin_views.delete_car_action, name='delete_car_action'),
+    path('panel/user/toggle-active/<int:user_id>/', admin_views.toggle_user_active, name='toggle_user_active'),
+    path('panel/user/toggle-staff/<int:user_id>/', admin_views.toggle_user_staff, name='toggle_user_staff'),
+    path('panel/car/edit/<int:car_id>/', admin_views.edit_car, name='edit_car'),
+    path('panel/user/edit/<int:user_id>/', admin_views.edit_user, name='edit_user'),
 ]
 
 handler404 = 'cars.views.custom_page_not_found_view'

@@ -1,0 +1,162 @@
+{% extends 'cars/admin/base_admin.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold text-dark">// КОНФІГУРАТОР ОБ'ЄКТА РЕПОЗИТОРІЮ</h3>
+    <p class="text-muted small">Внутрішній ID картки: #{{ car.id }}</p>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="card p-4 bg-white border-0 shadow-sm mb-4" style="border-radius: 8px;">
+        <h5 class="fw-bold text-secondary mb-3" style="font-size: 13px; letter-spacing: 0.5px;"> ТЕХНІЧНА КЛАСИФІКАЦІЯ</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Тип транспорту</label>
+                <select name="transport_type" class="form-select">
+                    <option value="">-- Не обрано --</option>
+                    {% for t in transport_types %}
+                    <option value="{{ t.id }}" {% if car.transport_type|slugify == t.id|slugify or car.transport_type_id|slugify == t.id|slugify %}selected{% endif %}>{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Марка (Brand)</label>
+                <select name="brand" class="form-select">
+                    <option value="">-- Не обрано --</option>
+                    {% for b in brands %}
+                    <option value="{{ b.id }}" {% if car.brand|slugify == b.id|slugify or car.brand_id|slugify == b.id|slugify %}selected{% endif %}>{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Модель (Model)</label>
+                <select name="model" class="form-select">
+                    <option value="">-- Не обрано --</option>
+                    {% for m in models %}
+                    <option value="{{ m.id }}" {% if car.model|slugify == m.id|slugify or car.model_id|slugify == m.id|slugify %}selected{% endif %}>{{ m.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Рік випуску</label>
+                <input type="number" name="year_produced" class="form-control" value="{{ car.year_produced|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Пробіг (км)</label>
+                <input type="number" name="mileage" class="form-control" value="{{ car.mileage|default:0 }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Тип кузова</label>
+                <input type="text" name="body_type" class="form-control" value="{{ car.body_type|default:'' }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 bg-white border-0 shadow-sm mb-4" style="border-radius: 8px;">
+        <h5 class="fw-bold text-secondary mb-3" style="font-size: 13px; letter-spacing: 0.5px;"> ЛОКАЦІЯ ТА КОНТАКТИ</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Регіон</label>
+                <select name="region" class="form-select">
+                    <option value="">-- Не обрано --</option>
+                    {% for r in regions %}
+                    <option value="{{ r.id }}" {% if car.region|slugify == r.id|slugify or car.region_id|slugify == r.id|slugify %}selected{% endif %}>{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Місто</label>
+                <select name="city" class="form-select">
+                    <option value="">-- Не обрано --</option>
+                    {% for c in cities %}
+                    <option value="{{ c.id }}" {% if car.city|slugify == c.id|slugify or car.city_id|slugify == c.id|slugify %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Телефон продавця</label>
+                <input type="text" name="seller_phone" class="form-control" value="{{ car.seller_phone|default:'' }}">
+            </div>
+        </div>
+        <div class="form-check form-switch mt-3">
+            <input class="form-check-input" type="checkbox" name="is_owner" id="isOwner" {% if car.is_owner %}checked{% endif %}>
+            <label class="form-check-label small fw-semibold" for="isOwner">Продавець є безпосереднім власником</label>
+        </div>
+    </div>
+
+    <div class="card p-4 bg-white border-0 shadow-sm mb-4" style="border-radius: 8px;">
+        <h5 class="fw-bold text-secondary mb-3" style="font-size: 13px; letter-spacing: 0.5px;"> ФІНАНСОВІ МЕТРИКИ</h5>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Ціна об'єкта</label>
+                <input type="number" name="price" class="form-control" value="{{ car.price }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Валюта</label>
+                <input type="text" name="currency" class="form-control" value="{{ car.currency|default:'USD' }}">
+            </div>
+            <div class="col-md-4 d-flex gap-3 pb-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="price_not_cleared" id="notCleared" {% if car.price_not_cleared %}checked{% endif %}>
+                    <label class="form-check-label small fw-semibold text-warning" for="notCleared">Не розмитнено</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="price_bargain" id="isBargain" {% if car.price_bargain %}checked{% endif %}>
+                    <label class="form-check-label small fw-semibold text-success" for="isBargain">Торг</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 bg-white border-0 shadow-sm mb-4" style="border-radius: 8px;">
+        <h5 class="fw-bold text-secondary mb-3" style="font-size: 13px; letter-spacing: 0.5px;"> СТАН ТА КОМПЛЕКТАЦІЯ</h5>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Участь в ДТП (Історія)</label>
+                <input type="text" name="accident_history" class="form-control" value="{{ car.accident_history|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Лакофарбове покриття</label>
+                <input type="text" name="paint_condition" class="form-control" value="{{ car.paint_condition|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Технічний стан</label>
+                <input type="text" name="technical_condition" class="form-control" value="{{ car.technical_condition|default:'' }}">
+            </div>
+        </div>
+        <hr class="text-muted opacity-25">
+        <div class="row pt-2">
+            <div class="col-md-3 form-check form-switch ps-5">
+                <input class="form-check-input" type="checkbox" name="opt_conditioner" id="optCond" {% if car.opt_conditioner %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="optCond">Кондиціонер</label>
+            </div>
+            <div class="col-md-3 form-check form-switch ps-5">
+                <input class="form-check-input" type="checkbox" name="opt_window_lifters" id="optWin" {% if car.opt_window_lifters %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="optWin">Склопідйомники</label>
+            </div>
+            <div class="col-md-3 form-check form-switch ps-5">
+                <input class="form-check-input" type="checkbox" name="opt_power_steering" id="optSteer" {% if car.opt_power_steering %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="optSteer">Гідропідсилювач</label>
+            </div>
+            <div class="col-md-3 form-check form-switch ps-5">
+                <input class="form-check-input" type="checkbox" name="opt_headlights" id="optLights" {% if car.opt_headlights %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="optLights">Адаптивні фари</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center bg-white p-3 shadow-sm border rounded mb-5">
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark px-4 fw-bold" style="font-size: 13px;">Зберегти зміни об'єкта</button>
+            <a href="{% url 'admin_management' %}?tab=cars" class="btn btn-link text-secondary text-decoration-none small">Скасувати</a>
+        </div>
+        <button type="submit" name="delete_action" class="btn btn-outline-danger px-3 py-1 fw-semibold" style="font-size: 13px;" onclick="return confirm('Видалити картку з репозиторію назавжди?');">
+            Видалити картку з бази
+        </button>
+    </div>
+</form>
+{% endblock %}

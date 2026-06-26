@@ -1,0 +1,64 @@
+{% extends 'cars/admin/base_admin.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold text-dark">// КЕРУВАННЯ ПРОФІЛЕМ: {{ usr.username }}</h3>
+    <p class="text-muted small">Node ID: #{{ usr.id }}</p>
+</div>
+
+<div class="card p-4 bg-white shadow-sm border-0" style="border-radius: 8px;">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label small fw-bold text-secondary">Username</label>
+                <input type="text" name="username" class="form-control" value="{{ usr.username }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-bold text-secondary">Email адреса</label>
+                <input type="email" name="email" class="form-control" value="{{ usr.email }}" required>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label small fw-bold text-secondary">Ім'я</label>
+                <input type="text" name="first_name" class="form-control" value="{{ usr.first_name|default:'' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-bold text-secondary">Прізвище</label>
+                <input type="text" name="last_name" class="form-control" value="{{ usr.last_name|default:'' }}">
+            </div>
+        </div>
+
+        <div class="p-3 bg-light rounded mb-4 border">
+            <h6 class="fw-bold text-dark small mb-3">Управління доступами та банами</h6>
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="is_active" id="isActive" {% if usr.is_active %}checked{% endif %}>
+                <label class="form-check-label fw-semibold" for="isActive">Акаунт активний (Зніми галочку для бану)</label>
+            </div>
+
+            {% if request.user.is_superuser %}
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="is_staff" id="isStaff" {% if usr.is_staff %}checked{% endif %}>
+                <label class="form-check-label fw-semibold text-primary" for="isStaff">Надати права персоналу (is_staff)</label>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center border-top pt-4">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark px-4">Оновити користувача</button>
+                <a href="{% url 'admin_management' %}?tab=users" class="btn btn-link text-secondary text-decoration-none">Назад</a>
+            </div>
+
+            {% if request.user.is_superuser %}
+            <button type="submit" name="delete_user_action" class="btn btn-outline-danger" onclick="return confirm('Видалити користувача назавжди з інфраструктури?');">
+                Видалити обліковий запис
+            </button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}
