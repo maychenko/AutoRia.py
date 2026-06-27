@@ -1,0 +1,528 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>AUTO.RIA™ — Автобазар №1</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'cars/css/style2.css' %}">
+</head>
+<body>
+
+{% include 'copyPast/header.html' %}
+
+{% block content %}
+<div class="main-layout-wrapper" style="display: flex; gap: 24px; max-width: 1032px; margin: 20px auto; padding: 0 16px; align-items: flex-start;">
+
+    <aside class="search-panel-wide" style="width: 260px; flex-shrink: 0; background: #ffffff; border: 1px solid #e0e3e5; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <h2 class="panel-title" style="font-size: 20px; font-weight: 700; margin: 0 0 16px 0;">Пошук авто в Україні</h2>
+
+        <div class="filter-tabs" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;">
+            <button type="button" class="tab-btn active">Всі</button>
+            <button type="button" class="tab-btn">Вживані</button>
+            <button type="button" class="tab-btn">Нові</button>
+            <button type="button" class="tab-btn">Під пригон</button>
+        </div>
+
+        <form method="GET" action="{% url 'car_search' %}" id="search-form" class="search-horizontal-grid" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="form-group">
+                <label class="form-label">Тип транспорту</label>
+                <select name="transport_type" class="form-control">
+                    <option value="">Всі типи транспорту</option>
+                    <option value="Легкові" {% if saved_filters.transport_type == "Легкові" %}selected{% endif %}>Легкові</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Тип кузова</label>
+                <select name="body_type" class="form-control">
+                    <option value="">Тип кузова</option>
+                    <option value="Седан" {% if saved_filters.body_type == "Седан" %}selected{% endif %}>Седан</option>
+                    <option value="Позашляховик" {% if saved_filters.body_type == "Позашляховик" %}selected{% endif %}>Позашляховик</option>
+                    <option value="Хетчбек" {% if saved_filters.body_type == "Хетчбек" %}selected{% endif %}>Хетчбек</option>
+                    <option value="Універсал" {% if saved_filters.body_type == "Універсал" %}selected{% endif %}>Універсал</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Марка</label>
+                <select name="brand" id="filter-brand" class="form-control">
+                    <option value="">Оберіть марку</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Модель</label>
+                <select name="model" id="filter-model" class="form-control" disabled>
+                    <option value="">Оберіть модель</option>
+                </select>
+            </div>
+
+            <div class="form-group range-group">
+                <label class="form-label">Рік випуску</label>
+                <div class="range-inputs" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <input type="number" name="year_min" placeholder="від" value="{{ saved_filters.year_min|default:'' }}" class="form-control">
+                    <input type="number" name="year_max" placeholder="до" value="{{ saved_filters.year_max|default:'' }}" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group range-group">
+                <label class="form-label">Ціна ($)</label>
+                <div class="range-inputs" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <input type="number" name="price_min" placeholder="від" value="{{ saved_filters.price_min|default:'' }}" class="form-control">
+                    <input type="number" name="price_max" placeholder="до" value="{{ saved_filters.price_max|default:'' }}" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Регіон</label>
+                <select name="region" class="form-control">
+                    <option value="">Всі регіони</option>
+                    {% for r in regions %}
+                        <option value="{{ r.id }}" {% if r.id|stringformat:"s" == saved_filters.region or r.id|stringformat:"s" in saved_filters.regions %}selected{% endif %}>{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-actions-row" style="display: flex; flex-direction: column; gap: 10px; align-items: stretch; margin-top: 10px;">
+                <button type="submit" class="btn-submit-green" style="justify-content: center; width: 100%;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Пошук
+                </button>
+                <a href="{% url 'car_search' %}" class="btn-reset-link" style="text-align: center;">Скинути фільтри</a>
+            </div>
+        </form>
+    </aside>
+
+    <div class="results-layout" style="flex: 1; margin-top: 0;">
+        <div class="results-top-bar" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e0e3e5; padding-bottom: 10px; margin-bottom: 16px;">
+            <span class="total-propositions" style="font-size: 15px; font-weight: 700; color: #252a2c;">{{ cars|length }} пропозицій</span>
+
+            <div class="sorting-container" style="position: relative; display: inline-block;">
+                <div class="sorting-stub" id="sorting-trigger" style="font-size: 14px; color: #252a2c; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; user-select: none;">
+                    <span id="current-sort-text">
+                        {% if request.GET.sort == 'price_asc' %}Від дешевих до дорогих
+                        {% elif request.GET.sort == 'price_desc' %}Від дорогих до дешевих
+                        {% elif request.GET.sort == 'date_desc' %}Дата додавання
+                        {% elif request.GET.sort == 'year_asc' %}Рік випуску, за зростанням
+                        {% elif request.GET.sort == 'year_desc' %}Рік випуску, за спаданням
+                        {% elif request.GET.sort == 'mileage_asc' %}Пробіг, за зростанням
+                        {% elif request.GET.sort == 'mileage_desc' %}Пробіг, за спаданням
+                        {% else %}Звичайне{% endif %}
+                    </span>
+                    <i class="fa-solid fa-arrows-up-down" style="font-size: 12px; margin-left: 2px;"></i>
+                </div>
+
+                <div class="sorting-dropdown" id="sorting-dropdown" style="display: none; position: absolute; top: calc(100% + 6px); right: 0; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.12); border: 1px solid #e0e3e5; width: 280px; padding: 12px 0; z-index: 1000;">
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="regular" {% if not request.GET.sort or request.GET.sort == 'regular' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Звичайне</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="price_asc" {% if request.GET.sort == 'price_asc' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Від дешевих до дорогих</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="price_desc" {% if request.GET.sort == 'price_desc' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Від дорогих до дешевих</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="date_desc" {% if request.GET.sort == 'date_desc' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Дата додавання</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="year_asc" {% if request.GET.sort == 'year_asc' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Рік випуску, за зростанням</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="year_desc" {% if request.GET.sort == 'year_desc' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Рік випуску, за спаданням</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="mileage_asc" {% if request.GET.sort == 'mileage_asc' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Пробіг, за зростанням</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; user-select: none;">
+                        <input type="radio" name="sort_val" value="mileage_desc" {% if request.GET.sort == 'mileage_desc' %}checked{% endif %} style="accent-color: #252a2c; width: 18px; height: 18px;">
+                        <span style="font-size: 15px; color: #252a2c; font-weight: 500;">Пробіг, за спаданням</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="cars-listing-wrapper">
+            {% for car in cars %}
+                <div class="car-listing-card">
+                    <div class="car-img-box">
+                        {% if car.main_image_url %}
+                            <img src="{{ car.main_image_url }}" alt="{{ car.brand }} {{ car.model }}">
+                        {% else %}
+                            <div class="no-img-stub">
+                                <i class="fa-regular fa-image"></i>
+                                <span>Немає фото</span>
+                            </div>
+                        {% endif %}
+                        <span class="top-badge">ТОП</span>
+                    </div>
+
+                    <div class="car-details-box">
+                        <div class="card-header-line">
+                            <h3 class="car-name-title">
+                                <a href="{% url 'car_detail' car.id %}">
+                                    {{ car.brand }} {{ car.model }} {{ car.year_produced }}
+                                </a>
+                            </h3>
+                            <button type="button" class="like-action-btn" onclick="toggleFavorite('{{ car.id }}', this)">
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+                        </div>
+
+                        <div class="price-line">
+                            <span class="price-usd">{{ car.price }} $</span>
+                            <span class="price-uah">· {% widthratio car.price 1 41 %} грн</span>
+                        </div>
+
+                        <div class="tech-info-grid">
+                            <span><i class="fa-solid fa-gauge-high"></i> {{ car.mileage|default:"0" }} тис. км</span>
+                            <span><i class="fa-solid fa-location-dot"></i> {{ car.city|default:car.region }}</span>
+                            <span><i class="fa-solid fa-gas-pump"></i>  Бензин/Дизель</span>
+                            <span><i class="fa-solid fa-gear"></i> Автомат</span>
+                        </div>
+
+                        {% if car.description %}
+                            <p class="car-short-desc">{{ car.description|truncatewords:20 }}</p>
+                        {% endif %}
+
+                        <div class="card-footer-line">
+                            <span class="published-time"><i class="fa-regular fa-clock"></i> 11 годин тому</span>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-stub">
+                    <i class="fa-solid fa-car-slash"></i>
+                    <p>Нічого не знайдено за вашим запитом.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+body {
+    background-color: #ffffff !important;
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    color: #252a2c;
+}
+.sorting-dropdown label:hover {
+    background-color: #f8f9fa;
+}
+.search-panel-wide {
+    background: #ffffff;
+    border: 1px solid #e0e3e5;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.panel-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+}
+.filter-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+.tab-btn {
+    background: #fff;
+    border: 1px solid #e0e3e5;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.tab-btn.active {
+    background: #252a2c;
+    color: #fff;
+    border-color: #252a2c;
+}
+.form-label {
+    font-size: 12px;
+    color: #798387;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+.form-control {
+    height: 40px;
+    border: 1px solid #dbdee0;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: #252a2c;
+    outline: none;
+    background: #fff;
+    box-sizing: border-box;
+    width: 100%;
+}
+.btn-submit-green {
+    background: #24aa24;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0 32px;
+    height: 44px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-submit-green:hover { background: #1e941e; }
+.btn-reset-link {
+    color: #798387;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+.car-listing-card {
+    display: flex;
+    border-bottom: 1px solid #e0e3e5;
+    padding: 20px 0;
+    gap: 24px;
+}
+.car-img-box {
+    width: 280px;
+    height: 186px;
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f2f4f5;
+    flex-shrink: 0;
+}
+.car-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.top-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #ff9800;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+.no-img-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #999;
+    gap: 6px;
+}
+.car-details-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.card-header-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.car-name-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+}
+.car-name-title a {
+    color: #002f6c;
+    text-decoration: none;
+}
+.car-name-title a:hover {
+    color: #0d47a1;
+    text-decoration: underline;
+}
+.like-action-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #252a2c;
+    cursor: pointer;
+    padding: 4px;
+    transition: transform 0.1s;
+}
+.like-action-btn:hover { transform: scale(1.15); }
+.like-action-btn .fa-solid { color: #db5c4c; }
+.price-line { margin: 6px 0 12px 0; }
+.price-usd {
+    font-size: 22px;
+    font-weight: 800;
+    color: #24aa24;
+}
+.price-uah {
+    font-size: 14px;
+    color: #798387;
+    font-weight: 600;
+    margin-left: 6px;
+}
+.tech-info-grid {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    row-gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #252a2c;
+}
+.tech-info-grid span i {
+    color: #9da4a8;
+    margin-right: 4px;
+    width: 16px;
+    text-align: center;
+}
+.car-short-desc {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    color: #555e62;
+    line-height: 1.4;
+}
+.card-footer-line {
+    margin-top: auto;
+    font-size: 12px;
+    color: #9da4a8;
+}
+.empty-stub {
+    text-align: center;
+    padding: 60px;
+    color: #798387;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const trigger = document.getElementById('sorting-trigger');
+    const dropdown = document.getElementById('sorting-dropdown');
+
+    if (trigger && dropdown) {
+        trigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!trigger.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        const radios = dropdown.querySelectorAll('input[name="sort_val"]');
+        radios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                let params = new URLSearchParams(window.location.search);
+                params.set('sort', this.value);
+                window.location.search = params.toString();
+            });
+        });
+    }
+});
+
+function toggleFavorite(carId, btn) {
+    if (!carId || carId === 'None') {
+        alert("Помилка: не вдалося отримати ID машини.");
+        return;
+    }
+    const icon = btn.querySelector('i');
+    const csrftoken = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+
+    fetch(`/favorite/toggle/${carId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify({})
+    })
+    .then(res => {
+        if (res.status === 403) {
+            alert("Будь ласка, увійдіть у свій акаунт, щоб додавати авто в обране.");
+            return null;
+        }
+        return res.json();
+    })
+    .then(data => {
+        if (data && data.status === 'success') {
+            if (data.added) {
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+            } else {
+                icon.classList.remove('fa-solid');
+                icon.classList.add('fa-regular');
+            }
+        }
+    })
+    .catch(err => console.error("Помилка запиту обраного:", err));
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    const brandSelect = document.getElementById('filter-brand');
+    const modelSelect = document.getElementById('filter-model');
+    const savedBrandId = "{{ saved_filters.brand|default:'' }}";
+    const savedModelName = "{{ saved_filters.model|default:'' }}";
+
+    function loadModels(brandId, selectedModelName) {
+        modelSelect.innerHTML = '<option value="">Оберіть модель</option>';
+        if (!brandId) {
+            modelSelect.disabled = true;
+            return;
+        }
+        fetch(`/api/get-models/?brand_id=${brandId}`)
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(model => {
+                    const opt = document.createElement('option');
+                    opt.value = model.id;
+                    opt.textContent = model.name;
+                    if (String(model.id) === String(selectedModelName) || model.name === selectedModelName) {
+                        opt.selected = true;
+                    }
+                    modelSelect.appendChild(opt);
+                });
+                modelSelect.disabled = false;
+            });
+    }
+
+    fetch('/api/get-brands/')
+        .then(res => res.json())
+        .then(data => {
+            data.forEach(brand => {
+                const opt = document.createElement('option');
+                opt.value = brand.id;
+                opt.textContent = brand.name;
+                if (String(brand.id) === String(savedBrandId) || brand.name === savedBrandId) {
+                    opt.selected = true;
+                }
+                brandSelect.appendChild(opt);
+            });
+            const selectedOption = brandSelect.options[brandSelect.selectedIndex];
+            if (selectedOption && selectedOption.value) {
+                loadModels(selectedOption.value, savedModelName);
+            }
+        });
+
+    brandSelect.addEventListener('change', function() {
+        loadModels(this.value, '');
+    });
+});
+</script>
+{% endblock %}
+</body>
+</html>

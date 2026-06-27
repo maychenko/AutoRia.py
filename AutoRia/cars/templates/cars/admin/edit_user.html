@@ -36,7 +36,7 @@
             <h6 class="fw-bold text-dark small mb-3">Управління доступами та банами</h6>
             <div class="form-check form-switch mb-2">
                 <input class="form-check-input" type="checkbox" name="is_active" id="isActive" {% if usr.is_active %}checked{% endif %}>
-                <label class="form-check-label fw-semibold" for="isActive">Акаунт активний (Зніми галочку для бану)</label>
+                <label class="form-check-label fw-semibold" for="isActive">Чарівна кнопочка розбану</label>
             </div>
 
             {% if request.user.is_superuser %}
@@ -54,9 +54,7 @@
             </div>
 
             {% if request.user.is_superuser %}
-            <button type="submit" name="delete_user_action" class="btn btn-outline-danger" onclick="return confirm('Видалити користувача назавжди з інфраструктури?');">
-                Видалити обліковий запис
-            </button>
+            <button type="submit" name="block_user_action" class="btn btn-danger">Заблокувати користувача</button>
             {% endif %}
         </div>
     </form>

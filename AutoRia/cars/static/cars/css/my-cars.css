@@ -263,6 +263,7 @@ body {
     color: white;
 }
 
+
 @media (max-width: 768px) {
     .profile-container {
         flex-direction: column;

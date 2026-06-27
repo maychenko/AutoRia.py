@@ -1,0 +1,61 @@
+{% extends 'cars/admin/base_admin.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h4 class="fw-bold text-dark text-uppercase">Системний статус бази даних</h4>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="p-3 bg-white border border-secondary border-opacity-25">
+            <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Записів у таблиці [cars]</div>
+            <div class="fs-3 fw-bold text-dark mt-1">{{ total_cars }} ухв.</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="p-3 bg-white border border-secondary border-opacity-25">
+            <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Зареєстровано облікових записів</div>
+            <div class="fs-3 fw-bold text-dark mt-1">{{ total_users }} ідент.</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="p-3 bg-white border border-secondary border-opacity-25">
+            <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Затримка синхронізації SQL</div>
+            <div class="fs-3 fw-bold text-success mt-1">{{ db_latency|default:"0.001" }} сек.</div>
+        </div>
+    </div>
+</div>
+
+<div class="p-3 bg-white border border-secondary border-opacity-25">
+    <div class="text-muted small text-uppercase fw-bold mb-3" style="font-size: 11px;">Останні додані об'єкти в репозиторій</div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm m-0 table-custom">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>МАРКА</th>
+                <th>МОДЕЛЬ</th>
+                <th>ВАРТІСТЬ (USD)</th>
+                <th>АВТОР</th> </tr>
+            </thead>
+            <tbody>
+            {% for car in recent_cars %}
+                <tr>
+                    <td>#{{ car.id }}</td>
+                    <td>{{ car.brand_name|default:"—" }}</td>
+                    <td>{{ car.model_name|default:"—" }}</td>
+                    <td>${{ car.price }}</td>
+                    <td>
+                        {% if car.creator_name %}
+                            <span class="badge bg-secondary">{{ car.creator_name }}</span>
+                        {% else %}
+                            <span class="text-muted">Система</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

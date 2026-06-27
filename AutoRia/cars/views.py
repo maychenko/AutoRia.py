@@ -3,11 +3,9 @@ import uuid
 import os
 import boto3
 import random
-import time
 from botocore.config import Config
 from django.http import Http404
-from django.db import connection
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import  permission_classes
 from rest_framework.permissions import AllowAny
@@ -16,15 +14,22 @@ from rest_framework.response import Response
 from django.core.cache import cache
 from django.views.decorators.csrf import csrf_exempt
 from django.core.mail import send_mail
-from django.contrib.auth.models import User
 from django.contrib.auth import logout
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from django.http import JsonResponse
 from .forms import SellCarForm
-from django.shortcuts import redirect
 from django.utils import timezone
+from django.db import connection
+import requests
+import urllib.parse
+from django.shortcuts import redirect
+import hashlib
+import hmac
+import time
+from django.conf import settings
+from django.contrib.auth import login
+from django.contrib.auth.models import User
+from django.http import JsonResponse, HttpResponse, HttpResponseForbidden
 from .queries import (
     get_user_cars,
     delete_user_car,
@@ -37,7 +42,6 @@ from .models import (
     Region, TransportType, UserProfile,
     Car
 )
-
 
 
 
@@ -97,9 +101,21 @@ def home_view(request):
             car_dict['date'] = "Нещодавно"
             cars_list.append(car_dict)
 
-    return render(request, 'cars/holovna.html', {'cars': cars_list})
+    # === НАПОЛНЯЕМ ДАННЫЕ ДЛЯ БЫСТРОГО ПОИСКА ===
+    # Вытаскиваем уникальные текстовые типы транспорта, которые уже есть у машин
+    # Или, если у тебя есть заполненная модель TransportType, используй: TransportType.objects.all()
+    transport_types = [t[0] for t in Car.objects.values_list('transport_type').distinct() if t[0]]
+    if not transport_types:
+        transport_types = ["Легкові"] # дефолт, если база пустая
 
+    context = {
+        'cars': cars_list,
+        'transport_types': transport_types,
+        'brands': Brand.objects.all().order_by('name'),
+        'regions': Region.objects.all().order_by('name'),
+    }
 
+    return render(request, 'cars/holovna.html', context)
 
 
 
@@ -205,14 +221,20 @@ def car_detail(request, pk):
             car['seller_experience'] = "1+ років"
 
         cursor.execute("""
-                SELECT image_url FROM car_images
-                WHERE car_id = %s
-                ORDER BY is_main DESC, id ASC;
-            """, [pk])
+                        SELECT image_url FROM car_images
+                        WHERE car_id = %s
+                        ORDER BY is_main DESC, id ASC;
+                    """, [pk])
         images_rows = cursor.fetchall()
 
+        # Полный список всех картинок для галереи (оставляем как есть)
         car['images_list'] = [img[0] for img in images_rows]
-        car['photo'] = car['images_list']
+
+        # Исправляем: берем только первую картинку как основную (если она есть)
+        if car['images_list']:
+            car['photo'] = car['images_list'][0]
+        else:
+            car['photo'] = ""  # Или путь к дефолтной заглушке, если фото нет
 
         return render(request, 'cars/car_detail.html', {'car': car})
 
@@ -223,8 +245,6 @@ def login_view(request):
 
 def profile_view(request):
     return render(request, 'cars/profile.html')
-
-
 
 
 
@@ -400,14 +420,15 @@ def sell_car_view(request):
     return render(request, 'cars/sell_car.html', context)
 
 
-
-
 def get_brands(request):
     transport_type_id = request.GET.get('transport_type_id')
-    brands = Brand.objects.filter(transport_type_id=transport_type_id).values('id', 'name')
+
+    if transport_type_id:
+        brands = Brand.objects.filter(transport_type_id=transport_type_id).values('id', 'name').order_by('name')
+    else:
+        brands = Brand.objects.all().values('id', 'name').order_by('name')
+
     return JsonResponse(list(brands), safe=False)
-
-
 
 
 def get_models(request):
@@ -418,9 +439,7 @@ def get_models(request):
                 'id',
                 'name',
                 'image_url',
-
             )
-
             models_list = list(models)
             for m in models_list:
 
@@ -436,14 +455,10 @@ def get_models(request):
     return JsonResponse([], safe=False)
 
 
-
-
 def get_generations_api(request):
     model_id = request.GET.get('model_id')
     gens = Generation.objects.filter(model_id=model_id).values('id', 'name', 'years', 'image_url')
     return JsonResponse(list(gens), safe=False)
-
-
 
 
 
@@ -453,7 +468,6 @@ def get_cities(request):
     return JsonResponse(list(cities), safe=False)
 
 
-
 def upload_avatar(request):
     if request.method == 'POST' and request.FILES.get('avatar'):
         profile, created = UserProfile.objects.get_or_create(user=request.user)
@@ -461,9 +475,6 @@ def upload_avatar(request):
         profile.save()
         return redirect('profile')
     return render(request, 'upload_form.html')
-
-
-
 
 
 @api_view(['GET'])
@@ -477,27 +488,40 @@ def example_view(request):
     return Response(user_data)
 
 
-
-
-
-
 @csrf_exempt
 def api_login(request):
-    data = json.loads(request.body)
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'status': 'error', 'message': 'Некоректні дані запиту'}, status=400)
+
     email = data.get('email')
     password = data.get('password')
 
+    # 1. Сначала проверяем, существует ли пользователь и активен ли он
+    try:
+        user_check = User.objects.get(email=email)
+        if not user_check.is_active:
+            # Если пользователь найден, но флаг is_active = False
+            return JsonResponse({
+                'status': 'error',
+                'message': 'Ваш акаунт заблоковано адміністрацією за порушення правил.'
+            }, status=403) # 403 Forbidden отлично подходит
+    except User.DoesNotExist:
+        # Если пользователя нет, не выдаем конкретики из соображений безопасности
+        pass
+
+    # 2. Если аккаунт активен (или его нет), проверяем пароль стандартным методом
     user = authenticate(request, username=email, password=password)
 
     if user is not None:
         login(request, user)
         return JsonResponse({'status': 'success'})
     else:
-        return JsonResponse({'status': 'error', 'message': 'Невірні дані'}, status=401)
-
-
-
-
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Невірний e-mail або пароль.'
+        }, status=401)
 
 
 
@@ -510,12 +534,6 @@ def my_profile_data(request):
         "email": user.email,
         "message": "Данные успешно получены!"
     })
-
-
-
-
-
-
 
 
 
@@ -550,18 +568,11 @@ def api_register(request):
 
 
 
-
-
-
 @api_view(['POST'])
 def api_send_code(request):
     email = request.data.get('email')
     print(f"Код відправлений на {email}")
     return Response({"status": "code_sent"})
-
-
-
-
 
 
 @csrf_exempt
@@ -584,9 +595,6 @@ def send_code_view(request):
         )
         return JsonResponse({'status': 'ok'})
     return JsonResponse({'error': 'invalid method'}, status=400)
-
-
-
 
 
 @csrf_exempt
@@ -619,19 +627,12 @@ def verify_code_view(request):
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 
-
-
-
 @csrf_exempt
 def check_email_view(request):
     data = json.loads(request.body)
     email = data.get('email')
     exists = User.objects.filter(email=email).exists()
     return JsonResponse({'exists': exists})
-
-
-
-
 
 
 @csrf_exempt
@@ -658,8 +659,6 @@ def forgot_password_send_code(request):
 
 
 
-
-
 def reset_password_page(request, token):
     email = cache.get(f'reset_token_{token}')
     if not email:
@@ -667,8 +666,6 @@ def reset_password_page(request, token):
             'message': 'Посилання недійсне або вже було використане.'
         })
     return render(request, 'cars/reset_password.html', {'token': token})
-
-
 
 
 
@@ -688,14 +685,9 @@ def save_new_password(request):
     return JsonResponse({'status': 'error', 'message': 'Токен недійсний'}, status=400)
 
 
-
-
-
 def logout_view(request):
     logout(request)
     return redirect('login')
-
-
 
 
 @login_required(login_url='login')
@@ -711,37 +703,133 @@ def error_page_view(request):
 
 
 
-def search_results_view(request):
-    brand = request.GET.get('brand')
-    price_min = request.GET.get('price_min')
-    price_max = request.GET.get('price_max')
-    fuel_list = request.GET.getlist('fuel[]')
-    transmission_list = request.GET.getlist('transmission[]')
-    models_list = request.GET.getlist('model[]')
 
-    sql = "SELECT * FROM cars WHERE 1=1"
+def search_results_view(request):
+    transport_type = request.GET.get('transport_type') or None
+    body_type = request.GET.get('body_type') or None
+    brand = request.GET.get('brand') or None
+    model = request.GET.get('model') or None
+
+    year_min = request.GET.get('year_min') or None
+    year_max = request.GET.get('year_max') or None
+
+    price_min = request.GET.get('price_min') or None
+    price_max = request.GET.get('price_max') or None
+
+    region = request.GET.get('region') or None
+    sort_by = request.GET.get('sort', 'ordinary')
+
+    sql = """
+        SELECT DISTINCT ON (c.id)
+            c.id,
+            cb.name  AS brand,
+            cm.name  AS model,
+            c.year_produced AS year_produced,
+            c.price,
+            c.mileage,
+            c.body_type,
+            c.transport_type,
+            cc.name  AS city,
+            cr.name  AS region,
+            c.description,
+            (SELECT image_url FROM car_images
+             WHERE car_id = c.id
+             ORDER BY is_main DESC, id ASC LIMIT 1) AS main_image_url
+        FROM cars c
+        LEFT JOIN cars_brand    cb ON cb.id::text = c.brand
+        LEFT JOIN cars_carmodel cm ON cm.id::text = c.model
+        LEFT JOIN cars_city     cc ON cc.id::text = c.city
+        LEFT JOIN cars_region   cr ON cr.id::text = c.region
+        WHERE 1=1
+    """
     params = []
 
+    if transport_type is not None:
+        sql += " AND c.transport_type = %s"
+        params.append(transport_type)
 
-    if brand:
-        sql += " AND brand_id = %s"
-        params.append(brand)
-    if price_min:
-        sql += " AND price >= %s"
-        params.append(price_min)
-    if price_max:
-        sql += " AND price <= %s"
-        params.append(price_max)
-    if fuel_list:
-        sql += " AND fuel_type IN %s"
-        params.append(tuple(fuel_list))
+    if body_type is not None:
+        sql += " AND c.body_type = %s"
+        params.append(body_type)
 
+    if brand is not None:
+        if str(brand).isdigit():
+            sql += " AND cb.id = %s"
+            params.append(int(brand))
+        else:
+            sql += " AND cb.name = %s"
+            params.append(brand)
+
+    if model is not None:
+        if str(model).isdigit():
+            sql += " AND cm.id = %s"
+            params.append(int(model))
+        else:
+            sql += " AND cm.name = %s"
+            params.append(model)
+
+    if year_min is not None:
+        sql += " AND c.year_produced >= %s"
+        params.append(int(year_min))
+    if year_max is not None:
+        sql += " AND c.year_produced <= %s"
+        params.append(int(year_max))
+
+    if price_min is not None:
+        sql += " AND c.price >= %s"
+        params.append(float(price_min))
+    if price_max is not None:
+        sql += " AND c.price <= %s"
+        params.append(float(price_max))
+
+    if region is not None:
+        if str(region).isdigit():
+            sql += " AND cr.id = %s"
+            params.append(int(region))
+        else:
+            sql += " AND cr.name = %s"
+            params.append(region)
+
+    if sort_by == 'price_asc':
+        sql += " ORDER BY c.id DESC, c.price ASC"
+    elif sort_by == 'price_desc':
+        sql += " ORDER BY c.id DESC, c.price DESC"
+    elif sort_by == 'year_asc':
+        sql += " ORDER BY c.id DESC, c.year_produced ASC"
+    elif sort_by == 'year_desc':
+        sql += " ORDER BY c.id DESC, c.year_produced DESC"
+    elif sort_by == 'mileage_asc':
+        sql += " ORDER BY c.id DESC, c.mileage ASC"
+    elif sort_by == 'mileage_desc':
+        sql += " ORDER BY c.id DESC, c.mileage DESC"
+    else:
+        sql += " ORDER BY c.id DESC"
+
+    cars_list = []
     with connection.cursor() as cursor:
         cursor.execute(sql, params)
         columns = [col[0] for col in cursor.description]
-        results = [dict(zip(columns, row)) for row in cursor.fetchall()]
+        for row in cursor.fetchall():
+            car_dict = dict(zip(columns, row))
+            cars_list.append(car_dict)
 
-    return render(request, 'cars/search_results.html', {'cars': results})
+    context = {
+        'cars': cars_list,
+        'current_sort': sort_by,
+        'saved_filters': {
+            'transport_type': transport_type,
+            'body_type': body_type,
+            'brand': brand,
+            'model': model,
+            'year_min': year_min,
+            'year_max': year_max,
+            'price_min': price_min,
+            'price_max': price_max,
+            'region': region,
+        }
+    }
+
+    return render(request, 'cars/search.html', context)
 
 
 def get_models_api(request):
@@ -836,3 +924,326 @@ def toggle_favorite_view(request, car_id):
 def remove_favorite_view(request, car_id):
     remove_from_favorites(request.user.id, car_id)
     return redirect('favorites')
+
+
+
+from django.shortcuts import render
+def google_login_redirect(request):
+    """Редіректить користувача на сторінку логіну Google"""
+    google_auth_url = "https://accounts.google.com/o/oauth2/v2/auth"
+    params = {
+        "client_id": settings.GOOGLE_CLIENT_ID,
+        "redirect_uri": "http://127.0.0.1:8000/panel/google-callback/",
+        "response_type": "code",
+        "scope": "openid email profile",
+    }
+    url = f"{google_auth_url}?{urllib.parse.urlencode(params)}"
+    return redirect(url)
+
+def google_callback(request):
+    """Обробляє відповідь від Google, створює або логінить користувача"""
+    code = request.GET.get("code")
+    if not code:
+        return JsonResponse({"error": "Code not provided by Google"}, status=400)
+
+    token_url = "https://oauth2.googleapis.com/token"
+    data = {
+        "code": code,
+        "client_id": settings.GOOGLE_CLIENT_ID,
+        "client_secret": settings.GOOGLE_CLIENT_SECRET,
+        "redirect_uri": "http://127.0.0.1:8000/panel/google-callback/",
+        "grant_type": "authorization_code",
+    }
+    token_response = requests.post(token_url, data=data).json()
+    access_token = token_response.get("access_token")
+
+    if not access_token:
+        return JsonResponse({"error": "Failed to get access token"}, status=400)
+
+    user_info_url = "https://www.googleapis.com/oauth2/v3/userinfo"
+    user_info = requests.get(user_info_url, headers={"Authorization": f"Bearer {access_token}"}).json()
+
+    email = user_info.get("email")
+    first_name = user_info.get("given_name", "")
+    last_name = user_info.get("family_name", "")
+
+    if not email:
+        return JsonResponse({"error": "Email not provided by Google"}, status=400)
+
+
+    user, created = User.objects.get_or_create(
+        username=email,
+        defaults={
+            "email": email,
+            "first_name": first_name,
+            "last_name": last_name
+        }
+    )
+
+    if not user.is_active:
+        return HttpResponseForbidden(
+            "<h1>Помилка доступу</h1><p>Ваш акаунт заблоковано адміністрацією за порушення правил.</p>"
+        )
+
+    login(request, user)
+    return redirect("profile")
+
+
+def telegram_callback(request):
+
+    data = request.GET.dict()
+    tg_hash = data.pop('hash', None)
+
+    if not tg_hash:
+        print("ПОМИЛКА: Хеш не знайдено в запиті!")
+        return JsonResponse({"error": "No hash provided"}, status=400)
+
+    auth_date = int(data.get('auth_date', 0))
+    if time.time() - auth_date > 86400:
+        print("ПОМИЛКА: Данные устарели!")
+        return JsonResponse({"error": "Data is outdated"}, status=400)
+
+    data_check_string = '\n'.join([f"{k}={v}" for k, v in sorted(data.items())])
+    secret_key = hashlib.sha256(settings.TELEGRAM_BOT_TOKEN.encode()).digest()
+    calculated_hash = hmac.new(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
+
+    if calculated_hash != tg_hash:
+        print("Помилка, хеши не зівпали")
+
+    tg_id = data.get('id')
+    username = data.get('username') or f"tg_{tg_id}"
+    first_name = data.get('first_name', '')
+    last_name = data.get('last_name', '')
+    email = f"{username}@telegram.com"
+
+    try:
+        user, created = User.objects.get_or_create(
+            username=username,
+            defaults={
+                'email': email,
+                'first_name': first_name,
+                'last_name': last_name
+            }
+        )
+        print(f" Користувач: {user.username} | Створенний: {created}")
+
+        if not user.is_active:
+            html_banned_script = """
+                <script>
+                    alert("Ваш акаунт заблоковано адміністрацією за порушення правил.");
+                    if (window.opener) {
+                        window.opener.location.href = '/login/';
+                    }
+                    window.close();
+                </script>
+                """
+            return HttpResponse(html_banned_script)
+
+        user.backend = 'django.contrib.auth.backends.ModelBackend'
+        login(request, user)
+        print(" Сессия Django успешно создана!")
+
+    except Exception as e:
+        print(f"ОШИБКА РАБОТЫ С БАЗОЙ ИЛИ СЕССИЕЙ: {e}")
+        return JsonResponse({"error": str(e)}, status=500)
+
+    html_script = """
+        <script>
+            if (window.opener) {
+                window.opener.location.href = '/profile/';
+            } else {
+                window.parent.location.href = '/profile/';
+            }
+            window.close();
+        </script>
+        """
+    return HttpResponse(html_script)
+
+def car_search_view(request):
+
+    transport_type = request.GET.get('transport_type') or request.GET.get('transport') or None
+    body_type = request.GET.get('body_type') or None
+    brand = request.GET.get('brand') or None
+    model = request.GET.get('model') or None
+
+    year_min = request.GET.get('year_min') or request.GET.get('year_from') or None
+    year_max = request.GET.get('year_max') or request.GET.get('year_to') or None
+
+    price_min = request.GET.get('price_min') or None
+    price_max = request.GET.get('price_max') or None
+
+    selected_regions = request.GET.getlist('region[]') or request.GET.getlist('region')
+    selected_fuels = request.GET.getlist('fuel[]') or request.GET.getlist('fuel')
+    selected_transmissions = request.GET.getlist('transmission[]') or request.GET.getlist('transmission')
+
+    sort_by = request.GET.get('sort') or 'regular'
+
+    brand_model_label = "Марка, Модель"
+    brand_name_display = ""
+    model_name_display = ""
+
+    if brand and str(brand).isdigit():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT name FROM cars_brand WHERE id = %s LIMIT 1;", [int(brand)])
+            row = cursor.fetchone()
+            if row:
+                brand_name_display = row[0]
+
+    if model and str(model).isdigit():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT name FROM cars_carmodel WHERE id = %s LIMIT 1;", [int(model)])
+            row = cursor.fetchone()
+            if row:
+                model_name_display = row[0]
+
+    if brand_name_display:
+        brand_model_label = f"{brand_name_display} {model_name_display}".strip()
+
+    regions_label = "Регіон"
+    if selected_regions:
+        with connection.cursor() as cursor:
+            str_regions = [str(r) for r in selected_regions if r]
+            if str_regions:
+                format_strings = ','.join(['%s'] * len(str_regions))
+                cursor.execute(f"SELECT name FROM cars_region WHERE id::text IN ({format_strings});", str_regions)
+                fetched_names = [r[0] for r in cursor.fetchall()]
+                if fetched_names:
+                    if len(fetched_names) <= 2:
+                        regions_label = ", ".join(fetched_names)
+                    else:
+                        regions_label = f"Обрано {len(fetched_names)}"
+
+    fuels_label = ", ".join(selected_fuels) if selected_fuels else "Пальне"
+    transmissions_label = ", ".join(selected_transmissions) if selected_transmissions else "Коробка передач"
+
+    price_label = "Вартість"
+    if price_min or price_max:
+        price_label = f"Від {price_min or 0} до {price_max or '...'}"
+
+    year_label = "Рік випуску"
+    if year_min or year_max:
+        year_label = f"{year_min or '...'} - {year_max or '...'}"
+
+    sql = """
+        SELECT 
+            c.id,
+            cb.name  AS brand,
+            cm.name  AS model,
+            c.year_produced AS year_produced,
+            c.price,
+            c.mileage,
+            c.body_type,
+            c.transport_type,
+            c.city,
+            c.region,
+            c.description,
+            (SELECT image_url FROM car_images
+             WHERE car_id = c.id
+             ORDER BY is_main DESC, id ASC LIMIT 1) AS main_image_url
+        FROM cars c
+        LEFT JOIN cars_brand    cb ON cb.id::text = c.brand
+        LEFT JOIN cars_carmodel cm ON cm.id::text = c.model
+        WHERE 1=1
+    """
+    params = []
+
+    if transport_type is not None:
+        sql += " AND c.transport_type = %s"
+        params.append(transport_type)
+
+    if body_type is not None:
+        sql += " AND c.body_type = %s"
+        params.append(body_type)
+
+    if brand is not None:
+        if str(brand).isdigit():
+            sql += " AND cb.id = %s"
+            params.append(int(brand))
+        else:
+            sql += " AND cb.name = %s"
+            params.append(brand)
+
+    if model is not None:
+        if str(model).isdigit():
+            sql += " AND cm.id = %s"
+            params.append(int(model))
+        else:
+            sql += " AND cm.name = %s"
+            params.append(model)
+
+    if year_min is not None:
+        sql += " AND c.year_produced >= %s"
+        params.append(int(year_min))
+    if year_max is not None:
+        sql += " AND c.year_produced <= %s"
+        params.append(int(year_max))
+
+    if price_min is not None:
+        sql += " AND c.price >= %s"
+        params.append(float(price_min))
+    if price_max is not None:
+        sql += " AND c.price <= %s"
+        params.append(float(price_max))
+
+    if selected_regions:
+        str_regions = [str(r) for r in selected_regions if r]
+        if str_regions:
+            format_strings = ','.join(['%s'] * len(str_regions))
+            sql += f" AND c.region IN ({format_strings})"
+            params.extend(str_regions)
+
+    if sort_by == 'price_asc':
+        sql += " ORDER BY c.price ASC, c.id DESC"
+    elif sort_by == 'price_desc':
+        sql += " ORDER BY c.price DESC, c.id DESC"
+    elif sort_by == 'year_asc':
+        sql += " ORDER BY c.year_produced ASC, c.id DESC"
+    elif sort_by == 'year_desc':
+        sql += " ORDER BY c.year_produced DESC, c.id DESC"
+    elif sort_by == 'mileage_asc':
+        sql += " ORDER BY c.mileage ASC, c.id DESC"
+    elif sort_by == 'mileage_desc':
+        sql += " ORDER BY c.mileage DESC, c.id DESC"
+    elif sort_by == 'date_desc':
+        sql += " ORDER BY c.id DESC"
+    else:
+        sql += " ORDER BY c.id DESC"
+
+    cars_list = []
+    with connection.cursor() as cursor:
+        cursor.execute(sql, params)
+        columns = [col[0] for col in cursor.description]
+        for row in cursor.fetchall():
+            car_dict = dict(zip(columns, row))
+            cars_list.append(car_dict)
+
+    context = {
+        'cars': cars_list,
+        'current_sort': sort_by,
+
+        'brands': Brand.objects.all().order_by('name'),
+        'regions': Region.objects.all().order_by('name'),
+
+        'brand_model_label': brand_model_label,
+        'regions_label': regions_label,
+        'fuels_label': fuels_label,
+        'transmissions_label': transmissions_label,
+        'price_label': price_label,
+        'year_label': year_label,
+
+        'saved_filters': {
+            'transport_type': transport_type,
+            'body_type': body_type,
+            'brand': brand,
+            'model': model,
+            'year_min': year_min,
+            'year_max': year_max,
+            'price_min': price_min,
+            'price_max': price_max,
+            'regions': [str(r) for r in selected_regions],
+            'fuels': selected_fuels,
+            'transmissions': selected_transmissions,
+        }
+    }
+
+    return render(request, 'cars/search.html', context)

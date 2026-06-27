@@ -1,0 +1,95 @@
+{% extends 'cars/admin/base_admin.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold text-dark">
+        // CONTROL_REGISTRY: {% if current_tab == 'users' %}USERS_INFRASTRUCTURE_STREAM{% else %}CARS_REPOSITORY_STREAM{% endif %}
+    </h3>
+</div>
+
+{% if current_tab == 'users' %}
+    <div class="text-muted small text-uppercase mb-2" style="font-size: 11px; letter-spacing: 0.5px;">DATABASE_LOG // SYSTEM_OPERATORS_LIST</div>
+    <table class="table table-hover align-middle bg-white border-0 shadow-sm" style="border-radius: 8px; overflow: hidden;">
+        <thead class="table-dark">
+            <tr>
+                <th class="ps-3" style="width: 80px;">ID</th>
+                <th>OPERATOR_NAME</th>
+                <th>EMAIL</th>
+                <th>ROLE STATUS</th>
+                <th>ACCOUNT STATUS</th>
+                <th class="text-end pe-4" style="width: 140px;">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usr in data_list %}
+            <tr class="border-bottom">
+                <td class="text-muted ps-3">#{{ usr.id }}</td>
+                <td class="fw-bold text-dark">{{ usr.username }}</td>
+                <td class="text-secondary">{{ usr.email }}</td>
+                <td>
+                    {% if usr.is_superuser %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger px-2 py-1" style="font-size: 11px;">ROOT_ADMIN</span>
+                    {% elif usr.is_staff %}
+                        <span class="badge bg-primary bg-opacity-10 text-primary px-2 py-1" style="font-size: 11px;">STAFF_MODERATOR</span>
+                    {% else %}
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary px-2 py-1" style="font-size: 11px;">USER</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if usr.is_active %}
+                        <span class="text-success small fw-semibold d-inline-flex align-items-center">
+                            <span class="me-1" style="font-size: 8px;">●</span> ACTIVE
+                        </span>
+                    {% else %}
+                        <span class="text-danger small fw-semibold d-inline-flex align-items-center">
+                            <span class="me-1" style="font-size: 8px;">○</span> BANNED
+                        </span>
+                    {% endif %}
+                </td>
+                <td class="text-end pe-4">
+                    <a href="{% url 'edit_user' usr.id %}" class="btn btn-sm btn-outline-secondary border px-3 py-1" style="font-size: 12px; border-radius: 4px; transition: all 0.2s;">
+                        Управління
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% else %}
+
+    <div class="text-muted small text-uppercase mb-2" style="font-size: 11px; letter-spacing: 0.5px;">DATABASE_LOG // ALL_LIVE_RECORDS</div>
+    <table class="table table-hover align-middle bg-white border-0 shadow-sm" style="border-radius: 8px; overflow: hidden;">
+        <thead class="table-dark">
+            <tr>
+                <th class="ps-3" style="width: 80px;">ID</th>
+                <th>DATA_OBJECT</th>
+                <th>PRICE (USD)</th>
+                <th>CONTACT_PHONE</th>
+                <th>CREATED BY</th>
+                <th class="text-end pe-4" style="width: 140px;">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for car in data_list %}
+            <tr class="border-bottom">
+                <td class="text-muted ps-3">#{{ car.id }}</td>
+                <td class="fw-bold text-dark">{{ car.brand_name|default:"" }} {{ car.model_name|default:"" }}</td>
+                <td class="text-success fw-bold">${{ car.price }}</td>
+                <td class="text-secondary">{{ car.seller_phone|default:"NOT_PROVIDED" }}</td>
+                <td><span class="badge bg-light text-dark fw-normal border px-2 py-1" style="font-size: 11px;">{{ car.creator_name|default:"Система" }}</span></td>
+                <td class="text-end pe-4">
+                    {% if not is_support or request.user.is_superuser %}
+                        <a href="{% url 'edit_car' car.id %}" class="btn btn-sm btn-outline-secondary border px-3 py-1" style="font-size: 12px; border-radius: 4px; transition: all 0.2s;">
+                            Редагувати
+                        </a>
+                    {% else %}
+                        <span class="text-muted small pe-2">🔒 Locked</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

@@ -79,6 +79,7 @@ class SellCarForm(forms.Form):
 
         return cleaned_data
 
+
     def clean_mileage(self):
         val = self.cleaned_data.get('mileage')
         if val is not None and val < 0:

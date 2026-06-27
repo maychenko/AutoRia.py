@@ -21,6 +21,7 @@ a { text-decoration: none; color: inherit; }
 .header-inner-wrap {
     max-width: 1260px;
     margin: 0 auto;
+
     padding: 0 20px;
     height: 56px;
     display: flex;

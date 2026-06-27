@@ -19,6 +19,7 @@ body {
 .top-bar-inner {
     max-width: 980px;
     margin: 0 auto;
+
     padding: 5px 20px;
     display: flex;
     align-items: center;

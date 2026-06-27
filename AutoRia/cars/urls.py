@@ -44,6 +44,11 @@ urlpatterns = [
     path('panel/user/toggle-staff/<int:user_id>/', admin_views.toggle_user_staff, name='toggle_user_staff'),
     path('panel/car/edit/<int:car_id>/', admin_views.edit_car, name='edit_car'),
     path('panel/user/edit/<int:user_id>/', admin_views.edit_user, name='edit_user'),
+    path('panel/google-login/', views.google_login_redirect, name='google_login_redirect'),
+    path('panel/google-callback/', views.google_callback, name='google_callback'),
+    path('panel/tg-callback/', views.telegram_callback, name='telegram_callback'),
+    path('search/', views.car_search_view, name='car_search')
+
 ]
 
 handler404 = 'cars.views.custom_page_not_found_view'

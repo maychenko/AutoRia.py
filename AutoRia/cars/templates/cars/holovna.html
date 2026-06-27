@@ -12,8 +12,11 @@
 {% include 'copyPast/header.html' %}
 
 <div class="search-section-bg">
-    <form method="GET" action="#" class="search-container">
+    <form method="GET" action="{% url 'car_search' %}" class="search-container">
         <h2 class="search-title">Знаємо, бо перевірили</h2>
+
+        <input type="hidden" name="brand" id="hidden-brand-id">
+        <input type="hidden" name="model" id="hidden-model-id">
 
         <div class="tabs-row">
             <button type="button" class="tab-btn active" onclick="activateTab(this)">Всі</button>
@@ -31,9 +34,15 @@
                     </div>
                     <i class="fa-solid fa-chevron-down cs-arrow"></i>
                 </div>
-                <div class="dropdown-panel" id="dd-transport">
+                <div class="dropdown-panel" id="dd-transport" style="display: none;">
                     {% for transport in transport_types %}
-                    <label class="dd-radio-item"><input type="radio" name="transport" value="{{ transport }}" onchange="setVal('transport-val', '{{ transport }}');closeDropdown('dd-transport')"> {{ transport }}</label>
+                    <label class="dd-radio-item">
+                        <input type="radio" name="transport_type" value="{{ transport }}" {% if transport == "Легкові" %}checked{% endif %} onchange="setVal('transport-val', '{{ transport }}');closeDropdown('dd-transport')"> {{ transport }}
+                    </label>
+                    {% empty %}
+                    <label class="dd-radio-item"><input type="radio" name="transport_type" value="Легкові" checked onchange="setVal('transport-val', 'Легкові');closeDropdown('dd-transport')"> Легкові</label>
+                    <label class="dd-radio-item"><input type="radio" name="transport_type" value="Мото" onchange="setVal('transport-val', 'Мото');closeDropdown('dd-transport')"> Мото</label>
+                    <label class="dd-radio-item"><input type="radio" name="transport_type" value="Вантажівки" onchange="setVal('transport-val', 'Вантажівки');closeDropdown('dd-transport')"> Вантажівки</label>
                     {% endfor %}
                 </div>
             </div>
@@ -43,19 +52,19 @@
                     <span class="label-main" id="brand-val" style="color:#aaa;">Марка, Модель</span>
                     <i class="fa-solid fa-chevron-down cs-arrow"></i>
                 </div>
-                <div class="dropdown-panel" id="dd-brand" style="min-width:300px;">
+                <div class="dropdown-panel" id="dd-brand" style="min-width:300px; display: none;">
                     <div id="brand-select-view">
                         <input class="dd-brand-input" type="text" placeholder="Пошук марки" oninput="filterBrands(this.value)">
                         <div id="brand-list">
                             {% for brand in brands %}
-                            <div class="dd-brand-item" onclick="loadModels('{{ brand.id }}', '{{ brand.name }}')">
-                                <img class="dd-brand-logo" src="{{ brand.logo_url }}"> {{ brand.name }}
+                            <div class="dd-brand-item" onclick="selectBrandMain('{{ brand.id }}', '{{ brand.name }}')">
+                                {% if brand.logo_url %}<img class="dd-brand-logo" src="{{ brand.logo_url }}">{% endif %} {{ brand.name }}
                             </div>
                             {% endfor %}
                         </div>
                     </div>
                     <div id="model-select-view" style="display:none; padding:10px;">
-                        <button type="button" onclick="backToBrands()" style="background:none; border:none; cursor:pointer;">← Назад</button>
+                        <button type="button" onclick="backToBrandsMain()" style="background:none; border:none; cursor:pointer; color:#007bff; margin-bottom:10px;">← Назад</button>
                         <div id="model-container"></div>
                     </div>
                 </div>
@@ -66,17 +75,17 @@
                     <span class="label-main" id="price-val">Вартість</span>
                     <i class="fa-solid fa-chevron-down cs-arrow"></i>
                 </div>
-                <div class="dropdown-panel" id="dd-price" style="min-width:220px;">
+                <div class="dropdown-panel" id="dd-price" style="min-width:220px; display: none;">
                     <div class="dd-price-body">
-                        <input class="dd-price-input" type="number" name="price_min" id="p-min" placeholder="Від">
-                        <input class="dd-price-input" type="number" name="price_max" id="p-max" placeholder="До">
+                        <input class="dd-price-input" type="number" id="p-min" name="price_min" placeholder="Від">
+                        <input class="dd-price-input" type="number" id="p-max" name="price_max" placeholder="До">
                         <div class="currency-row" style="display:flex; gap:5px; margin:10px 0;">
-                            <button type="button" class="currency-btn" onclick="setCurrency(this, '$')">$</button>
+                            <button type="button" class="currency-btn active" onclick="setCurrency(this, '$')">$</button>
                             <button type="button" class="currency-btn" onclick="setCurrency(this, '€')">€</button>
                             <button type="button" class="currency-btn" onclick="setCurrency(this, 'грн')">грн.</button>
                         </div>
                         <input type="hidden" name="currency" id="hidden-currency" value="$">
-                        <button type="button" class="dd-apply-btn" onclick="applyPrice()">Застосувати</button>
+                        <button type="button" class="dd-apply-btn" onclick="applyPriceMain()">Застосувати</button>
                     </div>
                 </div>
             </div>
@@ -86,10 +95,12 @@
                     <span class="label-main" id="year-val">Рік випуску</span>
                     <i class="fa-solid fa-chevron-down cs-arrow"></i>
                 </div>
-                <div class="dropdown-panel" id="dd-year">
-                    <input type="number" name="year_from" placeholder="Від">
-                    <input type="number" name="year_to" placeholder="До">
-                    <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-year')">Застосувати</button>
+                <div class="dropdown-panel" id="dd-year" style="display: none; padding: 15px; min-width: 200px;">
+                    <div style="display:flex; gap:10px; margin-bottom: 10px;">
+                        <input class="dd-price-input" type="number" id="y-from" name="year_from" placeholder="Від" style="width:50%;">
+                        <input class="dd-price-input" type="number" id="y-to" name="year_to" placeholder="До" style="width:50%;">
+                    </div>
+                    <button type="button" class="dd-apply-btn" onclick="applyYearsMain()">Застосувати</button>
                 </div>
             </div>
         </div>
@@ -98,10 +109,13 @@
             <div class="custom-select-wrap">
                 <div class="custom-select-btn" onclick="toggleDropdown('dd-region')">
                     <span class="label-main" id="region-val">Регіон</span>
+                    <i class="fa-solid fa-chevron-down cs-arrow"></i>
                 </div>
-                <div class="dropdown-panel" id="dd-region">
+                <div class="dropdown-panel" id="dd-region" style="display: none;">
                     {% for region in regions %}
-                    <label class="dd-checkbox-item"><input type="checkbox" name="region[]" value="{{ region.id }}" onchange="updateFullLabel('region[]', 'region-val', 'Регіон')"> {{ region.name }}</label>
+                    <label class="dd-checkbox-item">
+                        <input type="checkbox" name="region[]" value="{{ region.id }}" data-name="{{ region.name }}" onchange="updateLabelsWithNames('region[]', 'region-val', 'Регіон')"> {{ region.name }}
+                    </label>
                     {% endfor %}
                     <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-region')">Застосувати</button>
                 </div>
@@ -110,11 +124,14 @@
             <div class="custom-select-wrap">
                 <div class="custom-select-btn" onclick="toggleDropdown('dd-fuel')">
                     <span class="label-main" id="fuel-val">Пальне</span>
+                    <i class="fa-solid fa-chevron-down cs-arrow"></i>
                 </div>
-                <div class="dropdown-panel" id="dd-fuel">
-                    {% for fuel in fuel_types %}
-                    <label class="dd-checkbox-item"><input type="checkbox" name="fuel[]" value="{{ fuel }}" onchange="updateFullLabel('fuel[]', 'fuel-val', 'Пальне')"> {{ fuel }}</label>
-                    {% endfor %}
+                <div class="dropdown-panel" id="dd-fuel" style="display: none;">
+                    <label class="dd-checkbox-item"><input type="checkbox" name="fuel[]" value="Бензин" data-name="Бензин" onchange="updateLabelsWithNames('fuel[]', 'fuel-val', 'Пальне')"> Бензин</label>
+                    <label class="dd-checkbox-item"><input type="checkbox" name="fuel[]" value="Дизель" data-name="Дизель" onchange="updateLabelsWithNames('fuel[]', 'fuel-val', 'Пальне')"> Дизель</label>
+                    <label class="dd-checkbox-item"><input type="checkbox" name="fuel[]" value="Газ" data-name="Газ" onchange="updateLabelsWithNames('fuel[]', 'fuel-val', 'Пальне')"> Газ</label>
+                    <label class="dd-checkbox-item"><input type="checkbox" name="fuel[]" value="Електро" data-name="Електро" onchange="updateLabelsWithNames('fuel[]', 'fuel-val', 'Пальне')"> Електро</label>
+                    <label class="dd-checkbox-item"><input type="checkbox" name="fuel[]" value="Гібрид" data-name="Гібрид" onchange="updateLabelsWithNames('fuel[]', 'fuel-val', 'Пальне')"> Гібрид</label>
                     <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-fuel')">Застосувати</button>
                 </div>
             </div>
@@ -122,11 +139,13 @@
             <div class="custom-select-wrap">
                 <div class="custom-select-btn" onclick="toggleDropdown('dd-gear')">
                     <span class="label-main" id="gear-val">Коробка передач</span>
+                    <i class="fa-solid fa-chevron-down cs-arrow"></i>
                 </div>
-                <div class="dropdown-panel" id="dd-gear">
-                    {% for gear in transmissions %}
-                    <label class="dd-checkbox-item"><input type="checkbox" name="transmission[]" value="{{ gear }}" onchange="updateFullLabel('transmission[]', 'gear-val', 'Коробка передач')"> {{ gear }}</label>
-                    {% endfor %}
+                <div class="dropdown-panel" id="dd-gear" style="display: none;">
+                    <label class="dd-checkbox-item"><input type="checkbox" name="transmission[]" value="Ручна" data-name="Ручна" onchange="updateLabelsWithNames('transmission[]', 'gear-val', 'Коробка')"> Ручна</label>
+                    <label class="dd-checkbox-item"><input type="checkbox" name="transmission[]" value="Автомат" data-name="Автомат" onchange="updateLabelsWithNames('transmission[]', 'gear-val', 'Коробка')"> Автомат</label>
+                    <label class="dd-checkbox-item"><input type="checkbox" name="transmission[]" value="Робот" data-name="Робот" onchange="updateLabelsWithNames('transmission[]', 'gear-val', 'Коробка')"> Робот</label>
+                    <label class="dd-checkbox-item"><input type="checkbox" name="transmission[]" value="Варіатор" data-name="Варіатор" onchange="updateLabelsWithNames('transmission[]', 'gear-val', 'Коробка')"> Варіатор</label>
                     <button type="button" class="dd-apply-btn" onclick="closeDropdown('dd-gear')">Застосувати</button>
                 </div>
             </div>
@@ -147,16 +166,15 @@
         <div class="history-card"><div class="brand-icon-stub"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/6.png" alt="Audi"></div><div class="history-info"><h4>Audi A7 Sportback</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+10</span></div>
         <div class="history-card"><div class="brand-icon-stub"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/84.png" alt="VW"></div><div class="history-info"><h4>Volkswagen Tiguan</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+81</span></div>
         <div class="history-card"><div class="brand-icon-stub"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png" alt="BMW"></div><div class="history-info"><h4>BMW M5 Competition</h4><p>Вживані, Вся Україна</p></div><span class="badge-count">+5</span></div>
- </div>
+    </div>
 </section>
-
 
 <section class="section-container">
     <div class="section-header-row">
         <h3 class="section-title">Відеоповідомлення</h3>
         <div class="slider-arrows">
-            <button class="arrow-btn" onclick="scrollContainer('video-sc', -300)"><i class="fa-solid fa-chevron-left"></i></button>
-            <button class="arrow-btn" onclick="scrollContainer('video-sc', 300)"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="arrow-btn" onclick="scrollContainer('video-sc', -300)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="arrow-btn" onclick="scrollContainer('video-sc', 300)"><i class="fa-solid fa-chevron-right"></i></button>
         </div>
     </div>
     <div class="scroll-wrapper" id="video-sc">
@@ -168,28 +186,15 @@
         <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/dba9cc63c47cbeeaf4f89f4e1bc6be36/sm.jpg"></div><div class="video-label">VW Passat 2021</div></div>
         <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/ef74e7a512684b8894970b003ca9aa02/sm.jpg"></div><div class="video-label">Audi A3 2011</div></div>
         <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/6619f4a6a635fdefa941651d774e8153/sm.jpg"></div><div class="video-label">BMW 3 Series</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/2793aea2226154a34c0e2d3ddfb5578f/sm.jpg"></div><div class="video-label">Toyota RAV4 2020</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/a62be404678616f672458eb1ce9ebf7f/sm.jpg"></div><div class="video-label">Skoda Octavia</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/c12ed3ed899baff676250a396cdfcad0/sm.jpg"></div><div class="video-label">Honda CR-V 2019</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/3701f0fe9bf138de7cb79e7a27230301/sm.jpg"></div><div class="video-label">Ford Kuga 2021</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/47e19fd7226842ee42e5d810a809332b/sm.jpg"></div><div class="video-label">Mazda CX-5 2022</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/dba9cc63c47cbeeaf4f89f4e1bc6be36/sm.jpg"></div><div class="video-label">Renault Duster</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/ef74e7a512684b8894970b003ca9aa02/sm.jpg"></div><div class="video-label">Hyundai Tucson</div></div>
-        <div class="video-item"><div class="avatar-ring"><img src="https://files.ria.com/messages/video/44/6619f4a6a635fdefa941651d774e8153/sm.jpg"></div><div class="video-label">Kia Sportage</div></div>
     </div>
 </section>
-
 
 <section class="section-container">
     <div class="section-header-row">
         <h3 class="section-title">Сьогодні на AUTO.RIA</h3>
         <div class="slider-arrows">
-            <button class="arrow-btn" onclick="promoScroll(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <button class="top-action-btn btn-fav" data-car-id="{{ car.id }}" onclick="toggleFavorite(this)">
-    <i class="{% if car.id in favorite_car_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color: #da4646;"></i>
-</button>
-                <i class="{% if car.is_in_favorites %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color: #da4646;"></i>
-            </button>
+            <button type="button" class="arrow-btn" onclick="scrollContainer('promo-sc', -300)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="arrow-btn" onclick="scrollContainer('promo-sc', 300)"><i class="fa-solid fa-chevron-right"></i></button>
         </div>
     </div>
     <div class="promo-viewport">
@@ -206,38 +211,6 @@
                 <img class="promo-icon" src="{% static 'cars/img/promo3.png' %}" alt="">
                 <div class="promo-text"><h4>Найбільший вибір нових авто</h4><p>В онлайн-автосалоні від AUTO.RIA</p></div>
             </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo11.png' %}" alt="">
-                <div class="promo-text"><h4>Виїзна перевірка</h4><p>Ми виїдемо і перевіримо авто для тебе</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo5.png' %}" alt="">
-                <div class="promo-text"><h4>Яка справжня ціна 💰 авто?</h4><p>Розрахуйте ринкову вартість за 1 хвилину</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo6.png' %}" alt="">
-                <div class="promo-text"><h4>Зберемо разом на авто для ЗСУ</h4><p>Донатьте, ми подвоїмо!</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo7.png' %}" alt="">
-                <div class="promo-text"><h4>Публікуйте 🚗 безкоштовно!</h4><p>Просто вказавши VIN-код ✅</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo8.png' %}" alt="">
-                <div class="promo-text"><h4>Отримайте фінансування</h4><p>Попереднє рішення вже протягом години</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo9.png' %}" alt="">
-                <div class="promo-text"><h4>Автокредит онлайн</h4><p>Оформіть кредит без візиту до банку</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo10.png' %}" alt="">
-                <div class="promo-text"><h4>Донат до донату — авто на фронт</h4><p>Подвоїмо кожну гривню!</p></div>
-            </div>
-            <div class="promo-card">
-                <img class="promo-icon" src="{% static 'cars/img/promo11.png' %}" alt="">
-                <div class="promo-text"><h4>Як AUTO.RIA перевіряє</h4><p>- історію продажів<br>- ДТП за кордоном<br>- технічний стан</p></div>
-            </div>
         </div>
     </div>
 </section>
@@ -245,111 +218,76 @@
 <section class="recommended-section">
     <h3 class="section-title">AUTO.RIA рекомендує <span class="ai-badge">На основі AI</span></h3>
     <div class="recommended-grid">
-
-{% for car in cars %}
-    {% if forloop.counter > 3 %}
-    <div class="car-card extra-car" style="display:none;">
-    {% else %}
-    <div class="car-card">
-    {% endif %}
-        <div class="image-container"
-             data-images='{{ car.images }}'
-             onmousemove="hoverPhoto(event, this)"
-             onmouseleave="resetPhoto(this)">
-            <img class="car-img" src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}">
-            <button class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
-            <button class="top-action-btn btn-fav" data-car-id="{{ car.id }}" onclick="toggleFavorite(this)">
-    <i class="{% if car.id in favorite_car_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color: #da4646;"></i>
-</button>
-            {% if car.vin %}
-            <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
+        {% for car in cars %}
+            {% if forloop.counter > 3 %}
+            <div class="car-card extra-car" style="display:none;">
+            {% else %}
+            <div class="car-card">
             {% endif %}
-            {% if car.plate %}
-            <div class="car-number-badge">
-                <img src="https://cdn.riastatic.com/docs/pictures/common/1/ua/ua.png" width="18">
-                {{ car.plate }}
+                <div class="image-container" data-images='{{ car.images }}' onmousemove="hoverPhoto(event, this)" onmouseleave="resetPhoto(this)">
+                    <img class="car-img" src="{{ car.photo }}" alt="{{ car.brand }} {{ car.model }}">
+                    <button type="button" class="top-action-btn btn-close"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" class="top-action-btn btn-fav" data-car-id="{{ car.id }}" onclick="toggleFavorite(this)">
+                        <i class="{% if car.id in favorite_car_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color: #da4646;"></i>
+                    </button>
+                    {% if car.vin %}
+                    <div class="vin-status"><i class="fa-solid fa-shield-halved"></i> Перевірений VIN</div>
+                    {% endif %}
+                    {% if car.plate %}
+                    <div class="car-number-badge">
+                        <img src="https://cdn.riastatic.com/docs/pictures/common/1/ua/ua.png" width="18"> {{ car.plate }}
+                    </div>
+                    {% endif %}
+                    <div class="img-progress-bar">
+                        {% for img in car.images_list %}
+                        <div class="img-progress-seg {% if forloop.first %}active{% endif %}"></div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="car-details">
+                    <a href="{% url 'car_detail' car.id %}" class="car-name">{{ car.brand }} {{ car.model }} {{ car.year }}</a>
+                    <div class="price-row">
+                        {% if car.price and car.price > 0 %}
+                            <span class="price-usd">{{ car.price }} {{ car.currency }}$</span>
+                            {% if car.price_uah and car.currency != 'UAH' %}
+                                <span class="price-uah">• {{ car.price_uah }} грн</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="price-usd" style="color: #666;">Ціна не вказана</span>
+                        {% endif %}
+                    </div>
+                    <div class="tech-grid">
+                        <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> {{ car.mileage|default:"Без пробігу" }}</div>
+                        <div class="tech-item"><i class="fa-solid fa-gears"></i> {{ car.trans_name|default:"Не вказано" }}</div>
+                        <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel_name|default:"Не вказано" }}</div>
+                        {% if car.city %}
+                            <div class="tech-item"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="publish-date">{{ car.date }}</div>
+                </div>
             </div>
-            {% endif %}
-            <div class="img-progress-bar">
-                {% for img in car.images_list %}
-                <div class="img-progress-seg {% if forloop.first %}active{% endif %}"></div>
-                {% endfor %}
-            </div>
-        </div>
-        <div class="car-details">
-    <a href="{% url 'car_detail' car.id %}" class="car-name">
-        {{ car.brand }} {{ car.model }} {{ car.year }}
-    </a>
-
-    <div class="price-row">
-        {% if car.price and car.price > 0 %}
-            <span class="price-usd">{{ car.price }} {{ car.currency }}$</span>
-            {% if car.price_uah and car.currency != 'UAH' %}
-                <span class="price-uah">• {{ car.price_uah }} грн</span>
-            {% endif %}
-        {% else %}
-            <span class="price-usd" style="color: #666;">Ціна не вказана</span>
-        {% endif %}
-    </div>
-
-     <div class="tech-grid">
-        <div class="tech-item"><i class="fa-solid fa-gauge-high"></i> {{ car.mileage|default:"Без пробігу" }}</div>
-        <div class="tech-item"><i class="fa-solid fa-gears"></i> {{ car.trans_name|default:"Не вказано" }}</div>
-        <div class="tech-item"><i class="fa-solid fa-gas-pump"></i> {{ car.fuel_name|default:"Не вказано" }}</div>
-
-        {% if car.city %}
-            <div class="tech-item"><i class="fa-solid fa-location-dot"></i> {{ car.city }}</div>
-        {% endif %}
-    </div>
-
-    <div class="publish-date">{{ car.date }}</div>
-</div>
-    </div>
-{% endfor %}
-
+        {% endfor %}
     </div>
     <div class="center-btn-box">
-        <button class="btn-show-more" id="load-more-btn" onclick="revealMoreCars()">Показати ще</button>
-    </div>
+        <button type="button" class="btn-show-more" id="load-more-btn" onclick="revealMoreCars()">Показати ще</button>
     </div>
 </section>
-
 
 <section class="section-container">
     <h3 class="section-title" style="margin-bottom:16px;">Типи транспорту</h3>
     <div class="tabs-row transport-tabs">
-        <button class="tab-btn active" onclick="activateTab(this)">Легкові б/у</button>
-        <button class="tab-btn" onclick="activateTab(this)">Нові авто</button>
-        <button class="tab-btn" onclick="activateTab(this)">Мото</button>
-        <button class="tab-btn" onclick="activateTab(this)">Вантажівки</button>
-        <button class="tab-btn" onclick="activateTab(this)">Причепи</button>
-        <button class="tab-btn" onclick="activateTab(this)">Спецтехніка</button>
-        <button class="tab-btn" onclick="activateTab(this)">Сільгосптехніка</button>
-        <button class="tab-btn" onclick="activateTab(this)">Автобуси</button>
-        <button class="tab-btn" onclick="activateTab(this)">Водний</button>
+        <button type="button" class="tab-btn active" onclick="activateTab(this)">Легкові б/у</button>
+        <button type="button" class="tab-btn" onclick="activateTab(this)">Нові авто</button>
+        <button type="button" class="tab-btn" onclick="activateTab(this)">Мото</button>
+        <button type="button" class="tab-btn" onclick="activateTab(this)">Вантажівки</button>
     </div>
     <div class="brands-grid">
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/pictures/common/1/167/16792/16792.png" alt="ВАЗ"></div><span>ВАЗ</span></a>
         <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/84.png" alt="Volkswagen"></div><span>Volkswagen</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/48.png" alt="Mercedes-Benz"></div><span>Mercedes-Benz</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/56.png" alt="Opel"></div><span>Opel</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/62.png" alt="Renault"></div><span>Renault</span></a>
         <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/9.png" alt="BMW"></div><span>BMW</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/24.png" alt="Ford"></div><span>Ford</span></a>
         <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/6.png" alt="Audi"></div><span>Audi</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/79.png" alt="Toyota"></div><span>Toyota</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/18.png" alt="Daewoo"></div><span>Daewoo</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/70.png" alt="Skoda"></div><span>Skoda</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/55.png" alt="Nissan"></div><span>Nissan</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/28.png" alt="Honda"></div><span>Honda</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/29.png" alt="Hyundai"></div><span>Hyundai</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/52.png" alt="Mitsubishi"></div><span>Mitsubishi</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/13.png" alt="Chevrolet"></div><span>Chevrolet</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box"><img src="https://cdn.riastatic.com/docs/bff/icons/brands/58.png" alt="Peugeot"></div><span>Peugeot</span></a>
-        <a href="#" class="brand-card"><div class="brand-logo-box see-all-box"><i class="fa-solid fa-chevron-right"></i></div><span>Дивитись всі</span></a>
     </div>
 </section>
-
 
 <section class="section-container">
     <div class="rating-block">
@@ -368,21 +306,15 @@
     </div>
 </section>
 
-
 <section class="section-container">
     <h3 class="section-title" style="margin-bottom:16px;">Новини про авто</h3>
     <div class="tabs-row" style="flex-wrap:wrap;">
-        <button class="tab-btn active" onclick="activateTab(this)">Автомобільні новини</button>
-        <button class="tab-btn" onclick="activateTab(this)">Тест-драйви</button>
-        <button class="tab-btn" onclick="activateTab(this)">Журнал</button>
-        <button class="tab-btn" onclick="activateTab(this)">Як підготувати авто до зими</button>
-        <button class="tab-btn" onclick="activateTab(this)">Акції</button>
-        <button class="tab-btn" onclick="activateTab(this)">Огляди</button>
-        <button class="tab-btn" onclick="activateTab(this)">Премія «Авто Лідер» 2026</button>
+        <button type="button" class="tab-btn active" onclick="activateTab(this)">Автомобільні новини</button>
+        <button type="button" class="tab-btn" onclick="activateTab(this)">Тест-драйви</button>
     </div>
     <div class="news-grid">
         <div class="news-big">
-            <img alt="News" class="news-big-img">
+            <img src="{% static 'cars/img/news_placeholder.png' %}" alt="News" class="news-big-img">
             <div class="news-big-content">
                 <span class="news-tag">Тест-драйв</span>
                 <h4>Тест-драйв Citroen C5 Aircross. Французький комфорт у нових реаліях</h4>
@@ -390,16 +322,11 @@
             </div>
         </div>
         <div class="news-list">
-            <div class="news-small"> alt=""><div><h5>Ford Fiesta повернеться наступного року, але це сподобається не всім</h5><p class="news-date">2 червня 2026</p></div></div>
-            <div class="news-small"> alt=""><div><h5>Автомобіль тижня: Porsche Cayenne Electric</h5><p class="news-date">1 червня 2026</p></div></div>
-            <div class="news-small"> alt=""><div><h5>Це буде класно! Mitsubishi остаточно підтвердила повернення Pajero</h5><p class="news-date">29 травня 2026</p></div></div>
+            <div class="news-small"><img src="{% static 'cars/img/news1.png' %}" alt=""><div><h5>Ford Fiesta повернеться наступного року</h5><p class="news-date">2 червня 2026</p></div></div>
+            <div class="news-small"><img src="{% static 'cars/img/news2.png' %}" alt=""><div><h5>Автомобіль тижня: Porsche Cayenne Electric</h5><p class="news-date">1 червня 2026</p></div></div>
         </div>
     </div>
-    <div class="center-btn-box" style="margin-top:16px;">
-        <button class="btn-show-more">Читати все</button>
-    </div>
 </section>
-
 
 <section class="section-container">
     <h3 class="recommend-title">AUTO.RIA рекомендує</h3>
@@ -615,18 +542,6 @@ function toggleDropdown(id) {
     }
 }
 
-
-function closeDropdown(id) {
-    const p = document.getElementById(id);
-    if (!p) return;
-    p.classList.remove('open');
-    const b = p.previousElementSibling;
-    if (b) {
-        b.classList.remove('open');
-        const a = b.querySelector('.cs-arrow');
-        if (a) a.style.transform = '';
-    }
-}
 
 
 
@@ -918,13 +833,51 @@ function selectCurrency(btn, curr) {
 
 
 function selectBrand(brandId, brandName) {
+    document.getElementById('hidden-brand-id').value = brandId;
+    document.getElementById('brand-val').innerText = brandName;
+    document.getElementById('brand-val').style.color = '#1e2022';
+
     document.getElementById('brand-select-view').style.display = 'none';
     document.getElementById('model-select-view').style.display = 'block';
 
-    fetch(`/api/models/${brandId}/`).then(r => r.json()).then(data => {
-        const list = document.getElementById('model-list');
-        list.innerHTML = data.map(m => `<label><input type="checkbox" name="model" value="${m.id}"> ${m.name}</label>`).join('');
-    });
+    const container = document.getElementById('model-container');
+    container.innerHTML = '<div style="padding:10px; color:#6c757d;">Завантаження моделей...</div>';
+
+    fetch(`/api/get-models/?brand_id=${brandId}`)
+        .then(res => res.json())
+        .then(data => {
+            container.innerHTML = '';
+            if (data.length === 0) {
+                container.innerHTML = '<div style="padding:10px; color:#6c757d;">Моделей не знайдено</div>';
+                return;
+            }
+            data.forEach(model => {
+                const div = document.createElement('div');
+                div.className = 'dd-brand-item';
+                div.style.padding = '8px 4px';
+                div.style.cursor = 'pointer';
+                div.innerText = model.name;
+
+                div.onclick = function() {
+                    document.getElementById('hidden-model-id').value = model.id;
+                    document.getElementById('brand-val').innerText = brandName + ' ' + model.name;
+                    closeDropdown('dd-brand');
+                };
+                container.appendChild(div);
+            });
+        }).catch(err => {
+            console.error('Ошибка загрузки моделей:', err);
+            container.innerHTML = '<div style="padding:10px; color:red;">Помилка завантаження</div>';
+        });
+}
+
+function backToBrands() {
+    document.getElementById('hidden-brand-id').value = '';
+    document.getElementById('hidden-model-id').value = '';
+    document.getElementById('brand-val').innerText = 'Марка, Модель';
+    document.getElementById('brand-val').style.color = '#aaa';
+    document.getElementById('model-select-view').style.display = 'none';
+    document.getElementById('brand-select-view').style.display = 'block';
 }
 
 
@@ -942,11 +895,23 @@ function updateCheckboxLabel(containerId, labelId, defaultText) {
 
 function toggleDropdown(id) {
     const panel = document.getElementById(id);
-    const isOpen = panel.classList.contains('open');
-    document.querySelectorAll('.dropdown-panel').forEach(p => p.classList.remove('open'));
-    if (!isOpen) panel.classList.add('open');
+
+    if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+    } else {
+        document.querySelectorAll('.dropdown-panel').forEach(p => {
+            p.style.display = 'none';
+        });
+        panel.style.display = 'block';
+    }
 }
 
+function closeDropdown(id) {
+    const panel = document.getElementById(id);
+    if (panel) {
+        panel.style.display = 'none';
+    }
+}
 function loadModels(brandId, brandName) {
     document.getElementById('brand-select-view').style.display = 'none';
     document.getElementById('model-select-view').style.display = 'block';
@@ -958,15 +923,74 @@ function loadModels(brandId, brandName) {
     });
 }
 
+function updateLabelsWithNames(inputName, labelId, defaultText) {
+    const checkboxes = document.querySelectorAll(`input[name="${inputName}"]:checked`);
+    const label = document.getElementById(labelId);
+
+    if (checkboxes.length === 0) {
+        label.innerText = defaultText;
+        return;
+    }
+
+    let names = [];
+    checkboxes.forEach(cb => {
+        const nameAttr = cb.getAttribute('data-name');
+        if (nameAttr) names.push(nameAttr);
+    });
+
+    let combinedText = names.join(', ');
+
+    if (combinedText.length > 22) {
+        label.innerText = combinedText.substring(0, 20) + '...';
+    } else {
+        label.innerText = combinedText;
+    }
+}
+
 function backToBrands() {
     document.getElementById('brand-select-view').style.display = 'block';
     document.getElementById('model-select-view').style.display = 'none';
 }
 
-function setCurrency(btn, curr) {
+function setCurrency(btn, symbol) {
     document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('hidden-curr').value = curr;
+    document.getElementById('hidden-currency').value = symbol;
+}
+
+function applyPriceMain() {
+    const min = document.getElementById('p-min').value;
+    const max = document.getElementById('p-max').value;
+    const cur = document.getElementById('hidden-currency').value;
+    const label = document.getElementById('price-val');
+
+    if (min && max) {
+        label.innerText = `${min}${cur} - ${max}${cur}`;
+    } else if (min) {
+        label.innerText = `Від ${min} ${cur}`;
+    } else if (max) {
+        label.innerText = `До ${max} ${cur}`;
+    } else {
+        label.innerText = "Вартість";
+    }
+    closeDropdown('dd-price');
+}
+
+function applyYearsMain() {
+    const from = document.getElementById('y-from').value;
+    const to = document.getElementById('y-to').value;
+    const label = document.getElementById('year-val');
+
+    if (from && to) {
+        label.innerText = `${from} - ${to} рр.`;
+    } else if (from) {
+        label.innerText = `З ${from} р.`;
+    } else if (to) {
+        label.innerText = `До ${to} р.`;
+    } else {
+        label.innerText = "Рік випуску";
+    }
+    closeDropdown('dd-year');
 }
 
 function applyPrice() {
@@ -983,38 +1007,100 @@ function updateFullLabel(inputName, labelId, defaultText) {
     label.innerText = checked.length ? checked.map(i => i.parentNode.textContent.trim()).join(', ') : defaultText;
 }
 
+let currentSelectedBrandName = "";
+
+function selectBrandMain(brandId, brandName) {
+    document.getElementById('hidden-brand-id').value = brandId;
+    currentSelectedBrandName = brandName;
+
+    const brandLabel = document.getElementById('brand-val');
+    brandLabel.innerText = brandName;
+    brandLabel.style.color = '#1e2022';
+
+    document.getElementById('brand-select-view').style.display = 'none';
+    document.getElementById('model-select-view').style.display = 'block';
+
+    const container = document.getElementById('model-container');
+    container.innerHTML = '<div style="padding:10px; color:#6c757d; font-size:13px;">Завантаження...</div>';
+
+    fetch(`/api/get-models/?brand_id=${brandId}`)
+        .then(res => res.json())
+        .then(data => {
+            container.innerHTML = '';
+
+            const allModelsDiv = document.createElement('div');
+            allModelsDiv.innerText = `Всі моделі ${brandName}`;
+            allModelsDiv.style.cssText = 'padding: 8px 15px; cursor: pointer; font-weight: bold; font-size: 13px;';
+            allModelsDiv.onclick = function() {
+                document.getElementById('hidden-model-id').value = '';
+                brandLabel.innerText = brandName;
+                closeDropdown('dd-brand');
+            };
+            container.appendChild(allModelsDiv);
+
+            data.forEach(model => {
+                const modelDiv = document.createElement('div');
+                modelDiv.innerText = model.name;
+                modelDiv.style.cssText = 'padding: 8px 15px; cursor: pointer; font-size: 13px;';
+                modelDiv.onclick = function() {
+                    document.getElementById('hidden-model-id').value = model.name;
+                    brandLabel.innerText = `${brandName} ${model.name}`;
+                    closeDropdown('dd-brand');
+                };
+                container.appendChild(modelDiv);
+            });
+        })
+        .catch(err => {
+            console.error("Ошибка получения моделей:", err);
+            container.innerHTML = '<div style="padding:10px; color:red;">Помилка завантаження</div>';
+        });
+}
+
+function backToBrandsMain() {
+    document.getElementById('brand-select-view').style.display = 'block';
+    document.getElementById('model-select-view').style.display = 'none';
+}
 
 </script>
 
-<script>
-function toggleFavorite(button) {
+<script>function toggleFavorite(button) {
     const carId = button.getAttribute('data-car-id');
+    if (!carId || carId === "{{ car.id }}") return;
+
     const icon = button.querySelector('i');
 
-    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]') ?
-                      document.querySelector('[name=csrfmiddlewaretoken]').value :
-                      getCookie('csrftoken');
+    let csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+    if (!csrftoken) {
+        const match = document.cookie.match(/csrftoken=([^;]+)/);
+        csrftoken = match ? match[1] : '';
+    }
 
     fetch(`/favorite/toggle/${carId}/`, {
         method: 'POST',
         headers: {
             'X-CSRFToken': csrftoken,
-            'X-Requested-With': 'XMLHttpRequest'
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`);
+        }
+        return response.json();
+    })
     .then(data => {
         if (data.status === 'success') {
             if (data.added) {
-                icon.classList.remove('fa-regular');
-                icon.classList.add('fa-solid');
+                icon.className = 'fa-solid fa-heart';
+                icon.style.color = '#da4646';
             } else {
-                icon.classList.remove('fa-solid');
-                icon.classList.add('fa-regular');
+                icon.className = 'fa-regular fa-heart';
+                icon.style.color = '#da4646';
             }
         }
     })
-    .catch(error => console.error('Помилка:', error));
+    .catch(error => console.error('Помилка тугла избранного:', error));
 }
 
 function getCookie(name) {
